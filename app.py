@@ -62,7 +62,7 @@ def analyze():
     response.headers["X-Accel-Buffering"] = "no"
     return response
 
-@app.route("/api/chat")
+@app.route("/api/chat", methods=["GET", "POST"])
 def chat():
     # Soporta GET con params para EventSource
     message = request.args.get("message", "").strip()
@@ -70,11 +70,11 @@ def chat():
     if not message:
         # Intentar POST fallback por si acaso
         if request.method == "POST":
-            try:
-                data = request.get_json() or {}
-                message = data.get("message", "").strip()
-            except:
-                pass
+            data = request.get_json(silent=True)
+            if isinstance(data, dict):
+                value = data.get("message", "")
+                if isinstance(value, str):
+                    message = value.strip()
                 
     if not message:
         return Response(
@@ -192,6 +192,259 @@ def backtest():
         return Response(json.dumps(data, ensure_ascii=False), mimetype="application/json")
     except Exception as e:
         return Response(json.dumps({"error": str(e)}), status=500, mimetype="application/json")
+
+@app.route("/api/evaluation")
+def evaluation_metrics():
+    try:
+        import os
+        path = "evaluation_report_phase2.json" if os.path.exists("evaluation_report_phase2.json") else "evaluation_report.json"
+        with open(path, "r", encoding="utf-8") as f:
+            data = json.load(f)
+        return Response(json.dumps(data, ensure_ascii=False), mimetype="application/json")
+    except Exception as e:
+        return Response(json.dumps({"error": str(e)}), status=500, mimetype="application/json")
+
+
+@app.route("/api/quick-predict")
+def quick_predict():
+    local = request.args.get("local", "").strip()
+    visitor = request.args.get("visitor", "").strip()
+    neutral = request.args.get("neutral", "false").strip().lower() == "true"
+
+    if not local or not visitor:
+        return Response(
+            json.dumps({"status": "error", "message": "Debes ingresar equipo local y visitante."}, ensure_ascii=False),
+            status=400,
+            mimetype="application/json",
+        )
+
+    def _parse_odd(key):
+        val = request.args.get(key, "").strip()
+        if not val:
+            return None
+        try:
+            f = float(val)
+            return f if f > 1.01 else None
+        except ValueError:
+            return None
+
+    oh, od, oa = _parse_odd("odds_h"), _parse_odd("odds_d"), _parse_odd("odds_a")
+    market_odds = (oh, od, oa) if (oh and od and oa) else None
+
+    try:
+        from dixon_coles import get_league_manager, power_devig
+
+        mgr = get_league_manager()
+        res = mgr.predict_match(
+            local,
+            visitor,
+            neutral_venue=neutral,
+            market_odds=market_odds,
+            weight_model=0.05,
+        )
+        if not res.get("found"):
+            return Response(
+                json.dumps(
+                    {
+                        "status": "not_found",
+                        "message": "Equipos no encontrados juntos en una liga histórica. Usa Análisis Completo con IA.",
+                    },
+                    ensure_ascii=False,
+                ),
+                mimetype="application/json",
+            )
+
+        pred = res["prediction"]
+        sec = res.get("secondary_stats") or {}
+        lc = sec.get("local_corners_mean", 5.0)
+        vc = sec.get("visitor_corners_mean", 4.0)
+        cm = sec.get("cards_mean", 4.0)
+
+        mc_stats = _coordinator.sim_engine._run_monte_carlo_simulation(
+            pred["home_lambda"],
+            pred["away_lambda"],
+            lc,
+            vc,
+            cm,
+            fouls_mean=24.0,
+            rho=pred.get("rho", 0.0),
+            temperature=pred.get("temperature", 1.0),
+            market_probs=res.get("market_probs"),
+            weight_model=0.05,
+        )
+        mc_stats["league_div"] = res.get("division")
+        mc_stats["confidence_level"] = res.get("confidence_level", "Media")
+        mc_stats["sample_matches_home"] = res.get("sample_matches_home", 0)
+        mc_stats["sample_matches_away"] = res.get("sample_matches_away", 0)
+
+        p_loc = mc_stats["probabilidad_victoria_local"]
+        p_emp = mc_stats["probabilidad_empate"]
+        p_vis = mc_stats["probabilidad_victoria_visitante"]
+
+        c_loc = round(100.0 / p_loc, 2) if p_loc > 2 else 25.0
+        c_emp = round(100.0 / p_emp, 2) if p_emp > 2 else 25.0
+        c_vis = round(100.0 / p_vis, 2) if p_vis > 2 else 25.0
+
+        def _calc_ev(prob_pct, cuota, fraction=0.15, max_stake=2.0):
+            p = float(prob_pct) / 100.0
+            q = 1.0 - p
+            b = float(cuota) - 1.0
+            if b <= 0.001 or p <= 0.001:
+                return {"ev_percent": 0.0, "stake_sugerido_pct": 0.0, "hay_valor": False, "categoria": "Sin Valor"}
+            ev = (p * b - q) * 100.0
+            full_kelly = max(0.0, (b * p - q) / b)
+            stake = min(max_stake, round(full_kelly * fraction * 100.0, 2))
+            cat = "Valor Alto (+EV)" if ev >= 5.0 else ("Valor Moderado (+EV)" if ev > 1.5 else "Cuota Ajustada / Trampa")
+            return {
+                "ev_percent": round(ev, 2),
+                "cuota_mercado": round(cuota, 2),
+                "cuota_justa": round(1.0 / p, 2) if p > 0 else 99.0,
+                "stake_sugerido_pct": stake,
+                "hay_valor": ev > 1.5,
+                "categoria": cat,
+            }
+
+        mkt_loc, mkt_emp, mkt_vis = market_odds if market_odds else (c_loc, c_emp, c_vis)
+        p_pwr = power_devig(mkt_loc, mkt_emp, mkt_vis) if market_odds else (p_loc / 100.0, p_emp / 100.0, p_vis / 100.0)
+        analisis_ev = {
+            "local_1": _calc_ev(mc_stats["probabilidad_modelo_puro_local"], mkt_loc),
+            "empate_X": _calc_ev(mc_stats["probabilidad_modelo_puro_empate"], mkt_emp),
+            "visitante_2": _calc_ev(mc_stats["probabilidad_modelo_puro_visitante"], mkt_vis),
+        }
+
+        best_key, best_data = max(analisis_ev.items(), key=lambda kv: kv[1]["ev_percent"])
+        best_ev = best_data["ev_percent"]
+        if market_odds and best_ev >= 2.0:
+            pick_name = local if best_key == "local_1" else (visitor if best_key == "visitante_2" else "Empate")
+            cap_1x2 = {
+                "tipo": "VALOR_ENCONTRADO",
+                "pick": pick_name,
+                "ev_percent": best_ev,
+                "cuota_mercado": best_data["cuota_mercado"],
+                "stake_kelly_sugerido": best_data["stake_sugerido_pct"],
+                "justificacion": f"Modelo MLE estima cuota justa {best_data['cuota_justa']} frente a {best_data['cuota_mercado']} del mercado (+{best_ev:.1f}% EV).",
+            }
+        else:
+            fav = local if p_loc >= p_vis else visitor
+            fav_p = max(p_loc, p_vis)
+            cap_1x2 = {
+                "tipo": "SIN_VALOR_GANADOR",
+                "pick": f"Doble Oportunidad ({fav} o Empate)",
+                "ev_percent": best_ev if market_odds else 0.0,
+                "cuota_mercado": mkt_loc if p_loc >= p_vis else mkt_vis,
+                "stake_kelly_sugerido": 0.0,
+                "justificacion": (
+                    f"{fav} lidera con {fav_p:.1f}% tras el ajuste. Sin +EV claro frente a las cuotas ingresadas."
+                    if market_odds
+                    else f"{fav} lidera con {fav_p:.1f}% según Dixon-Coles MLE ({res['division']}). Ingresa cuotas 1X2 para detectar +EV."
+                ),
+            }
+
+        p_o15 = mc_stats["probabilidad_over_1_5"]
+        p_o25 = mc_stats["probabilidad_over_2_5"]
+        lam_tot = mc_stats["promedio_goles_local"] + mc_stats["promedio_goles_visitante"]
+        if p_o15 >= 75.0:
+            pick_g, prob_g = "Más de 1.5 Goles", p_o15
+        elif p_o25 >= 55.0:
+            pick_g, prob_g = "Más de 2.5 Goles", p_o25
+        else:
+            pick_g, prob_g = "Menos de 2.5 Goles", 100.0 - p_o25
+
+        p_corn = mc_stats["probabilidad_over_8_5_corners"]
+        tot_corn = lc + vc
+        p_cards = mc_stats["probabilidad_over_3_5_cards"]
+
+        capsulas = {
+            "ganador_1x2": cap_1x2,
+            "goles": {
+                "pick": pick_g,
+                "probabilidad": round(prob_g, 1),
+                "goles_esperados_combinados": round(lam_tot, 2),
+                "justificacion": f"xG combinado {lam_tot:.2f} goles (L {mc_stats['promedio_goles_local']:.2f} | V {mc_stats['promedio_goles_visitante']:.2f}).",
+            },
+            "corners": {
+                "pick": "Más de 8.5 Córners" if p_corn >= 55.0 else "Menos de 10.5 Córners",
+                "probabilidad": round(p_corn if p_corn >= 55.0 else (100.0 - mc_stats["probabilidad_over_10_5_corners"]), 1),
+                "promedio_esperado": round(tot_corn, 1),
+                "justificacion": f"Media histórica {tot_corn:.1f} córners (Binomial Negativa k=6.0)." if sec else "Media base de liga (sin datos históricos de córners).",
+            },
+            "disciplina_arbitro": {
+                "pick": "Más de 3.5 Tarjetas" if p_cards >= 55.0 else "Menos de 4.5 Tarjetas",
+                "probabilidad": round(p_cards if p_cards >= 55.0 else (100.0 - mc_stats["probabilidad_over_4_5_cards"]), 1),
+                "arbitro": "Vista Rápida MLE",
+                "perfil_arbitral": "Media Histórica Liga" if sec else "Referencia Estándar",
+                "promedio_tarjetas": round(cm, 1),
+                "justificacion": f"Proyección disciplinaria de {cm:.1f} tarjetas (Binomial Negativa k=4.5).",
+            },
+        }
+
+        payload = {
+            "status": "success",
+            "mode": "quick_mle",
+            "local": local,
+            "visitor": visitor,
+            "division": res.get("division"),
+            "confidence_level": res.get("confidence_level", "Media"),
+            "sample_matches_home": res.get("sample_matches_home", 0),
+            "sample_matches_away": res.get("sample_matches_away", 0),
+            "market_analysis": {
+                "estadisticas_simuladas": {
+                    "probabilidad_local_porcentaje": p_loc,
+                    "probabilidad_empate_porcentaje": p_emp,
+                    "probabilidad_visitante_porcentaje": p_vis,
+                    "probabilidad_modelo_puro_local": mc_stats["probabilidad_modelo_puro_local"],
+                    "probabilidad_modelo_puro_empate": mc_stats["probabilidad_modelo_puro_empate"],
+                    "probabilidad_modelo_puro_visitante": mc_stats["probabilidad_modelo_puro_visitante"],
+                    "probabilidad_over_1_5_porcentaje": p_o15,
+                    "probabilidad_over_2_5_porcentaje": p_o25,
+                    "probabilidad_over_3_5_goles_porcentaje": mc_stats["probabilidad_over_3_5"],
+                    "probabilidad_btts": mc_stats["probabilidad_btts"],
+                    "probabilidad_over_8_5_corners_porcentaje": mc_stats["probabilidad_over_8_5_corners"],
+                    "probabilidad_over_9_5_corners_porcentaje": mc_stats["probabilidad_over_9_5_corners"],
+                    "probabilidad_over_10_5_corners_porcentaje": mc_stats["probabilidad_over_10_5_corners"],
+                    "probabilidad_over_3_5_tarjetas_porcentaje": mc_stats["probabilidad_over_3_5_cards"],
+                    "probabilidad_over_4_5_tarjetas_porcentaje": mc_stats["probabilidad_over_4_5_cards"],
+                    "probabilidad_over_5_5_tarjetas_porcentaje": mc_stats["probabilidad_over_5_5_cards"],
+                    "promedio_goles_local": mc_stats["promedio_goles_local"],
+                    "promedio_goles_visitante": mc_stats["promedio_goles_visitante"],
+                    "promedio_tiros_esquina_local": lc,
+                    "promedio_tiros_esquina_visitante": vc,
+                    "promedio_tarjetas_amarillas": cm,
+                    "marcadores_probables": mc_stats["marcadores_probables"],
+                    "matriz_marcadores": mc_stats["matriz_marcadores"],
+                    "fuente_probabilidades": mc_stats["fuente_probabilidades"],
+                    "league_div": res.get("division"),
+                    "confidence_level": res.get("confidence_level", "Media"),
+                    "sample_matches_home": res.get("sample_matches_home", 0),
+                    "sample_matches_away": res.get("sample_matches_away", 0),
+                    **(
+                        {
+                            "probabilidad_mercado_local": mc_stats["probabilidad_mercado_local"],
+                            "probabilidad_mercado_empate": mc_stats["probabilidad_mercado_empate"],
+                            "probabilidad_mercado_visitante": mc_stats["probabilidad_mercado_visitante"],
+                        }
+                        if "probabilidad_mercado_local" in mc_stats
+                        else {}
+                    ),
+                },
+                "datos_mercado": {
+                    "cuota_local_estimada": mkt_loc,
+                    "cuota_empate_estimada": mkt_emp,
+                    "cuota_visitante_estimada": mkt_vis,
+                    "fuente_cuotas": "mercado_usuario" if market_odds else "cuota_justa_mle",
+                    "probabilidades_mercado_sin_margen": {
+                        "local": round(p_pwr[0] * 100.0, 2),
+                        "empate": round(p_pwr[1] * 100.0, 2),
+                        "visitante": round(p_pwr[2] * 100.0, 2),
+                    },
+                    "analisis_cuantitativo_ev": analisis_ev,
+                },
+            },
+            "capsulas_pronostico": capsulas,
+        }
+        return Response(json.dumps(payload, ensure_ascii=False), mimetype="application/json")
+    except Exception as e:
+        return Response(json.dumps({"status": "error", "message": str(e)}, ensure_ascii=False), status=500, mimetype="application/json")
 
 if __name__ == "__main__":
     app.run(debug=True, host="0.0.0.0", port=5000)

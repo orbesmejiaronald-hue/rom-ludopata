@@ -1,5 +1,7 @@
 import json
+from dixon_coles import power_devig
 from gemini_client import GeminiClient
+from simulation_engine import extract_live_decimal_odds
 
 class MarketAnalyzer:
     def __init__(self, gemini_client: GeminiClient):
@@ -139,6 +141,14 @@ class MarketAnalyzer:
             avg_red_cards = total_red_cards / num_sims
 
         # 2. Consultar cuotas reales del mercado mundial y hándicap asiático usando Gemini
+        live_odds = extract_live_decimal_odds(data_context)
+        live_odds_block = ""
+        if live_odds:
+            live_odds_block = (
+                f"\nCuotas reales verificadas en mercado vivo (1X2): "
+                f"Local={live_odds[0]:.2f}, Empate={live_odds[1]:.2f}, Visitante={live_odds[2]:.2f}. "
+                f"Utiliza exactamente estas cuotas 1X2 como referencia real.\n"
+            )
         referee_text = "\n".join(data_context.get("referee", []))
         weather_text = "\n".join(data_context.get("stadium_and_weather", []))
         
@@ -148,8 +158,8 @@ Actúa como un apostador profesional veterano (sharp bettor) con décadas de exp
 Analiza y estima el valor real de las cuotas para el partido:
 Local: {local_team}
 Visitante: {visitor_team}
-
-Estadísticas crudas de nuestras simulaciones internas:
+{live_odds_block}
+Estadísticas crudas de nuestro modelo calibrado:
 - Probabilidad de victoria Local: {prob_local}%
 - Probabilidad de victoria Visitante: {prob_visitor}%
 - Probabilidad de Empate: {prob_draw}%
@@ -269,8 +279,17 @@ Devuelve tu respuesta únicamente en un formato JSON estructurado como este (sin
                 "recomendacion_apuesta": f"Apuesta de valor teórica: {h_pick} o Más de 1.5 goles"
             }
 
-        # ── MEJORA MATEMÁTICA: Modelo Cuantitativo +EV y Kelly Fraccional (Sharp Bettor) ──
-        def calc_ev_kelly(prob_pct, cuota_mercado, fraction=0.25):
+        # Inyectar cuotas reales autoritativas si existen en mercado vivo (sin dejar que el LLM las invente)
+        if live_odds:
+            market_data["cuota_local_estimada"] = round(live_odds[0], 2)
+            market_data["cuota_empate_estimada"] = round(live_odds[1], 2)
+            market_data["cuota_visitante_estimada"] = round(live_odds[2], 2)
+            market_data["fuente_cuotas"] = "mercado_vivo"
+        else:
+            market_data["fuente_cuotas"] = "estimacion_ia"
+
+        # ── MEJORA MATEMÁTICA: Modelo Cuantitativo +EV y Kelly Fraccional (0.15x, tope 2%) ──
+        def calc_ev_kelly(prob_pct, cuota_mercado, fraction=0.15, max_stake_pct=2.0):
             p = float(prob_pct) / 100.0
             q = 1.0 - p
             b = float(cuota_mercado) - 1.0
@@ -278,7 +297,7 @@ Devuelve tu respuesta únicamente en un formato JSON estructurado como este (sin
                 return {"ev_percent": 0.0, "stake_sugerido_pct": 0.0, "hay_valor": False, "categoria": "Sin Valor"}
             ev = (p * b - q) * 100.0
             full_kelly = max(0.0, (b * p - q) / b)
-            frac_kelly = round(full_kelly * fraction * 100.0, 2)
+            frac_kelly = min(max_stake_pct, round(full_kelly * fraction * 100.0, 2))
             is_val = ev > 1.5
             cat = "Valor Alto (+EV)" if ev >= 5.0 else ("Valor Moderado (+EV)" if ev > 1.5 else "Cuota Ajustada / Trampa")
             return {
@@ -295,6 +314,14 @@ Devuelve tu respuesta únicamente en un formato JSON estructurado como este (sin
         cuota_vis = float(market_data.get("cuota_visitante_estimada", 3.5))
         cuota_o25 = float(market_data.get("cuota_over_2_5_estimada", 1.95))
 
+        if cuota_loc > 1.01 and cuota_emp > 1.01 and cuota_vis > 1.01:
+            p_pwr = power_devig(cuota_loc, cuota_emp, cuota_vis)
+            market_data["probabilidades_mercado_sin_margen"] = {
+                "local": round(p_pwr[0] * 100.0, 2),
+                "empate": round(p_pwr[1] * 100.0, 2),
+                "visitante": round(p_pwr[2] * 100.0, 2),
+            }
+
         analisis_ev = {
             "local_1": calc_ev_kelly(prob_local, cuota_loc),
             "empate_X": calc_ev_kelly(prob_draw, cuota_emp),
@@ -304,32 +331,54 @@ Devuelve tu respuesta únicamente en un formato JSON estructurado como este (sin
         market_data["analisis_cuantitativo_ev"] = analisis_ev
 
         # Consolidar todas las estadísticas e información de mercado
+        stats_dict = {
+            "probabilidad_local_porcentaje": prob_local,
+            "probabilidad_visitante_porcentaje": prob_visitor,
+            "probabilidad_empate_porcentaje": prob_draw,
+            "probabilidad_over_1_5_porcentaje": prob_over_1_5,
+            "probabilidad_over_2_5_porcentaje": prob_over_2_5,
+            "probabilidad_over_3_5_goles_porcentaje": prob_over_3_5,
+            "probabilidad_over_8_5_corners_porcentaje": prob_over_8_5_corners,
+            "probabilidad_over_9_5_corners_porcentaje": prob_over_9_5_corners,
+            "probabilidad_over_10_5_corners_porcentaje": prob_over_10_5_corners,
+            "probabilidad_over_3_5_tarjetas_porcentaje": prob_over_3_5_cards,
+            "probabilidad_over_4_5_tarjetas_porcentaje": prob_over_4_5_cards,
+            "probabilidad_over_5_5_tarjetas_porcentaje": prob_over_5_5_cards,
+            "probabilidad_over_21_5_faltas_porcentaje": prob_over_21_5_faltas,
+            "probabilidad_over_25_5_faltas_porcentaje": prob_over_25_5_faltas,
+            "probabilidad_over_29_5_faltas_porcentaje": prob_over_29_5_faltas,
+            "promedio_goles_local": avg_goals_local,
+            "promedio_goles_visitante": avg_goals_visitor,
+            "promedio_tiros_esquina_local": avg_corners_local,
+            "promedio_tiros_esquina_visitante": avg_corners_visitor,
+            "promedio_tarjetas_amarillas": avg_yellow_cards,
+            "promedio_tarjetas_rojas": avg_red_cards,
+            "promedio_faltas": avg_fouls,
+        }
+        if monte_carlo:
+            for extra_key in (
+                "probabilidad_btts",
+                "probabilidad_over_0_5",
+                "probabilidad_modelo_puro_local",
+                "probabilidad_modelo_puro_empate",
+                "probabilidad_modelo_puro_visitante",
+                "probabilidad_mercado_local",
+                "probabilidad_mercado_empate",
+                "probabilidad_mercado_visitante",
+                "marcadores_probables",
+                "matriz_marcadores",
+                "fuente_probabilidades",
+                "league_div",
+                "confidence_level",
+                "sample_matches_home",
+                "sample_matches_away",
+            ):
+                if extra_key in monte_carlo:
+                    stats_dict[extra_key] = monte_carlo[extra_key]
+
         stats_and_market = {
-            "estadisticas_simuladas": {
-                "probabilidad_local_porcentaje": prob_local,
-                "probabilidad_visitante_porcentaje": prob_visitor,
-                "probabilidad_empate_porcentaje": prob_draw,
-                "probabilidad_over_1_5_porcentaje": prob_over_1_5,
-                "probabilidad_over_2_5_porcentaje": prob_over_2_5,
-                "probabilidad_over_3_5_goles_porcentaje": prob_over_3_5,
-                "probabilidad_over_8_5_corners_porcentaje": prob_over_8_5_corners,
-                "probabilidad_over_9_5_corners_porcentaje": prob_over_9_5_corners,
-                "probabilidad_over_10_5_corners_porcentaje": prob_over_10_5_corners,
-                "probabilidad_over_3_5_tarjetas_porcentaje": prob_over_3_5_cards,
-                "probabilidad_over_4_5_tarjetas_porcentaje": prob_over_4_5_cards,
-                "probabilidad_over_5_5_tarjetas_porcentaje": prob_over_5_5_cards,
-                "probabilidad_over_21_5_faltas_porcentaje": prob_over_21_5_faltas,
-                "probabilidad_over_25_5_faltas_porcentaje": prob_over_25_5_faltas,
-                "probabilidad_over_29_5_faltas_porcentaje": prob_over_29_5_faltas,
-                "promedio_goles_local": avg_goals_local,
-                "promedio_goles_visitante": avg_goals_visitor,
-                "promedio_tiros_esquina_local": avg_corners_local,
-                "promedio_tiros_esquina_visitante": avg_corners_visitor,
-                "promedio_tarjetas_amarillas": avg_yellow_cards,
-                "promedio_tarjetas_rojas": avg_red_cards,
-                "promedio_faltas": avg_fouls
-            },
-            "datos_mercado": market_data
+            "estadisticas_simuladas": stats_dict,
+            "datos_mercado": market_data,
         }
 
         return stats_and_market

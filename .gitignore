@@ -30,7 +30,6 @@ jdk17/
 *.env
 
 # Datos grandes / cachés
-historical_results.json
 historical_simulations.json
 player_profiles.json
 backtest_summary.json

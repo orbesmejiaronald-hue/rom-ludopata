@@ -73,6 +73,10 @@ class LiveDataProvider:
 
                 home_name = home_team.get("team", {}).get("displayName", "Local")
                 away_name = away_team.get("team", {}).get("displayName", "Visitante")
+                home_logo = home_team.get("team", {}).get("logo", "")
+                away_logo = away_team.get("team", {}).get("logo", "")
+                home_form = home_team.get("form", "")
+                away_form = away_team.get("form", "")
                 home_score = home_team.get("score")
                 away_score = away_team.get("score")
 
@@ -82,6 +86,10 @@ class LiveDataProvider:
                     "league_name": LEAGUES.get(league_code, {}).get("name", league_code),
                     "home_team": home_name,
                     "away_team": away_name,
+                    "home_logo": home_logo,
+                    "away_logo": away_logo,
+                    "home_form": home_form,
+                    "away_form": away_form,
                     "home_score": home_score,
                     "away_score": away_score,
                     "utc_date": ev.get("date"),
@@ -191,12 +199,19 @@ class LiveDataProvider:
             odds_list = data.get("odds", [])
             if odds_list:
                 o0 = odds_list[0]
+                h_odds = o0.get("homeTeamOdds", {}) or {}
+                a_odds = o0.get("awayTeamOdds", {}) or {}
+                d_odds = o0.get("drawOdds", {}) or {}
                 result["odds"] = {
                     "provider": o0.get("provider", {}).get("name", "DraftKings"),
                     "details": o0.get("details", ""),
                     "over_under": o0.get("overUnder"),
-                    "home_moneyline": o0.get("homeTeamOdds", {}).get("moneyLine"),
-                    "away_moneyline": o0.get("awayTeamOdds", {}).get("moneyLine")
+                    "home_moneyline": h_odds.get("moneyLine"),
+                    "away_moneyline": a_odds.get("moneyLine"),
+                    "draw_moneyline": d_odds.get("moneyLine"),
+                    "home_decimal": h_odds.get("decimalOdds") or h_odds.get("decimal"),
+                    "away_decimal": a_odds.get("decimalOdds") or a_odds.get("decimal"),
+                    "draw_decimal": d_odds.get("decimalOdds") or d_odds.get("decimal"),
                 }
 
             return result

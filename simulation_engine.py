@@ -1,5 +1,45 @@
 import json
+import math
 import re
+
+import numpy as np
+from scipy.stats import nbinom
+
+from dixon_coles import (
+    american_to_decimal,
+    apply_temperature,
+    blend_probabilities,
+    compute_dixon_coles_matrix,
+    get_league_manager,
+    power_devig,
+)
+
+
+def extract_live_decimal_odds(data_context: dict):
+    """Extrae cuotas decimales 1X2 reales desde draftkings_odds si existen las tres vías."""
+    if not isinstance(data_context, dict):
+        return None
+    dk = data_context.get("draftkings_odds")
+    if not isinstance(dk, dict):
+        return None
+
+    def _get(dec_key, ml_key):
+        val = dk.get(dec_key)
+        if val is not None:
+            try:
+                f = float(val)
+                if f > 1.01:
+                    return round(f, 4)
+            except (TypeError, ValueError):
+                pass
+        return american_to_decimal(dk.get(ml_key))
+
+    oh = _get("home_decimal", "home_moneyline")
+    od = _get("draw_decimal", "draw_moneyline")
+    oa = _get("away_decimal", "away_moneyline")
+    if oh and od and oa:
+        return (oh, od, oa)
+    return None
 
 class SimulationList(list):
     """
@@ -102,134 +142,150 @@ Devuelve tu respuesta únicamente en un formato JSON estructurado como este (sin
             print(f"[SimulationEngine] Error parseando parámetros estadísticos: {e}. Usando fallbacks realistas.")
             return self._sanitize_stats_params({})
 
-    def _run_monte_carlo_simulation(self, local_lambda: float, visitor_lambda: float, 
-                                    local_corners_mean: float, visitor_corners_mean: float, 
-                                    cards_mean: float, fouls_mean: float = 24.0) -> dict:
+    def get_calibrated_match_prediction(
+        self, local_team: str, visitor_team: str, data_context: dict, stats_params: dict = None
+    ) -> dict:
+        """Obtiene la predicción Dixon-Coles MLE por liga, cuotas de mercado y medias secundarias reales."""
+        is_neutral = self._is_neutral_venue(local_team, visitor_team, data_context or {})
+        live_odds = extract_live_decimal_odds(data_context)
+        market_probs = power_devig(*live_odds) if live_odds else None
+
+        manager = get_league_manager()
+        res = manager.predict_match(
+            local_team,
+            visitor_team,
+            neutral_venue=is_neutral,
+            market_odds=live_odds,
+            weight_model=0.05,
+        )
+        res["is_neutral"] = is_neutral
+        res["live_odds_decimal"] = live_odds
+        if market_probs is not None:
+            res["market_probs"] = market_probs
+
+        if stats_params is not None:
+            sec = res.get("secondary_stats")
+            if sec:
+                stats_params["local_expected_corners"] = round(
+                    0.70 * sec["local_corners_mean"] + 0.30 * stats_params["local_expected_corners"], 2
+                )
+                stats_params["visitor_expected_corners"] = round(
+                    0.70 * sec["visitor_corners_mean"] + 0.30 * stats_params["visitor_expected_corners"], 2
+                )
+                stats_params["expected_cards"] = round(
+                    0.70 * sec["cards_mean"] + 0.30 * stats_params["expected_cards"], 2
+                )
+
+        return res
+
+    def _run_monte_carlo_simulation(
+        self,
+        local_lambda: float,
+        visitor_lambda: float,
+        local_corners_mean: float,
+        visitor_corners_mean: float,
+        cards_mean: float,
+        fouls_mean: float = 24.0,
+        rho: float = 0.0,
+        temperature: float = 1.0,
+        market_probs: tuple = None,
+        weight_model: float = 0.05,
+    ) -> dict:
         """
-        Ejecuta 10,000 simulaciones de Poisson en Python para obtener probabilidades de apuestas precisas.
+        Calcula probabilidades exactas (0 ruido muestral) mediante matriz bivariada Dixon-Coles
+        para goles y distribución Binomial Negativa para córners, tarjetas y faltas.
         """
-        import math
-        import random
-        
-        simulations_count = 10000
-        
-        local_wins = 0
-        draws = 0
-        visitor_wins = 0
-        
-        over_1_5 = 0
-        over_2_5 = 0
-        over_3_5 = 0
-        
-        over_8_5_corners = 0
-        over_9_5_corners = 0
-        over_10_5_corners = 0
-        
-        over_3_5_cards = 0
-        over_4_5_cards = 0
-        over_5_5_cards = 0
+        lam = max(0.05, float(local_lambda))
+        mu_a = max(0.05, float(visitor_lambda))
+        mat = compute_dixon_coles_matrix(lam, mu_a, float(rho), max_goals=10)
 
-        over_21_5_fouls = 0
-        over_25_5_fouls = 0
-        over_29_5_fouls = 0
-        
-        total_goles_local = 0
-        total_goles_visitante = 0
-        total_corners_local = 0
-        total_corners_visitor = 0
-        total_cards = 0
-        total_fouls = 0
-        
-        # Poisson helper
-        def poisson_random(lmbda):
-            L = math.exp(-lmbda)
-            k = 0
-            p = 1.0
-            while p > L:
-                k += 1
-                p *= random.random()
-            return k - 1
+        raw_h = float(np.sum(np.tril(mat, k=-1)))
+        raw_d = float(np.sum(np.diag(mat)))
+        raw_a = float(np.sum(np.triu(mat, k=1)))
+        s_raw = raw_h + raw_d + raw_a
+        raw_1x2 = (raw_h / s_raw, raw_d / s_raw, raw_a / s_raw) if s_raw > 0 else (1.0 / 3.0, 1.0 / 3.0, 1.0 / 3.0)
+        cal_1x2 = apply_temperature(raw_1x2, temperature)
 
-        for _ in range(simulations_count):
-            g_l = max(0, poisson_random(local_lambda))
-            g_v = max(0, poisson_random(visitor_lambda))
-            
-            total_goles_local += g_l
-            total_goles_visitante += g_v
-            
-            # 1X2
-            if g_l > g_v:
-                local_wins += 1
-            elif g_l == g_v:
-                draws += 1
-            else:
-                visitor_wins += 1
-                
-            # Over/Under Goles
-            total_goals = g_l + g_v
-            if total_goals > 1.5:
-                over_1_5 += 1
-            if total_goals > 2.5:
-                over_2_5 += 1
-            if total_goals > 3.5:
-                over_3_5 += 1
-                
-            # Corners, Tarjetas y Faltas
-            c_l = max(0, poisson_random(local_corners_mean))
-            c_v = max(0, poisson_random(visitor_corners_mean))
-            cards = max(0, poisson_random(cards_mean))
-            fouls = max(0, poisson_random(fouls_mean))
-            
-            total_corners_local += c_l
-            total_corners_visitor += c_v
-            total_cards += cards
-            total_fouls += fouls
-            
-            total_corners = c_l + c_v
-            if total_corners > 8.5:
-                over_8_5_corners += 1
-            if total_corners > 9.5:
-                over_9_5_corners += 1
-            if total_corners > 10.5:
-                over_10_5_corners += 1
-                
-            if cards > 3.5:
-                over_3_5_cards += 1
-            if cards > 4.5:
-                over_4_5_cards += 1
-            if cards > 5.5:
-                over_5_5_cards += 1
+        if market_probs and len(market_probs) == 3:
+            final_1x2 = blend_probabilities(cal_1x2, market_probs, weight_model=weight_model)
+            fuente_prob = "blend_mercado_dixon_coles"
+        else:
+            final_1x2 = cal_1x2
+            fuente_prob = "dixon_coles_calibrado"
 
-            if fouls > 21.5:
-                over_21_5_fouls += 1
-            if fouls > 25.5:
-                over_25_5_fouls += 1
-            if fouls > 29.5:
-                over_29_5_fouls += 1
-            
-        return {
-            "probabilidad_victoria_local": (local_wins / simulations_count) * 100,
-            "probabilidad_empate": (draws / simulations_count) * 100,
-            "probabilidad_victoria_visitante": (visitor_wins / simulations_count) * 100,
-            "probabilidad_over_1_5": (over_1_5 / simulations_count) * 100,
-            "probabilidad_over_2_5": (over_2_5 / simulations_count) * 100,
-            "probabilidad_over_3_5": (over_3_5 / simulations_count) * 100,
-            "probabilidad_over_8_5_corners": (over_8_5_corners / simulations_count) * 100,
-            "probabilidad_over_9_5_corners": (over_9_5_corners / simulations_count) * 100,
-            "probabilidad_over_10_5_corners": (over_10_5_corners / simulations_count) * 100,
-            "probabilidad_over_3_5_cards": (over_3_5_cards / simulations_count) * 100,
-            "probabilidad_over_4_5_cards": (over_4_5_cards / simulations_count) * 100,
-            "probabilidad_over_5_5_cards": (over_5_5_cards / simulations_count) * 100,
-            "probabilidad_over_21_5_faltas": (over_21_5_fouls / simulations_count) * 100,
-            "probabilidad_over_25_5_faltas": (over_25_5_fouls / simulations_count) * 100,
-            "probabilidad_over_29_5_faltas": (over_29_5_fouls / simulations_count) * 100,
-            "promedio_goles_local": total_goles_local / simulations_count,
-            "promedio_goles_visitante": total_goles_visitante / simulations_count,
-            "promedio_corners_local": total_corners_local / simulations_count,
-            "promedio_corners_visitante": total_corners_visitor / simulations_count,
-            "promedio_tarjetas": total_cards / simulations_count,
-            "promedio_faltas": total_fouls / simulations_count
+        max_g = mat.shape[0]
+        over_0_5 = 0.0
+        over_1_5 = 0.0
+        over_2_5 = 0.0
+        over_3_5 = 0.0
+        btts = 0.0
+        scores_list = []
+        for x in range(max_g):
+            for y in range(max_g):
+                p = float(mat[x, y])
+                tot = x + y
+                if tot > 0.5:
+                    over_0_5 += p
+                if tot > 1.5:
+                    over_1_5 += p
+                if tot > 2.5:
+                    over_2_5 += p
+                if tot > 3.5:
+                    over_3_5 += p
+                if x >= 1 and y >= 1:
+                    btts += p
+                scores_list.append((f"{x}-{y}", p * 100.0))
+
+        scores_list.sort(key=lambda s: s[1], reverse=True)
+        top_scores = [{"score": s[0], "prob": round(s[1], 2)} for s in scores_list[:5]]
+
+        def nb_over_pct(mean_val: float, threshold: float, k_disp: float) -> float:
+            m = float(mean_val)
+            if m <= 0.0:
+                return 0.0
+            p = k_disp / (k_disp + m)
+            return float(nbinom.sf(threshold, k_disp, p)) * 100.0
+
+        total_corners_mean = max(0.1, float(local_corners_mean) + float(visitor_corners_mean))
+        cards_m = max(0.1, float(cards_mean))
+        fouls_m = max(1.0, float(fouls_mean))
+
+        out = {
+            "probabilidad_victoria_local": final_1x2[0] * 100.0,
+            "probabilidad_empate": final_1x2[1] * 100.0,
+            "probabilidad_victoria_visitante": final_1x2[2] * 100.0,
+            "probabilidad_modelo_puro_local": cal_1x2[0] * 100.0,
+            "probabilidad_modelo_puro_empate": cal_1x2[1] * 100.0,
+            "probabilidad_modelo_puro_visitante": cal_1x2[2] * 100.0,
+            "probabilidad_over_0_5": over_0_5 * 100.0,
+            "probabilidad_over_1_5": over_1_5 * 100.0,
+            "probabilidad_over_2_5": over_2_5 * 100.0,
+            "probabilidad_over_3_5": over_3_5 * 100.0,
+            "probabilidad_btts": btts * 100.0,
+            "probabilidad_over_8_5_corners": nb_over_pct(total_corners_mean, 8.5, 6.0),
+            "probabilidad_over_9_5_corners": nb_over_pct(total_corners_mean, 9.5, 6.0),
+            "probabilidad_over_10_5_corners": nb_over_pct(total_corners_mean, 10.5, 6.0),
+            "probabilidad_over_3_5_cards": nb_over_pct(cards_m, 3.5, 4.5),
+            "probabilidad_over_4_5_cards": nb_over_pct(cards_m, 4.5, 4.5),
+            "probabilidad_over_5_5_cards": nb_over_pct(cards_m, 5.5, 4.5),
+            "probabilidad_over_21_5_faltas": nb_over_pct(fouls_m, 21.5, 10.0),
+            "probabilidad_over_25_5_faltas": nb_over_pct(fouls_m, 25.5, 10.0),
+            "probabilidad_over_29_5_faltas": nb_over_pct(fouls_m, 29.5, 10.0),
+            "promedio_goles_local": lam,
+            "promedio_goles_visitante": mu_a,
+            "promedio_corners_local": float(local_corners_mean),
+            "promedio_corners_visitante": float(visitor_corners_mean),
+            "promedio_tarjetas": cards_m,
+            "promedio_faltas": fouls_m,
+            "marcadores_probables": top_scores,
+            "matriz_marcadores": [[round(float(v), 4) for v in row] for row in mat[:8, :8]],
+            "fuente_probabilidades": fuente_prob,
         }
+        if market_probs and len(market_probs) == 3:
+            out["probabilidad_mercado_local"] = market_probs[0] * 100.0
+            out["probabilidad_mercado_empate"] = market_probs[1] * 100.0
+            out["probabilidad_mercado_visitante"] = market_probs[2] * 100.0
+        return out
 
     def _calculate_lineup_adjustment(self, local_team: str, visitor_team: str, lineups_data: list) -> dict:
         """
@@ -373,64 +429,62 @@ Devuelve tu respuesta únicamente en un formato JSON estructurado como este (sin
         
         # 1. Obtener parámetros matemáticos estimables
         stats_params = self._extract_statistical_parameters(local_team, visitor_team, data_context)
-        
-        # Intentar cargar y calibrar el modelo Dixon-Coles
-        import os
-        import json
-        historical_data_path = "historical_results.json"
-        
-        is_neutral = self._is_neutral_venue(local_team, visitor_team, data_context)
+
+        cal_res = self.get_calibrated_match_prediction(
+            local_team, visitor_team, data_context, stats_params=stats_params
+        )
+        is_neutral = cal_res.get("is_neutral", False)
         if is_neutral:
-            print(f"[SimulationEngine] Cancha neutral detectada. Se desactiva la ventaja de localía en Dixon-Coles.")
-            
-        if os.path.exists(historical_data_path):
-            try:
-                with open(historical_data_path, "r", encoding="utf-8") as f:
-                    matches = json.load(f)
-                
-                from dixon_coles import DixonColesModel
-                dc_model = DixonColesModel()
-                dc_model.fit(matches, iterations=120)
-                
-                prediction = dc_model.predict_probabilities(local_team, visitor_team, neutral_venue=is_neutral)
-                home_norm = dc_model.normalize_team(local_team)
-                away_norm = dc_model.normalize_team(visitor_team)
-                if home_norm in dc_model.attacks and away_norm in dc_model.attacks:
-                    stats_params["local_expected_goals"] = prediction["home_lambda"]
-                    stats_params["visitor_expected_goals"] = prediction["away_lambda"]
-                    print(f"[SimulationEngine] Dixon-Coles base lambda (calibrado): {local_team}={stats_params['local_expected_goals']:.3f} | {visitor_team}={stats_params['visitor_expected_goals']:.3f}")
-                else:
-                    dyn_l, dyn_v = self._estimate_dynamic_xg(local_team, visitor_team, str(data_context))
-                    stats_params["local_expected_goals"] = dyn_l
-                    stats_params["visitor_expected_goals"] = dyn_v
-                    print(f"[SimulationEngine] Equipos no encontrados en la DB calibrada de Dixon-Coles. Usando calibración dinámico por Tier de Liga y xG ({local_team}={dyn_l:.2f} vs {visitor_team}={dyn_v:.2f}).")
-            except Exception as e:
-                print(f"[SimulationEngine] Advertencia: No se pudo calibrar Dixon-Coles ({e}). Usando calibración dinámico por Tier de Liga y xG.")
+            print("[SimulationEngine] Cancha neutral detectada. Se desactiva la ventaja de localía en Dixon-Coles.")
+
+        rho_val = 0.0
+        temp_val = 1.0
+        if cal_res.get("found"):
+            pred = cal_res["prediction"]
+            rho_val = pred.get("rho", 0.0)
+            temp_val = pred.get("temperature", 1.0)
+            if pred.get("known_home") and pred.get("known_away"):
+                stats_params["local_expected_goals"] = pred["home_lambda"]
+                stats_params["visitor_expected_goals"] = pred["away_lambda"]
+                print(
+                    f"[SimulationEngine] Dixon-Coles MLE ({cal_res['division']}): "
+                    f"{local_team}={stats_params['local_expected_goals']:.3f} | "
+                    f"{visitor_team}={stats_params['visitor_expected_goals']:.3f}"
+                )
+            else:
                 dyn_l, dyn_v = self._estimate_dynamic_xg(local_team, visitor_team, str(data_context))
                 stats_params["local_expected_goals"] = dyn_l
                 stats_params["visitor_expected_goals"] = dyn_v
+                print(
+                    f"[SimulationEngine] Equipos sin muestra suficiente en {cal_res.get('division')}. "
+                    f"Usando xG dinámico ({local_team}={dyn_l:.2f} vs {visitor_team}={dyn_v:.2f})."
+                )
         else:
-            print(f"[SimulationEngine] No se encontró historical_results.json. Usando calibración dinámico por Tier de Liga y xG.")
             dyn_l, dyn_v = self._estimate_dynamic_xg(local_team, visitor_team, str(data_context))
             stats_params["local_expected_goals"] = dyn_l
             stats_params["visitor_expected_goals"] = dyn_v
-            
+            print(
+                f"[SimulationEngine] Liga no encontrada en histórico. "
+                f"Usando xG dinámico ({local_team}={dyn_l:.2f} vs {visitor_team}={dyn_v:.2f})."
+            )
+
         # Ajuste dinámico por alineación titular oficial
         lineup_adj = self._calculate_lineup_adjustment(local_team, visitor_team, data_context.get("lineups", []))
         f_att_l = lineup_adj["f_attack_local"]
         f_def_l = lineup_adj["f_defense_local"]
         f_att_v = lineup_adj["f_attack_visitor"]
         f_def_v = lineup_adj["f_defense_visitor"]
-        
+
         print(f"[SimulationEngine] Ajustes de alineación - Local (Att: {f_att_l:.2f}, Def: {f_def_l:.2f}) | Visitante (Att: {f_att_v:.2f}, Def: {f_def_v:.2f})")
-        
+
         stats_params["local_expected_goals"] *= (f_att_l * f_def_v)
         stats_params["visitor_expected_goals"] *= (f_att_v * f_def_l)
-        
-        # Clip de prevención
-        if stats_params["local_expected_goals"] < 0.1: stats_params["local_expected_goals"] = 0.1
-        if stats_params["visitor_expected_goals"] < 0.1: stats_params["visitor_expected_goals"] = 0.1
-            
+
+        if stats_params["local_expected_goals"] < 0.1:
+            stats_params["local_expected_goals"] = 0.1
+        if stats_params["visitor_expected_goals"] < 0.1:
+            stats_params["visitor_expected_goals"] = 0.1
+
         print(f"[SimulationEngine] Parámetros base finales (Alineación Ajustada): Lambda Local={stats_params['local_expected_goals']:.2f} | Lambda Visitante={stats_params['visitor_expected_goals']:.2f}")
         monte_carlo_stats = self._run_monte_carlo_simulation(
             stats_params["local_expected_goals"],
@@ -438,9 +492,16 @@ Devuelve tu respuesta únicamente en un formato JSON estructurado como este (sin
             stats_params["local_expected_corners"],
             stats_params["visitor_expected_corners"],
             stats_params["expected_cards"],
-            stats_params.get("expected_fouls", 24.0)
+            stats_params.get("expected_fouls", 24.0),
+            rho=rho_val,
+            temperature=temp_val,
+            market_probs=cal_res.get("market_probs"),
         )
-        print(f"[SimulationEngine] Monte Carlo (10k corridas) - Local Win: {monte_carlo_stats['probabilidad_victoria_local']:.1f}% | Empate: {monte_carlo_stats['probabilidad_empate']:.1f}% | Visitante Win: {monte_carlo_stats['probabilidad_victoria_visitante']:.1f}%")
+        monte_carlo_stats["league_div"] = cal_res.get("division")
+        monte_carlo_stats["confidence_level"] = cal_res.get("confidence_level", "Baja")
+        monte_carlo_stats["sample_matches_home"] = cal_res.get("sample_matches_home", 0)
+        monte_carlo_stats["sample_matches_away"] = cal_res.get("sample_matches_away", 0)
+        print(f"[SimulationEngine] Modelo Analítico (Dixon-Coles + NegBin) - Local Win: {monte_carlo_stats['probabilidad_victoria_local']:.1f}% | Empate: {monte_carlo_stats['probabilidad_empate']:.1f}% | Visitante Win: {monte_carlo_stats['probabilidad_victoria_visitante']:.1f}%")
         
         # Escenarios realistas con sus respectivos multiplicadores de rendimiento
         scenarios = [

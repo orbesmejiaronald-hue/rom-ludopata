@@ -2,19 +2,18 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <meta name="theme-color" content="#07090E">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#05070B">
     <link rel="manifest" href="/manifest.json">
     <link rel="apple-touch-icon" href="/static/icon-192.png">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <title>ROM SPORT 2.0 - Quantitative Betting Terminal</title>
-    <!-- Google Fonts: Outfit (Titulares & Números) + Inter (Lectura técnica) -->
+    <title>ROM SPORT 2.0 — Terminal Cuantitativa</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-    <!-- Marked.js para reportes Markdown -->
-    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
     <style>
         :root {
             --bg-void: #05070B;
@@ -22,27 +21,26 @@
             --bg-card: #10141D;
             --bg-card-hover: #161B26;
             --bg-card-active: #1C2331;
-            
-            --border-subtle: rgba(255, 255, 255, 0.07);
-            --border-bright: rgba(255, 255, 255, 0.15);
-            --border-neon: rgba(0, 229, 153, 0.4);
-            
+
+            --border-subtle: rgba(255, 255, 255, 0.08);
+            --border-bright: rgba(255, 255, 255, 0.16);
+            --border-neon: rgba(0, 229, 153, 0.42);
+
             --text-primary: #F8FAFC;
             --text-secondary: #94A3B8;
-            --text-muted: #475569;
-            
+            --text-muted: #64748B;
+
             --accent-green: #00E599;
-            --accent-green-glow: rgba(0, 229, 153, 0.2);
+            --accent-green-glow: rgba(0, 229, 153, 0.18);
             --accent-cyan: #00D2FF;
-            --accent-cyan-glow: rgba(0, 210, 255, 0.2);
+            --accent-cyan-glow: rgba(0, 210, 255, 0.18);
             --accent-gold: #FFB800;
-            --accent-gold-glow: rgba(255, 184, 0, 0.2);
+            --accent-gold-glow: rgba(255, 184, 0, 0.18);
             --accent-red: #FF3B30;
-            --accent-red-glow: rgba(255, 59, 48, 0.2);
-            --accent-purple: #A855F7;
-            
-            --bottom-nav-h: 68px;
-            --header-h: 60px;
+            --accent-red-glow: rgba(255, 59, 48, 0.18);
+
+            --bottom-nav-h: 66px;
+            --header-h: 58px;
         }
 
         * {
@@ -54,10 +52,12 @@
 
         body {
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-            background-color: var(--bg-void);
+            background: radial-gradient(circle at 15% 0%, rgba(0, 229, 153, 0.06), transparent 40%),
+                        radial-gradient(circle at 85% 10%, rgba(0, 210, 255, 0.05), transparent 35%),
+                        var(--bg-void);
             color: var(--text-primary);
             min-height: 100vh;
-            padding-bottom: calc(var(--bottom-nav-h) + 24px);
+            padding-bottom: calc(var(--bottom-nav-h) + 28px);
             overflow-x: hidden;
             letter-spacing: -0.01em;
         }
@@ -66,13 +66,21 @@
             font-family: 'Outfit', sans-serif;
         }
 
-        /* ── HEADER SUPERIOR ── */
+        .num {
+            font-variant-numeric: tabular-nums;
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+
+        /* ── HEADER ── */
         .app-header {
             position: sticky;
             top: 0;
-            z-index: 50;
+            z-index: 60;
             height: var(--header-h);
-            background: rgba(11, 14, 20, 0.85);
+            background: rgba(11, 14, 20, 0.88);
             backdrop-filter: blur(16px);
             -webkit-backdrop-filter: blur(16px);
             border-bottom: 1px solid var(--border-subtle);
@@ -89,10 +97,10 @@
         }
 
         .brand-logo {
-            width: 32px;
-            height: 32px;
+            width: 34px;
+            height: 34px;
             background: linear-gradient(135deg, var(--accent-green), var(--accent-cyan));
-            border-radius: 8px;
+            border-radius: 9px;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -100,26 +108,25 @@
             font-weight: 900;
             color: #05070B;
             font-size: 18px;
-            box-shadow: 0 0 16px var(--accent-green-glow);
+            box-shadow: 0 0 18px var(--accent-green-glow);
         }
 
         .brand-title {
             font-size: 15px;
             font-weight: 800;
-            letter-spacing: 0.04em;
-            color: var(--text-primary);
+            letter-spacing: 0.03em;
             display: flex;
             align-items: center;
-            gap: 6px;
+            gap: 8px;
         }
 
         .brand-tag {
-            font-size: 9px;
-            padding: 2px 6px;
+            font-size: 10px;
+            padding: 2px 7px;
             background: rgba(0, 229, 153, 0.12);
             color: var(--accent-green);
             border: 1px solid rgba(0, 229, 153, 0.3);
-            border-radius: 4px;
+            border-radius: 5px;
             font-weight: 700;
             text-transform: uppercase;
         }
@@ -127,37 +134,58 @@
         .header-status {
             display: flex;
             align-items: center;
-            gap: 6px;
+            gap: 7px;
             font-size: 12px;
             color: var(--text-secondary);
             font-weight: 500;
         }
 
         .live-dot {
-            width: 7px;
-            height: 7px;
+            width: 8px;
+            height: 8px;
             background-color: var(--accent-green);
             border-radius: 50%;
             box-shadow: 0 0 8px var(--accent-green);
-            animation: pulse-dot 2s infinite ease-in-out;
         }
 
-        @keyframes pulse-dot {
-            0%, 100% { opacity: 1; transform: scale(1); }
-            50% { opacity: 0.4; transform: scale(0.85); }
+        @media (prefers-reduced-motion: no-preference) {
+            .live-dot {
+                animation: pulse-dot 2.2s infinite ease-in-out;
+            }
+            @keyframes pulse-dot {
+                0%, 100% { opacity: 1; transform: scale(1); }
+                50% { opacity: 0.45; transform: scale(0.85); }
+            }
         }
 
-        /* ── SECCIÓN CARRUSEL SUPERIOR (PARTIDOS DESTACADOS) ── */
-        .featured-section {
-            padding: 16px 0 8px 0;
-            overflow: hidden;
+        /* ── CONTAINER & VIEWS ── */
+        .container {
+            max-width: 1120px;
+            margin: 0 auto;
+            padding: 16px;
+        }
+
+        .app-view {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        @media (prefers-reduced-motion: no-preference) {
+            .app-view.view-animate {
+                animation: fade-slide 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+            }
+            @keyframes fade-slide {
+                from { opacity: 0; transform: translateY(6px); }
+                to { opacity: 1; transform: translateY(0); }
+            }
         }
 
         .section-header {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            padding: 0 16px 10px 16px;
+            margin-bottom: 10px;
+            gap: 8px;
         }
 
         .section-title {
@@ -171,14 +199,24 @@
             gap: 8px;
         }
 
+        /* ── CARRUSEL DE PARTIDOS ── */
+        .featured-section {
+            padding: 14px 0 6px 0;
+            max-width: 1120px;
+            margin: 0 auto;
+        }
+
+        .featured-section .section-header {
+            padding: 0 16px;
+        }
+
         .featured-carousel {
             display: flex;
             gap: 12px;
             overflow-x: auto;
-            scroll-snap-type: x mandatory;
+            scroll-snap-type: x proximity;
             padding: 4px 16px 12px 16px;
             scrollbar-width: none;
-            -ms-overflow-style: none;
         }
 
         .featured-carousel::-webkit-scrollbar {
@@ -186,29 +224,25 @@
         }
 
         .featured-card {
-            flex: 0 0 280px;
+            flex: 0 0 284px;
             scroll-snap-align: start;
             background: var(--bg-card);
             border: 1px solid var(--border-subtle);
             border-radius: 14px;
-            padding: 14px;
+            padding: 13px 14px;
             cursor: pointer;
-            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-            position: relative;
-            overflow: hidden;
+            transition: transform 0.18s ease, border-color 0.18s ease, background-color 0.18s ease;
         }
 
-        .featured-card:hover, .featured-card:active {
+        .featured-card:hover {
             border-color: var(--border-neon);
             transform: translateY(-2px);
             background: var(--bg-card-hover);
-            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
         }
 
         .featured-card.active-match {
             border-color: var(--accent-green);
-            background: rgba(0, 229, 153, 0.04);
-            box-shadow: 0 0 20px rgba(0, 229, 153, 0.15);
+            background: rgba(0, 229, 153, 0.05);
         }
 
         .card-top {
@@ -217,184 +251,255 @@
             justify-content: space-between;
             margin-bottom: 10px;
             font-size: 11px;
+            gap: 6px;
         }
 
         .league-chip {
             color: var(--text-secondary);
             font-weight: 600;
-            background: rgba(255, 255, 255, 0.05);
+            background: rgba(255, 255, 255, 0.06);
             padding: 2px 8px;
             border-radius: 6px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 150px;
         }
 
         .match-badge-live {
             color: var(--accent-red);
-            background: rgba(255, 59, 48, 0.15);
-            border: 1px solid rgba(255, 59, 48, 0.3);
+            background: var(--accent-red-glow);
+            border: 1px solid rgba(255, 59, 48, 0.35);
             font-weight: 700;
             padding: 2px 6px;
-            border-radius: 4px;
-            display: flex;
-            align-items: center;
-            gap: 4px;
+            border-radius: 5px;
+            white-space: nowrap;
         }
 
         .match-badge-time {
             color: var(--accent-cyan);
             font-weight: 600;
+            white-space: nowrap;
         }
 
         .card-teams {
             display: flex;
             flex-direction: column;
-            gap: 6px;
-            margin-bottom: 12px;
+            gap: 7px;
         }
 
         .team-row {
             display: flex;
             align-items: center;
             justify-content: space-between;
+            gap: 8px;
+            font-size: 13px;
             font-weight: 600;
-            font-size: 14px;
         }
+
+        .team-id {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 0;
+        }
+
+        .team-crest {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            object-fit: contain;
+            background: rgba(255, 255, 255, 0.06);
+            flex-shrink: 0;
+        }
+
+        .team-monogram {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: rgba(0, 210, 255, 0.14);
+            color: var(--accent-cyan);
+            font-size: 10px;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .team-name-txt {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .team-right {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+
+        .form-strip {
+            display: flex;
+            gap: 2px;
+        }
+
+        .form-dot {
+            width: 14px;
+            height: 14px;
+            border-radius: 3px;
+            font-size: 9px;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .form-W { background: rgba(0, 229, 153, 0.18); color: var(--accent-green); }
+        .form-D { background: rgba(255, 184, 0, 0.18); color: var(--accent-gold); }
+        .form-L { background: rgba(255, 59, 48, 0.18); color: var(--accent-red); }
 
         .team-score {
             font-family: 'Outfit', sans-serif;
             font-weight: 800;
-            font-size: 16px;
-            color: var(--accent-green);
+            font-size: 15px;
+            min-width: 14px;
+            text-align: right;
         }
 
         .card-footer {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
+            margin-top: 10px;
             padding-top: 8px;
             border-top: 1px solid var(--border-subtle);
-            font-size: 11px;
-            color: var(--text-muted);
-        }
-
-        .lineups-badge {
             display: flex;
+            justify-content: space-between;
             align-items: center;
-            gap: 4px;
+            font-size: 11px;
             color: var(--accent-green);
             font-weight: 600;
         }
 
-        /* ── SELECTOR DE LIGAS (CHIPS TÁCTILES) ── */
+        /* ── LIGAS HORIZONTALES ── */
         .leagues-bar {
             display: flex;
             gap: 8px;
             overflow-x: auto;
-            padding: 0 16px 16px 16px;
+            padding: 4px 16px 10px 16px;
+            max-width: 1120px;
+            margin: 0 auto;
             scrollbar-width: none;
         }
-
-        .leagues-bar::-webkit-scrollbar {
-            display: none;
-        }
+        .leagues-bar::-webkit-scrollbar { display: none; }
 
         .league-btn {
-            background: var(--bg-surface);
+            flex: none;
+            background: var(--bg-card);
             border: 1px solid var(--border-subtle);
             color: var(--text-secondary);
-            padding: 6px 14px;
-            border-radius: 100px;
+            padding: 7px 13px;
+            border-radius: 999px;
             font-size: 12px;
             font-weight: 600;
             cursor: pointer;
-            white-space: nowrap;
-            transition: all 0.15s ease;
+            transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
         }
 
-        .league-btn.active, .league-btn:hover {
-            background: var(--bg-card-active);
+        .league-btn:hover {
+            border-color: var(--border-bright);
             color: var(--text-primary);
+        }
+
+        .league-btn.active {
+            background: rgba(0, 229, 153, 0.14);
+            color: var(--accent-green);
             border-color: var(--accent-green);
         }
 
-        /* ── CONTENEDOR PRINCIPAL ── */
-        .container {
-            max-width: 900px;
-            margin: 0 auto;
-            padding: 0 16px;
-        }
-
-        /* ── CAJA DE BÚSQUEDA Y CONTROL ── */
+        /* ── SEARCH / ANALYZER CARD ── */
         .search-card {
             background: var(--bg-card);
             border: 1px solid var(--border-subtle);
             border-radius: 18px;
             padding: 18px;
-            margin-bottom: 20px;
-            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.3);
+            margin-bottom: 18px;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.32);
         }
 
         .inputs-grid {
             display: grid;
             grid-template-columns: 1fr auto 1fr;
-            gap: 10px;
-            align-items: center;
-            margin-bottom: 14px;
+            gap: 12px;
+            align-items: end;
+            margin-bottom: 12px;
         }
 
         .input-box {
-            position: relative;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
         }
 
         .input-label {
             font-size: 11px;
-            font-weight: 600;
-            color: var(--text-muted);
+            font-weight: 700;
+            color: var(--text-secondary);
             text-transform: uppercase;
-            margin-bottom: 4px;
-            display: block;
+            letter-spacing: 0.05em;
         }
 
-        .team-input {
+        .team-input, .odds-input, .chat-input {
             width: 100%;
             background: var(--bg-surface);
-            border: 1px solid var(--border-subtle);
+            border: 1px solid var(--border-bright);
             color: var(--text-primary);
-            padding: 12px 14px;
-            border-radius: 12px;
-            font-size: 15px;
+            padding: 11px 13px;
+            border-radius: 11px;
+            font-size: 14px;
             font-weight: 600;
             font-family: inherit;
             outline: none;
-            transition: border-color 0.2s ease;
+            transition: border-color 0.15s ease;
         }
 
-        .team-input:focus {
+        .team-input:focus, .odds-input:focus, .chat-input:focus {
             border-color: var(--accent-green);
-            box-shadow: 0 0 0 3px var(--accent-green-glow);
         }
 
         .swap-btn {
             background: var(--bg-surface);
-            border: 1px solid var(--border-subtle);
+            border: 1px solid var(--border-bright);
             color: var(--text-secondary);
-            width: 36px;
-            height: 36px;
-            border-radius: 50%;
+            width: 40px;
+            height: 42px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 16px;
             display: flex;
             align-items: center;
             justify-content: center;
-            cursor: pointer;
-            margin-top: 16px;
-            transition: transform 0.2s;
+        }
+        .swap-btn:hover { color: var(--accent-green); border-color: var(--accent-green); }
+
+        .odds-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 14px;
+            padding: 10px 12px;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px dashed var(--border-subtle);
+            border-radius: 12px;
         }
 
-        .swap-btn:hover {
-            transform: rotate(180deg);
-            color: var(--accent-green);
+        .odds-input {
+            padding: 8px 10px;
+            font-size: 13px;
         }
 
         .controls-row {
             display: flex;
+            flex-wrap: wrap;
             align-items: center;
             justify-content: space-between;
             gap: 12px;
@@ -404,198 +509,161 @@
             display: flex;
             align-items: center;
             gap: 8px;
-            font-size: 12px;
+            font-size: 13px;
             color: var(--text-secondary);
-            font-weight: 500;
             cursor: pointer;
+            user-select: none;
         }
-
         .toggle-neutral input {
             accent-color: var(--accent-green);
             width: 16px;
             height: 16px;
         }
 
-        .btn-analyze {
+        .actions-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
             flex: 1;
-            max-width: 280px;
-            background: linear-gradient(135deg, var(--accent-green), #00B87A);
+            justify-content: flex-end;
+        }
+
+        .btn-quick {
+            background: rgba(0, 210, 255, 0.12);
+            color: var(--accent-cyan);
+            border: 1px solid rgba(0, 210, 255, 0.35);
+            padding: 11px 16px;
+            border-radius: 11px;
+            font-family: 'Outfit', sans-serif;
+            font-weight: 700;
+            font-size: 13px;
+            cursor: pointer;
+            transition: background-color 0.15s ease, transform 0.15s ease;
+        }
+        .btn-quick:hover { background: rgba(0, 210, 255, 0.2); transform: translateY(-1px); }
+        .btn-quick:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+
+        .btn-analyze {
+            background: linear-gradient(135deg, var(--accent-green), #00C27E);
             color: #05070B;
             border: none;
-            padding: 14px 20px;
-            border-radius: 12px;
+            padding: 11px 20px;
+            border-radius: 11px;
             font-family: 'Outfit', sans-serif;
             font-weight: 800;
             font-size: 14px;
-            letter-spacing: 0.02em;
             cursor: pointer;
-            box-shadow: 0 4px 20px var(--accent-green-glow);
-            transition: all 0.2s ease;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
+            box-shadow: 0 6px 20px var(--accent-green-glow);
+            transition: transform 0.15s ease, opacity 0.15s ease;
+        }
+        .btn-analyze:hover { transform: translateY(-1px); }
+        .btn-analyze:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+
+        /* ── SKELETON LOADERS & PROGRESO ── */
+        .skeleton-box {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 14px;
+            padding: 14px;
+            min-height: 116px;
+        }
+        .skeleton-line {
+            height: 12px;
+            border-radius: 6px;
+            background: rgba(255, 255, 255, 0.08);
+            margin-bottom: 10px;
+        }
+        .skeleton-line.short { width: 45%; }
+        .skeleton-line.med { width: 75%; }
+
+        @media (prefers-reduced-motion: no-preference) {
+            .skeleton-line {
+                background: linear-gradient(90deg, rgba(255,255,255,0.05) 25%, rgba(255,255,255,0.12) 50%, rgba(255,255,255,0.05) 75%);
+                background-size: 200% 100%;
+                animation: shimmer 1.4s infinite linear;
+            }
+            @keyframes shimmer {
+                from { background-position: 200% 0; }
+                to { background-position: -200% 0; }
+            }
         }
 
-        .btn-analyze:active {
-            transform: scale(0.98);
-        }
-
-        .btn-analyze:disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
-        }
-
-        /* ── PROGRESS OVERLAY ── */
         .progress-box {
             display: none;
             background: var(--bg-card);
             border: 1px solid var(--border-neon);
             border-radius: 16px;
-            padding: 20px;
-            margin-bottom: 24px;
-            text-align: center;
+            padding: 18px;
+            margin-bottom: 18px;
+        }
+        .progress-step-title { font-family: 'Outfit', sans-serif; font-weight: 700; font-size: 15px; color: var(--accent-green); margin-bottom: 4px; }
+        .progress-step-msg { font-size: 13px; color: var(--text-secondary); margin-bottom: 12px; }
+        .progress-bar-bg { height: 7px; background: var(--bg-surface); border-radius: 999px; overflow: hidden; margin-bottom: 14px; }
+        .progress-bar-fill { height: 100%; width: 10%; background: linear-gradient(90deg, var(--accent-green), var(--accent-cyan)); transition: width 0.25s ease; }
+
+        .progress-skeletons {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 10px;
         }
 
-        .progress-step-title {
-            font-size: 15px;
-            font-weight: 700;
-            color: var(--text-primary);
-            margin-bottom: 8px;
-        }
-
-        .progress-step-msg {
+        /* ── STATUS BANNER & RESULTS HEADER ── */
+        .inline-alert {
+            background: rgba(255, 184, 0, 0.1);
+            border: 1px solid rgba(255, 184, 0, 0.35);
+            color: var(--accent-gold);
+            border-radius: 12px;
+            padding: 12px 14px;
             font-size: 13px;
-            color: var(--text-secondary);
             margin-bottom: 16px;
         }
 
-        .progress-bar-bg {
-            height: 4px;
-            background: var(--bg-surface);
-            border-radius: 2px;
-            overflow: hidden;
-        }
-
-        .progress-bar-fill {
-            height: 100%;
-            width: 30%;
-            background: linear-gradient(90deg, var(--accent-green), var(--accent-cyan));
-            transition: width 0.3s ease;
-        }
-
-        /* ── LAS 4 CÁPSULAS DE PRONÓSTICO INTELIGENTE 2026 ── */
-        .capsules-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-            gap: 14px;
-            margin-bottom: 24px;
-        }
-
-        .capsule-card {
+        .results-header-strip {
             background: var(--bg-card);
             border: 1px solid var(--border-subtle);
             border-radius: 16px;
-            padding: 18px;
-            position: relative;
-            overflow: hidden;
-            transition: transform 0.2s ease, border-color 0.2s ease;
-        }
-
-        .capsule-card:hover {
-            transform: translateY(-2px);
-            border-color: var(--border-bright);
-        }
-
-        .capsule-card::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 4px;
-            height: 100%;
-            background: var(--accent-green);
-        }
-
-        .capsule-card.card-warning::before {
-            background: var(--accent-gold);
-        }
-
-        .capsule-card.card-danger::before {
-            background: var(--accent-red);
-        }
-
-        .capsule-card.card-cyan::before {
-            background: var(--accent-cyan);
-        }
-
-        .capsule-header {
+            padding: 16px 18px;
+            margin-bottom: 16px;
             display: flex;
+            flex-wrap: wrap;
             align-items: center;
             justify-content: space-between;
-            margin-bottom: 10px;
+            gap: 12px;
         }
 
-        .capsule-label {
+        .match-headline {
+            font-family: 'Outfit', sans-serif;
+            font-size: 20px;
+            font-weight: 800;
+        }
+
+        .badges-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .pill-badge {
             font-size: 11px;
             font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-            color: var(--text-muted);
-        }
-
-        .capsule-metric {
-            font-family: 'Outfit', sans-serif;
-            font-weight: 800;
-            font-size: 13px;
-            padding: 2px 8px;
-            border-radius: 6px;
-            background: rgba(255, 255, 255, 0.06);
-            color: var(--text-primary);
-        }
-
-        .capsule-pick {
-            font-family: 'Outfit', sans-serif;
-            font-size: 18px;
-            font-weight: 800;
-            color: var(--text-primary);
-            margin-bottom: 8px;
-            line-height: 1.25;
-        }
-
-        .capsule-desc {
-            font-size: 12px;
+            padding: 4px 10px;
+            border-radius: 999px;
+            border: 1px solid var(--border-subtle);
+            background: rgba(255, 255, 255, 0.05);
             color: var(--text-secondary);
-            line-height: 1.5;
         }
+        .pill-green { background: var(--accent-green-glow); border-color: rgba(0, 229, 153, 0.38); color: var(--accent-green); }
+        .pill-gold { background: var(--accent-gold-glow); border-color: rgba(255, 184, 0, 0.38); color: var(--accent-gold); }
+        .pill-red { background: var(--accent-red-glow); border-color: rgba(255, 59, 48, 0.38); color: var(--accent-red); }
+        .pill-cyan { background: var(--accent-cyan-glow); border-color: rgba(0, 210, 255, 0.38); color: var(--accent-cyan); }
 
-        .capsule-ev-badge {
-            display: inline-block;
-            margin-top: 10px;
-            font-size: 11px;
-            font-weight: 700;
-            padding: 3px 8px;
-            border-radius: 6px;
-        }
-
-        .ev-positive {
-            background: rgba(0, 229, 153, 0.15);
-            color: var(--accent-green);
-            border: 1px solid rgba(0, 229, 153, 0.3);
-        }
-
-        .ev-neutral {
-            background: rgba(255, 184, 0, 0.15);
-            color: var(--accent-gold);
-            border: 1px solid rgba(255, 184, 0, 0.3);
-        }
-
-        /* ── SECCIÓN PRE-PARTIDO: ÁRBITRO, ESTADIO, ALINEACIONES ── */
-        .prematch-details-grid {
+        /* ── ANALYTICS GRID (1X2 + HEATMAP) ── */
+        .analytics-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-            gap: 14px;
-            margin-bottom: 24px;
+            grid-template-columns: 1.05fr 0.95fr;
+            gap: 16px;
+            margin-bottom: 18px;
         }
 
         .detail-panel {
@@ -609,161 +677,468 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            margin-bottom: 12px;
+            gap: 8px;
+            margin-bottom: 14px;
+            padding-bottom: 10px;
             border-bottom: 1px solid var(--border-subtle);
-            padding-bottom: 8px;
         }
 
         .detail-header-title {
-            font-size: 12px;
+            font-family: 'Outfit', sans-serif;
             font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-            color: var(--text-secondary);
-        }
-
-        .detail-content {
-            font-size: 13px;
-            color: var(--text-secondary);
-            line-height: 1.6;
-        }
-
-        .detail-highlight {
-            font-weight: 700;
+            font-size: 14px;
             color: var(--text-primary);
         }
 
-        /* ── ALINEACIONES EN CANCHA / TABLA ── */
+        /* ── BARRAS 1X2 MODELO VS MERCADO ── */
+        .outcome-row {
+            margin-bottom: 14px;
+        }
+        .outcome-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 6px;
+            gap: 8px;
+        }
+        .outcome-meta {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+        }
+        .meter-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .meter-track {
+            height: 8px;
+            background: var(--bg-surface);
+            border-radius: 999px;
+            overflow: hidden;
+        }
+        .meter-fill {
+            height: 100%;
+            border-radius: 999px;
+            transition: width 0.35s ease;
+        }
+        .meter-model { background: linear-gradient(90deg, var(--accent-cyan), var(--accent-green)); }
+        .meter-market { background: rgba(148, 163, 184, 0.55); height: 5px; }
+
+        .secondary-meters {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-top: 14px;
+            padding-top: 12px;
+            border-top: 1px solid var(--border-subtle);
+        }
+        .sec-meter-item {
+            background: var(--bg-surface);
+            border-radius: 10px;
+            padding: 9px 11px;
+        }
+        .sec-meter-head {
+            display: flex;
+            justify-content: space-between;
+            font-size: 11px;
+            color: var(--text-secondary);
+            margin-bottom: 5px;
+        }
+        .sec-meter-val { color: var(--text-primary); font-weight: 700; }
+
+        /* ── MAPA DE CALOR DE MARCADORES ── */
+        .heatmap-toggle-btn {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-bright);
+            color: var(--text-secondary);
+            font-size: 11px;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        .heatmap-toggle-btn:hover { border-color: var(--accent-green); color: var(--accent-green); }
+
+        .heatmap-scroll {
+            overflow-x: auto;
+        }
+        .heatmap-grid {
+            display: grid;
+            gap: 4px;
+            align-items: center;
+        }
+        .hm-axis {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-align: center;
+        }
+        .hm-cell {
+            border-radius: 6px;
+            padding: 7px 2px;
+            text-align: center;
+            font-size: 11px;
+            font-weight: 700;
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            color: var(--text-primary);
+            user-select: none;
+        }
+        .hm-cell.hm-peak {
+            border-color: var(--accent-gold);
+            box-shadow: inset 0 0 0 1px var(--accent-gold);
+        }
+
+        .top-scores-strip {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 12px;
+        }
+        .score-chip {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: 8px;
+            padding: 4px 9px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        /* ── 4 CÁPSULAS DE DECISIÓN ── */
+        .capsules-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .capsule-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-top: 3px solid var(--accent-green);
+            border-radius: 14px;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 8px;
+        }
+        .capsule-card.card-cyan { border-top-color: var(--accent-cyan); }
+        .capsule-card.card-warning { border-top-color: var(--accent-gold); }
+
+        .capsule-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 11px;
+        }
+        .capsule-label { color: var(--text-secondary); font-weight: 700; text-transform: uppercase; }
+        .capsule-metric { font-weight: 800; }
+        .capsule-pick { font-family: 'Outfit', sans-serif; font-size: 17px; font-weight: 800; color: var(--text-primary); }
+        .capsule-desc { font-size: 12px; color: var(--text-secondary); line-height: 1.45; }
+        .capsule-ev-badge {
+            font-size: 11px;
+            font-weight: 700;
+            padding: 6px 10px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        .ev-positive { background: var(--accent-green-glow); color: var(--accent-green); border: 1px solid rgba(0, 229, 153, 0.3); }
+        .ev-neutral { background: var(--accent-gold-glow); color: var(--accent-gold); border: 1px solid rgba(255, 184, 0, 0.3); }
+
+        /* ── DETALLES PRE-PARTIDO & ALINEACIONES ── */
+        .prematch-details-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 14px;
+            margin-bottom: 18px;
+        }
+        .detail-highlight { font-size: 15px; font-weight: 700; color: var(--text-primary); }
         .lineups-container {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 12px;
-            margin-top: 10px;
+            gap: 14px;
         }
-
-        .lineup-col-title {
-            font-size: 12px;
-            font-weight: 700;
-            color: var(--accent-green);
-            margin-bottom: 6px;
-        }
-
+        .lineup-col-title { font-size: 12px; font-weight: 700; color: var(--accent-green); margin-bottom: 8px; }
         .player-chip {
             display: flex;
-            align-items: center;
             justify-content: space-between;
+            font-size: 12px;
+            padding: 6px 9px;
             background: var(--bg-surface);
-            padding: 4px 8px;
-            border-radius: 6px;
+            border-radius: 7px;
             margin-bottom: 4px;
-            font-size: 11px;
-            font-weight: 500;
         }
+        .player-pos { font-weight: 700; color: var(--accent-green); font-size: 10px; }
 
-        .player-pos {
-            font-size: 9px;
-            font-weight: 700;
-            padding: 1px 4px;
-            border-radius: 3px;
-            background: rgba(255, 255, 255, 0.08);
-            color: var(--text-muted);
-        }
-
-        /* ── TABS NAVEGACIÓN RESULTADOS ── */
-        .results-nav {
+        /* ── TABS ACCESIBLES (MODERN WEB GUIDANCE) ── */
+        .results-tablist {
             display: flex;
-            gap: 8px;
-            margin-bottom: 16px;
+            gap: 18px;
             border-bottom: 1px solid var(--border-subtle);
-            padding-bottom: 10px;
+            margin-bottom: 14px;
+            overflow-x: auto;
         }
 
         .result-tab-btn {
+            position: relative;
+            flex: none;
             background: none;
             border: none;
             color: var(--text-secondary);
             font-family: 'Outfit', sans-serif;
+            font-size: 14px;
             font-weight: 700;
-            font-size: 13px;
-            padding: 8px 14px;
+            padding: 10px 4px;
             cursor: pointer;
-            border-radius: 8px;
-            transition: all 0.15s ease;
+            transition: color 0.15s ease;
         }
 
-        .result-tab-btn.active {
-            background: var(--bg-card-active);
+        .result-tab-btn:hover { color: var(--text-primary); }
+
+        .result-tab-btn[aria-selected="true"] {
             color: var(--accent-green);
         }
 
-        .tab-pane {
-            display: none;
+        .result-tab-btn[aria-selected="true"]::after {
+            content: "";
+            position: absolute;
+            inset: auto 0 0;
+            border-block-end: 3px solid var(--accent-green);
         }
 
-        .tab-pane.active {
-            display: block;
-        }
-
-        /* ── ESCENARIOS ESTOCÁSTICOS ── */
-        .scenarios-list {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
-
+        .scenarios-list { display: flex; flex-direction: column; gap: 10px; }
         .scenario-item {
             background: var(--bg-card);
             border: 1px solid var(--border-subtle);
             border-radius: 12px;
-            padding: 12px 16px;
+            padding: 12px 15px;
             display: flex;
             align-items: center;
             justify-content: space-between;
+            gap: 12px;
         }
-
-        .scenario-name {
-            font-size: 13px;
-            font-weight: 600;
-            color: var(--text-primary);
-        }
-
+        .scenario-name { font-size: 13px; font-weight: 600; }
         .scenario-score {
             font-family: 'Outfit', sans-serif;
             font-size: 16px;
             font-weight: 800;
             color: var(--accent-green);
             background: var(--bg-surface);
-            padding: 4px 10px;
+            padding: 5px 11px;
             border-radius: 8px;
+            white-space: nowrap;
         }
 
-        /* ── REPORTE MARKDOWN ── */
         .markdown-body {
             background: var(--bg-card);
             border: 1px solid var(--border-subtle);
             border-radius: 16px;
-            padding: 20px;
+            padding: 18px;
             line-height: 1.7;
             font-size: 14px;
             color: #CBD5E1;
         }
+        .markdown-body h1, .markdown-body h2, .markdown-body h3 { color: var(--text-primary); margin: 14px 0 8px 0; font-family: 'Outfit', sans-serif; }
+        .markdown-body ul { padding-left: 20px; margin-bottom: 10px; }
+        .markdown-body strong { color: var(--accent-green); }
 
-        .markdown-body h1, .markdown-body h2, .markdown-body h3 {
-            color: var(--text-primary);
-            margin: 16px 0 8px 0;
+        /* ── RENDIMIENTO & CALIBRACIÓN ── */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        .kpi-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 14px;
+            padding: 15px;
+        }
+        .kpi-label { font-size: 11px; color: var(--text-secondary); font-weight: 700; text-transform: uppercase; margin-bottom: 6px; }
+        .kpi-val { font-family: 'Outfit', sans-serif; font-size: 24px; font-weight: 800; color: var(--text-primary); }
+        .kpi-sub { font-size: 12px; color: var(--text-secondary); margin-top: 4px; }
+
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 16px;
+            margin-bottom: 18px;
+        }
+        .chart-wrap {
+            position: relative;
+            height: 270px;
+            width: 100%;
+        }
+
+        /* ── TABLA RESPONSIVA CON CONTAINER QUERIES ── */
+        .table-wrapper {
+            overflow: auto;
+            max-inline-size: 100%;
+            max-block-size: min(480px, 70vh);
+            container-type: inline-size;
+            border: 1px solid var(--border-subtle);
+            border-radius: 14px;
+            background: var(--bg-card);
+        }
+
+        .eval-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            font-size: 12px;
+            --label-2: "N";
+            --label-3: "Mod LL";
+            --label-4: "Pwr LL";
+            --label-5: "Mod RPS";
+            --label-6: "Pwr RPS";
+            --label-7: "ECE P(H)";
+            --label-8: "Yield Mod";
+        }
+        .eval-table caption {
+            text-align: left;
+            padding: 12px 14px;
             font-family: 'Outfit', sans-serif;
+            font-weight: 700;
+            font-size: 14px;
+            color: var(--text-primary);
+            border-bottom: 1px solid var(--border-subtle);
+        }
+        .eval-table thead {
+            position: sticky;
+            inset-block-start: 0;
+            z-index: 2;
+            background: var(--bg-surface);
+        }
+        .eval-table th, .eval-table td {
+            padding: 10px 12px;
+            text-align: right;
+            border-bottom: 1px solid var(--border-subtle);
+            white-space: nowrap;
+        }
+        .eval-table thead th:first-child,
+        .eval-table tbody th {
+            text-align: left;
+            position: sticky;
+            inset-inline-start: 0;
+            background: var(--bg-card);
+            z-index: 1;
+            font-weight: 700;
+            color: var(--accent-cyan);
+        }
+        .eval-table thead th:first-child { background: var(--bg-surface); z-index: 3; color: var(--text-secondary); }
+
+        @container (width < 600px) {
+            .eval-table, .eval-table thead, .eval-table tbody, .eval-table tr, .eval-table th, .eval-table td {
+                display: block;
+            }
+            .eval-table thead {
+                display: none;
+            }
+            .eval-table tr {
+                margin: 10px;
+                border: 1px solid var(--border-subtle);
+                border-radius: 12px;
+                background: var(--bg-surface);
+                overflow: hidden;
+            }
+            .eval-table tbody th {
+                position: sticky;
+                inset-block-start: 0;
+                background: var(--bg-card-active);
+                border-bottom: 1px solid var(--border-subtle);
+            }
+            .eval-table td {
+                display: flex;
+                justify-content: space-between;
+                text-align: right;
+            }
+            .eval-table td:nth-child(2)::before { content: var(--label-2); color: var(--text-secondary); font-weight: 600; }
+            .eval-table td:nth-child(3)::before { content: var(--label-3); color: var(--text-secondary); font-weight: 600; }
+            .eval-table td:nth-child(4)::before { content: var(--label-4); color: var(--text-secondary); font-weight: 600; }
+            .eval-table td:nth-child(5)::before { content: var(--label-5); color: var(--text-secondary); font-weight: 600; }
+            .eval-table td:nth-child(6)::before { content: var(--label-6); color: var(--text-secondary); font-weight: 600; }
+            .eval-table td:nth-child(7)::before { content: var(--label-7); color: var(--text-secondary); font-weight: 600; }
+            .eval-table td:nth-child(8)::before { content: var(--label-8); color: var(--text-secondary); font-weight: 600; }
         }
 
-        .markdown-body ul {
-            padding-left: 20px;
-            margin-bottom: 12px;
+        /* ── HISTORIAL & CHAT ── */
+        .history-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+            gap: 12px;
+        }
+        .history-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 14px;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
         }
 
-        .markdown-body strong {
-            color: var(--accent-green);
+        .chat-box {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 16px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            min-height: 430px;
+        }
+        .chat-prompts { display: flex; flex-wrap: wrap; gap: 8px; }
+        .prompt-chip {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-bright);
+            color: var(--text-secondary);
+            font-size: 12px;
+            font-weight: 600;
+            padding: 6px 11px;
+            border-radius: 999px;
+            cursor: pointer;
+        }
+        .prompt-chip:hover { border-color: var(--accent-cyan); color: var(--accent-cyan); }
+
+        .chat-messages {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-height: 46vh;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+        .chat-msg {
+            padding: 11px 14px;
+            border-radius: 12px;
+            font-size: 13px;
+            line-height: 1.55;
+            max-width: 90%;
+        }
+        .chat-user {
+            align-self: flex-end;
+            background: rgba(0, 229, 153, 0.14);
+            border: 1px solid rgba(0, 229, 153, 0.35);
+            color: var(--text-primary);
+        }
+        .chat-bot {
+            align-self: flex-start;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            color: #CBD5E1;
+        }
+        .chat-form {
+            display: flex;
+            gap: 8px;
         }
 
-        /* ── BOTTOM NAVIGATION (MÓVIL / APK / PWA) ── */
+        /* ── BOTTOM NAV ── */
         .bottom-nav {
             position: fixed;
             bottom: 0;
@@ -786,386 +1161,528 @@
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            gap: 4px;
+            gap: 3px;
             background: none;
             border: none;
             color: var(--text-muted);
             font-size: 11px;
             font-weight: 600;
             cursor: pointer;
-            padding: 8px 16px;
+            padding: 6px 14px;
             transition: color 0.15s ease;
         }
 
-        .nav-item.active {
+        .nav-item[aria-current="page"] {
             color: var(--accent-green);
         }
 
-        .nav-icon {
-            font-size: 18px;
-        }
+        .nav-icon { font-size: 17px; }
 
+        @media (max-width: 780px) {
+            .analytics-grid { grid-template-columns: 1fr; }
+        }
         @media (max-width: 600px) {
-            .inputs-grid {
-                grid-template-columns: 1fr;
-                gap: 8px;
-            }
-            .swap-btn {
-                display: none;
-            }
-            .controls-row {
-                flex-direction: column;
-                align-items: stretch;
-            }
-            .btn-analyze {
-                max-width: 100%;
-            }
-            .featured-card {
-                flex: 0 0 82vw;
-            }
+            .inputs-grid { grid-template-columns: 1fr; gap: 8px; }
+            .swap-btn { display: none; }
+            .odds-row { grid-template-columns: repeat(3, 1fr); gap: 6px; }
+            .actions-group { width: 100%; }
+            .btn-quick, .btn-analyze { width: 100%; }
+            .lineups-container { grid-template-columns: 1fr; }
+            .featured-card { flex: 0 0 82vw; }
         }
     </style>
 </head>
 <body>
 
-    <!-- HEADER SUPERIOR -->
     <header class="app-header">
         <div class="brand-badge">
-            <div class="brand-logo">R</div>
+            <div class="brand-logo" aria-hidden="true">R</div>
             <div class="brand-title">
                 ROM SPORT
-                <span class="brand-tag">v2.0 Pro</span>
+                <span class="brand-tag">MLE Calibrado</span>
             </div>
         </div>
         <div class="header-status">
-            <div class="live-dot"></div>
-            <span>ESPN Live API</span>
+            <div class="live-dot" aria-hidden="true"></div>
+            <span>ESPN + Dixon-Coles</span>
         </div>
     </header>
 
-    <!-- BANNER / CARRUSEL DE PARTIDOS DESTACADOS DE HOY (3 a 5 PARTIDOS TOP) -->
-    <section class="featured-section">
-        <div class="section-header">
-            <div class="section-title">
-                <span>🔥</span> Partidos Destacados de Hoy
+    <!-- VISTA 1: TERMINAL PRINCIPAL -->
+    <section id="view-terminal" class="app-view">
+        <section class="featured-section" aria-label="Partidos destacados">
+            <div class="section-header">
+                <div class="section-title"><span>🔥</span> Partidos de Hoy</div>
+                <span style="font-size: 11px; color: var(--text-muted); font-weight: 600;">Toca una tarjeta para cargar</span>
             </div>
-            <span style="font-size: 11px; color: var(--text-muted); font-weight: 600;">Desliza para elegir</span>
+            <div class="featured-carousel" id="featured-carousel">
+                <div class="featured-card skeleton-box"><div class="skeleton-line short"></div><div class="skeleton-line med"></div><div class="skeleton-line"></div></div>
+                <div class="featured-card skeleton-box"><div class="skeleton-line short"></div><div class="skeleton-line med"></div><div class="skeleton-line"></div></div>
+                <div class="featured-card skeleton-box"><div class="skeleton-line short"></div><div class="skeleton-line med"></div><div class="skeleton-line"></div></div>
+            </div>
+        </section>
+
+        <div class="leagues-bar" id="leagues-bar" aria-label="Filtros de liga">
+            <button type="button" class="league-btn active" data-league="ita.1">🇮🇹 Serie A</button>
+            <button type="button" class="league-btn" data-league="eng.1">🏴󠁧󠁢󠁥󠁮󠁧󠁿 Premier</button>
+            <button type="button" class="league-btn" data-league="esp.1">🇪🇸 LaLiga</button>
+            <button type="button" class="league-btn" data-league="uefa.champions">🏆 Champions</button>
+            <button type="button" class="league-btn" data-league="ger.1">🇩🇪 Bundesliga</button>
+            <button type="button" class="league-btn" data-league="fra.1">🇫🇷 Ligue 1</button>
+            <button type="button" class="league-btn" data-league="eng.2">🏴󠁧󠁢󠁥󠁮󠁧󠁿 Championship</button>
+            <button type="button" class="league-btn" data-league="ned.1">🇳🇱 Eredivisie</button>
+            <button type="button" class="league-btn" data-league="por.1">🇵🇹 Primeira Liga</button>
+            <button type="button" class="league-btn" data-league="usa.1">🇺🇸 MLS</button>
+            <button type="button" class="league-btn" data-league="mex.1">🇲🇽 Liga MX</button>
+            <button type="button" class="league-btn" data-league="bra.1">🇧🇷 Brasileirão</button>
+            <button type="button" class="league-btn" data-league="arg.1">🇦🇷 Liga Arg</button>
         </div>
-        <div class="featured-carousel" id="featured-carousel">
-            <!-- Cargado dinámicamente vía /api/matches/featured -->
-            <div class="featured-card">
-                <div class="card-top">
-                    <span class="league-chip">Conectando...</span>
+
+        <main class="container">
+            <section class="search-card" aria-label="Analizador de partido">
+                <div class="inputs-grid">
+                    <div class="input-box">
+                        <label class="input-label" for="input-local">Equipo Local</label>
+                        <input type="text" id="input-local" class="team-input" placeholder="Ej. Real Madrid" autocomplete="off">
+                    </div>
+                    <button type="button" class="swap-btn" id="btn-swap" title="Intercambiar equipos" aria-label="Intercambiar equipos">⇄</button>
+                    <div class="input-box">
+                        <label class="input-label" for="input-visitor">Equipo Visitante</label>
+                        <input type="text" id="input-visitor" class="team-input" placeholder="Ej. Barcelona" autocomplete="off">
+                    </div>
                 </div>
-                <div class="card-teams">
-                    <div class="team-row"><span>Cargando partidos...</span></div>
+
+                <div class="odds-row">
+                    <div class="input-box">
+                        <label class="input-label" for="input-odds-h">Cuota Local (1)</label>
+                        <input type="number" step="0.01" min="1.02" id="input-odds-h" class="odds-input num" placeholder="Opcional ej. 1.90">
+                    </div>
+                    <div class="input-box">
+                        <label class="input-label" for="input-odds-d">Cuota Empate (X)</label>
+                        <input type="number" step="0.01" min="1.02" id="input-odds-d" class="odds-input num" placeholder="Opcional ej. 3.80">
+                    </div>
+                    <div class="input-box">
+                        <label class="input-label" for="input-odds-a">Cuota Visita (2)</label>
+                        <input type="number" step="0.01" min="1.02" id="input-odds-a" class="odds-input num" placeholder="Opcional ej. 3.75">
+                    </div>
                 </div>
+
+                <div class="controls-row">
+                    <label class="toggle-neutral">
+                        <input type="checkbox" id="check-neutral">
+                        <span>Cancha neutral (Mundial / Final)</span>
+                    </label>
+                    <div class="actions-group">
+                        <button type="button" class="btn-quick" id="btn-quick-predict">🎯 Vista Rápida MLE (&lt;1s)</button>
+                        <button type="button" class="btn-analyze" id="btn-analyze">⚡ Análisis Completo IA</button>
+                    </div>
+                </div>
+            </section>
+
+            <div id="terminal-feedback" class="inline-alert" hidden></div>
+
+            <section class="progress-box" id="progress-box" aria-live="polite">
+                <div class="progress-step-title" id="progress-step-title">Iniciando motor cuantitativo...</div>
+                <div class="progress-step-msg" id="progress-step-msg">Conectando con bases de datos en tiempo real</div>
+                <div class="progress-bar-bg">
+                    <div class="progress-bar-fill" id="progress-bar-fill"></div>
+                </div>
+                <div class="progress-skeletons">
+                    <div class="skeleton-box"><div class="skeleton-line short"></div><div class="skeleton-line"></div><div class="skeleton-line med"></div></div>
+                    <div class="skeleton-box"><div class="skeleton-line short"></div><div class="skeleton-line"></div><div class="skeleton-line med"></div></div>
+                </div>
+            </section>
+
+            <div id="results-area" hidden>
+                <div class="results-header-strip">
+                    <div>
+                        <div class="match-headline" id="res-match-title">Local vs Visitante</div>
+                        <div style="font-size: 12px; color: var(--text-secondary); margin-top: 3px;" id="res-match-subtitle">Modelo Dixon-Coles MLE</div>
+                    </div>
+                    <div class="badges-row" id="res-badges-row"></div>
+                </div>
+
+                <section class="analytics-grid">
+                    <!-- PANEL A: 1X2 MODELO VS MERCADO + MERCADOS SECUNDARIOS -->
+                    <div class="detail-panel" id="panel-1x2">
+                        <div class="detail-header">
+                            <span class="detail-header-title">📊 Comparativa 1X2 (Modelo vs Mercado)</span>
+                            <span class="pill-badge pill-cyan" id="badge-prob-source">Dixon-Coles</span>
+                        </div>
+                        <div id="bars-1x2-container"></div>
+                        <div class="secondary-meters" id="secondary-meters"></div>
+                    </div>
+
+                    <!-- PANEL B: MAPA DE CALOR DE MARCADORES 6x6 / 8x8 -->
+                    <div class="detail-panel" id="panel-heatmap">
+                        <div class="detail-header">
+                            <span class="detail-header-title">🔥 Mapa de Calor de Marcadores</span>
+                            <button type="button" class="heatmap-toggle-btn" id="btn-toggle-heatmap">Ver 8×8</button>
+                        </div>
+                        <div class="heatmap-scroll">
+                            <div class="heatmap-grid" id="heatmap-grid"></div>
+                        </div>
+                        <div class="top-scores-strip" id="top-scores-strip"></div>
+                    </div>
+                </section>
+
+                <div class="section-title" style="margin-bottom: 10px;"><span>🎯</span> Cápsulas de Decisión Cuantitativa</div>
+                <section class="capsules-grid" id="capsules-grid"></section>
+
+                <div id="prematch-details-wrapper">
+                    <section class="prematch-details-grid">
+                        <div class="detail-panel">
+                            <div class="detail-header">
+                                <span class="detail-header-title">⚖️ Colegiado Designado</span>
+                                <span id="badge-arbitro-tarjetero" class="capsule-metric" style="color: var(--accent-gold);">Analizando...</span>
+                            </div>
+                            <div class="detail-highlight" id="arbitro-nombre">-</div>
+                            <div style="font-size: 12px; color: var(--text-secondary); margin-top: 4px;" id="arbitro-desc">-</div>
+                        </div>
+
+                        <div class="detail-panel">
+                            <div class="detail-header">
+                                <span class="detail-header-title">🏟️ Escenario y Clima</span>
+                                <span id="badge-clima" class="capsule-metric" style="color: var(--accent-cyan);">Campo</span>
+                            </div>
+                            <div class="detail-highlight" id="estadio-nombre">-</div>
+                            <div style="font-size: 12px; color: var(--text-secondary); margin-top: 4px;" id="estadio-clima-desc">-</div>
+                        </div>
+                    </section>
+
+                    <section class="detail-panel" style="margin-bottom: 18px;" id="panel-alineaciones">
+                        <div class="detail-header">
+                            <span class="detail-header-title">📋 Alineaciones Titulares</span>
+                            <span class="pill-badge pill-green" id="badge-alineaciones-estado">✓ Oficiales</span>
+                        </div>
+                        <div class="lineups-container">
+                            <div>
+                                <div class="lineup-col-title" id="title-lineup-local">Local</div>
+                                <div id="list-lineup-local"></div>
+                            </div>
+                            <div>
+                                <div class="lineup-col-title" id="title-lineup-visitor" style="color: var(--accent-cyan);">Visitante</div>
+                                <div id="list-lineup-visitor"></div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <div class="results-tablist" role="tablist" aria-label="Detalles técnicos del análisis">
+                        <button type="button" role="tab" class="result-tab-btn" id="btn-tab-scenarios" aria-selected="true">Escenarios Estocásticos (10)</button>
+                        <button type="button" role="tab" class="result-tab-btn" id="btn-tab-report" aria-selected="false">Reporte Ejecutivo</button>
+                    </div>
+
+                    <div role="tabpanel" id="tab-scenarios" aria-labelledby="btn-tab-scenarios" tabindex="0">
+                        <div class="scenarios-list" id="scenarios-list"></div>
+                    </div>
+
+                    <div role="tabpanel" id="tab-report" aria-labelledby="btn-tab-report" hidden>
+                        <div class="markdown-body" id="report-content"></div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </section>
+
+    <!-- VISTA 2: RENDIMIENTO Y CALIBRACIÓN REAL (/api/evaluation) -->
+    <section id="view-rendimiento" class="app-view container" hidden>
+        <div class="section-header">
+            <div class="section-title"><span>📈</span> Validación Temporal Walk-Forward (Fase 2)</div>
+            <button type="button" class="heatmap-toggle-btn" id="btn-reload-eval">↻ Actualizar</button>
+        </div>
+
+        <div id="eval-loading" class="kpi-grid">
+            <div class="skeleton-box"><div class="skeleton-line short"></div><div class="skeleton-line med"></div></div>
+            <div class="skeleton-box"><div class="skeleton-line short"></div><div class="skeleton-line med"></div></div>
+            <div class="skeleton-box"><div class="skeleton-line short"></div><div class="skeleton-line med"></div></div>
+            <div class="skeleton-box"><div class="skeleton-line short"></div><div class="skeleton-line med"></div></div>
+        </div>
+
+        <div id="eval-content" hidden>
+            <div class="kpi-grid" id="eval-kpis"></div>
+
+            <div class="charts-grid">
+                <div class="detail-panel">
+                    <div class="detail-header">
+                        <span class="detail-header-title">Curva de Calibración P(Local)</span>
+                        <span class="pill-badge pill-green">10 Bines</span>
+                    </div>
+                    <div class="chart-wrap">
+                        <canvas id="chart-calibration"></canvas>
+                    </div>
+                </div>
+
+                <div class="detail-panel">
+                    <div class="detail-header">
+                        <span class="detail-header-title">RPS por Liga (Menor es mejor)</span>
+                        <span class="pill-badge pill-cyan">Top Ligas</span>
+                    </div>
+                    <div class="chart-wrap">
+                        <canvas id="chart-rps-leagues"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="inline-alert" id="eval-honest-note"></div>
+
+            <div tabindex="0" role="region" aria-labelledby="eval-table-caption" class="table-wrapper">
+                <table class="eval-table" id="eval-table">
+                    <caption id="eval-table-caption">Resultados fuera de muestra por división (phi=0.0019, L2=3.0)</caption>
+                    <thead>
+                        <tr>
+                            <th>Liga</th>
+                            <th>Partidos</th>
+                            <th>Mod LL</th>
+                            <th>Pwr LL</th>
+                            <th>Mod RPS</th>
+                            <th>Pwr RPS</th>
+                            <th>ECE P(H)</th>
+                            <th>Yield Mod</th>
+                        </tr>
+                    </thead>
+                    <tbody id="eval-table-body"></tbody>
+                </table>
             </div>
         </div>
     </section>
 
-    <!-- CHIPS DE LIGAS PRINCIPALES Y COMPETITIVAS -->
-    <div class="leagues-bar" id="leagues-bar">
-        <button class="league-btn active" data-league="ita.1">🇮🇹 Serie A</button>
-        <button class="league-btn" data-league="eng.1">🏴󠁧󠁢󠁥󠁮󠁧󠁿 Premier</button>
-        <button class="league-btn" data-league="esp.1">🇪🇸 LaLiga</button>
-        <button class="league-btn" data-league="uefa.champions">🏆 Champions</button>
-        <button class="league-btn" data-league="ger.1">🇩🇪 Bundesliga</button>
-        <button class="league-btn" data-league="fra.1">🇫🇷 Ligue 1</button>
-        <button class="league-btn" data-league="eng.2">🏴󠁧󠁢󠁥󠁮󠁧󠁿 Championship</button>
-        <button class="league-btn" data-league="ned.1">🇳🇱 Eredivisie</button>
-        <button class="league-btn" data-league="por.1">🇵🇹 Primeira Liga</button>
-        <button class="league-btn" data-league="ksa.1">🇸🇦 Saudi Pro</button>
-        <button class="league-btn" data-league="usa.1">🇺🇸 MLS</button>
-        <button class="league-btn" data-league="mex.1">🇲🇽 Liga MX</button>
-        <button class="league-btn" data-league="bra.1">🇧🇷 Brasileirão</button>
-        <button class="league-btn" data-league="arg.1">🇦🇷 Liga Arg</button>
-        <button class="league-btn" data-league="uefa.europa">🇪🇺 Europa League</button>
-        <button class="league-btn" data-league="conmebol.libertadores">🌎 Libertadores</button>
-    </div>
-
-    <!-- CONTENEDOR PRINCIPAL -->
-    <main class="container">
-        
-        <!-- CAJA DE ANÁLISIS Y ENTRADA -->
-        <section class="search-card">
-            <div class="inputs-grid">
-                <div class="input-box">
-                    <label class="input-label">Equipo Local</label>
-                    <input type="text" id="input-local" class="team-input" placeholder="Ej. AS Roma" autocomplete="off">
-                </div>
-                <button class="swap-btn" id="btn-swap" title="Intercambiar">⇄</button>
-                <div class="input-box">
-                    <label class="input-label">Equipo Visitante</label>
-                    <input type="text" id="input-visitor" class="team-input" placeholder="Ej. Cagliari" autocomplete="off">
-                </div>
-            </div>
-
-            <div class="controls-row">
-                <label class="toggle-neutral">
-                    <input type="checkbox" id="check-neutral">
-                    <span>Cancha neutral (Mundial / Final)</span>
-                </label>
-                <button class="btn-analyze" id="btn-analyze">
-                    <span>⚡ Analizar Partido</span>
-                </button>
-            </div>
-        </section>
-
-        <!-- PANEL DE PROGRESO DE TRANSMISIÓN (SSE) -->
-        <section class="progress-box" id="progress-box">
-            <div class="progress-step-title" id="progress-step-title">Iniciando motor cuantitativo...</div>
-            <div class="progress-step-msg" id="progress-step-msg">Conectando con bases de datos en tiempo real</div>
-            <div class="progress-bar-bg">
-                <div class="progress-bar-fill" id="progress-bar-fill"></div>
-            </div>
-        </section>
-
-        <!-- RESULTADOS COMPLETOS DEL ANÁLISIS -->
-        <div id="results-area" style="display: none;">
-            
-            <!-- LAS 4 CÁPSULAS DE PRONÓSTICO INTELIGENTE 2026 -->
-            <div class="section-title" style="margin-bottom: 12px;">
-                <span>🎯</span> Cápsulas de Decisión Cuantitativa
-            </div>
-            
-            <section class="capsules-grid" id="capsules-grid">
-                <!-- Inyectado dinámicamente con JavaScript -->
-            </section>
-
-            <!-- DETALLES PRE-PARTIDO: ÁRBITRO, ESTADIO Y ALINEACIONES -->
-            <section class="prematch-details-grid">
-                <!-- TARJETA ÁRBITRO -->
-                <div class="detail-panel">
-                    <div class="detail-header">
-                        <span class="detail-header-title">⚖️ Colegiado Designado</span>
-                        <span id="badge-arbitro-tarjetero" class="capsule-metric" style="color: var(--accent-gold);">Analizando...</span>
-                    </div>
-                    <div class="detail-content" id="content-arbitro">
-                        <div class="detail-highlight" id="arbitro-nombre">-</div>
-                        <div style="font-size: 12px; margin-top: 4px;" id="arbitro-desc">-</div>
-                    </div>
-                </div>
-
-                <!-- TARJETA ESTADIO Y CLIMA -->
-                <div class="detail-panel">
-                    <div class="detail-header">
-                        <span class="detail-header-title">🏟️ Escenario y Clima</span>
-                        <span id="badge-clima" class="capsule-metric" style="color: var(--accent-cyan);">Campo</span>
-                    </div>
-                    <div class="detail-content" id="content-estadio">
-                        <div class="detail-highlight" id="estadio-nombre">-</div>
-                        <div style="font-size: 12px; margin-top: 4px;" id="estadio-clima-desc">-</div>
-                    </div>
-                </div>
-            </section>
-
-            <!-- ALINEACIONES TITULARES CONFIRMADAS -->
-            <section class="detail-panel" style="margin-bottom: 24px;" id="panel-alineaciones">
-                <div class="detail-header">
-                    <span class="detail-header-title">📋 Alineaciones Oficiales Confirmadas</span>
-                    <span class="lineups-badge" id="badge-alineaciones-estado">✓ Oficiales</span>
-                </div>
-                <div class="lineups-container">
-                    <div>
-                        <div class="lineup-col-title" id="title-lineup-local">Local</div>
-                        <div id="list-lineup-local"></div>
-                    </div>
-                    <div>
-                        <div class="lineup-col-title" id="title-lineup-visitor" style="color: var(--accent-cyan);">Visitante</div>
-                        <div id="list-lineup-visitor"></div>
-                    </div>
-                </div>
-            </section>
-
-            <!-- TABS DE DETALLES TÉCNICOS -->
-            <div class="results-nav">
-                <button class="result-tab-btn active" data-tab="tab-scenarios">Escenarios Estocásticos (10)</button>
-                <button class="result-tab-btn" data-tab="tab-report">Reporte Ejecutivo</button>
-            </div>
-
-            <!-- TAB 1: 10 ESCENARIOS ESTOCÁSTICOS -->
-            <div class="tab-pane active" id="tab-scenarios">
-                <div class="scenarios-list" id="scenarios-list"></div>
-            </div>
-
-            <!-- TAB 2: REPORTE COMPLETO MARKDOWN -->
-            <div class="tab-pane" id="tab-report">
-                <div class="markdown-body" id="report-content"></div>
-            </div>
-
+    <!-- VISTA 3: HISTORIAL (/api/history) -->
+    <section id="view-historial" class="app-view container" hidden>
+        <div class="section-header">
+            <div class="section-title"><span>📁</span> Historial de Análisis Guardados</div>
+            <button type="button" class="heatmap-toggle-btn" id="btn-reload-history">↻ Recargar</button>
         </div>
+        <div class="history-grid" id="history-list">
+            <div class="skeleton-box"><div class="skeleton-line short"></div><div class="skeleton-line med"></div></div>
+        </div>
+    </section>
 
-    </main>
+    <!-- VISTA 4: CHAT IA (/api/chat) -->
+    <section id="view-chat" class="app-view container" hidden>
+        <div class="section-header">
+            <div class="section-title"><span>💬</span> Asistente Cuantitativo SBIE</div>
+            <span class="pill-badge pill-cyan">Streaming SSE</span>
+        </div>
+        <div class="chat-box">
+            <div class="chat-prompts">
+                <button type="button" class="prompt-chip" data-prompt="¿Qué es el RPS y el ECE y cómo leer la calibración?">¿Qué es RPS y ECE?</button>
+                <button type="button" class="prompt-chip" data-prompt="Explica cómo funciona el criterio de Kelly fraccional 0.15x con tope 2%">Kelly 0.15x</button>
+                <button type="button" class="prompt-chip" data-prompt="¿Por qué usar Power de-vigging frente a cuotas de casas de apuestas?">Power de-vigging</button>
+            </div>
+            <div class="chat-messages" id="chat-messages" aria-live="polite">
+                <div class="chat-msg chat-bot">Listo para responder dudas tácticas, estadísticas o de gestión de riesgo.</div>
+            </div>
+            <form class="chat-form" id="chat-form">
+                <input type="text" id="chat-input" class="chat-input" placeholder="Pregunta sobre un partido, mercado o métrica..." autocomplete="off">
+                <button type="submit" class="btn-analyze" id="btn-chat-send">Enviar</button>
+            </form>
+        </div>
+    </section>
 
-    <!-- NAVEGACIÓN INFERIOR PWA / APK -->
-    <nav class="bottom-nav">
-        <button class="nav-item active" id="nav-analizador">
-            <span class="nav-icon">📊</span>
+    <!-- NAVEGACIÓN INFERIOR -->
+    <nav class="bottom-nav" aria-label="Navegación principal">
+        <button type="button" class="nav-item" data-view="view-terminal" aria-current="page">
+            <span class="nav-icon" aria-hidden="true">📊</span>
             <span>Terminal</span>
         </button>
-        <button class="nav-item" id="nav-partidos">
-            <span class="nav-icon">⚽</span>
-            <span>En Vivo</span>
+        <button type="button" class="nav-item" data-view="view-rendimiento">
+            <span class="nav-icon" aria-hidden="true">📈</span>
+            <span>Rendimiento</span>
         </button>
-        <button class="nav-item" id="nav-historial">
-            <span class="nav-icon">📁</span>
+        <button type="button" class="nav-item" data-view="view-historial">
+            <span class="nav-icon" aria-hidden="true">📁</span>
             <span>Historial</span>
+        </button>
+        <button type="button" class="nav-item" data-view="view-chat">
+            <span class="nav-icon" aria-hidden="true">💬</span>
+            <span>Chat IA</span>
         </button>
     </nav>
 
     <script>
-        // ── REGISTRO DE SERVICE WORKER PARA PWA/APK ──
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
-                navigator.serviceWorker.register('/service-worker.js').catch(err => console.log('SW error:', err));
+                navigator.serviceWorker.register('/service-worker.js').catch(() => {});
             });
         }
 
-        // ── ESTADO GLOBAL ──
-        let currentMatches = [];
+        let lastHeatmapMatrix = [];
+        let heatmapSize = 6;
+        let evalLoaded = false;
+        let calibrationChart = null;
+        let rpsChart = null;
 
-        // ── CARGA DEL CARRUSEL DE PARTIDOS DESTACADOS ──
-        async function loadFeaturedMatches() {
-            const carousel = document.getElementById('featured-carousel');
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function formatKickoff(utcStr, fallback) {
+            if (!utcStr) return fallback || 'Hoy';
             try {
-                const res = await fetch('/api/matches/featured');
-                const data = await res.json();
-                
-                if (!data.matches || data.matches.length === 0) {
-                    carousel.innerHTML = '<div style="padding: 12px; font-size: 12px; color: var(--text-muted);">No hay partidos destacados programados en este instante.</div>';
-                    return;
-                }
-
-                currentMatches = data.matches;
-                carousel.innerHTML = '';
-
-                data.matches.forEach(m => {
-                    const card = document.createElement('div');
-                    card.className = 'featured-card';
-                    
-                    const isLive = m.status_state === 'in';
-                    const isPost = m.status_state === 'post';
-
-                    let badgeHtml = '';
-                    if (isLive) {
-                        badgeHtml = `<span class="match-badge-live">● EN VIVO ${m.status_detail || ''}</span>`;
-                    } else if (isPost) {
-                        badgeHtml = `<span class="match-badge-time" style="color: var(--text-muted);">FINALIZADO (${m.home_score}-${m.away_score})</span>`;
-                    } else {
-                        badgeHtml = `<span class="match-badge-time">⏰ ${m.status_detail || 'Hoy'}</span>`;
-                    }
-
-                    const scoreLocal = m.home_score !== null && m.home_score !== undefined ? m.home_score : '-';
-                    const scoreAway = m.away_score !== null && m.away_score !== undefined ? m.away_score : '-';
-
-                    card.innerHTML = `
-                        <div class="card-top">
-                            <span class="league-chip">${m.league_name}</span>
-                            ${badgeHtml}
-                        </div>
-                        <div class="card-teams">
-                            <div class="team-row">
-                                <span>${m.home_team}</span>
-                                <span class="team-score">${scoreLocal}</span>
-                            </div>
-                            <div class="team-row">
-                                <span>${m.away_team}</span>
-                                <span class="team-score">${scoreAway}</span>
-                            </div>
-                        </div>
-                        <div class="card-footer">
-                            <span class="lineups-badge">✓ Alineación oficial disponible</span>
-                            <span>⚡ Analizar</span>
-                        </div>
-                    `;
-
-                    card.addEventListener('click', () => {
-                        document.querySelectorAll('.featured-card').forEach(c => c.classList.remove('active-match'));
-                        card.classList.add('active-match');
-                        document.getElementById('input-local').value = m.home_team;
-                        document.getElementById('input-visitor').value = m.away_team;
-                        
-                        // Scroll suave al formulario
-                        document.querySelector('.search-card').scrollIntoView({ behavior: 'smooth' });
-                    });
-
-                    carousel.appendChild(card);
-                });
-
-            } catch (err) {
-                console.error('Error cargando partidos destacados:', err);
-                carousel.innerHTML = '<div style="padding: 12px; font-size: 12px; color: var(--text-muted);">Error conectando a ESPN API.</div>';
+                const dt = new Date(utcStr);
+                if (Number.isNaN(dt.getTime())) return fallback || 'Hoy';
+                return new Intl.DateTimeFormat('es-ES', { hour: '2-digit', minute: '2-digit' }).format(dt);
+            } catch {
+                return fallback || 'Hoy';
             }
         }
 
-        // ── FILTROS DE LIGA ──
+        function renderCrest(logoUrl, name) {
+            const initials = (name || '?').split(/\s+/).slice(0, 2).map(w => w[0] || '').join('').toUpperCase() || '?';
+            if (!logoUrl) {
+                return `<span class="team-monogram" aria-hidden="true">${escapeHtml(initials)}</span>`;
+            }
+            return `<img class="team-crest" src="${escapeHtml(logoUrl)}" alt="" loading="lazy" onerror="this.outerHTML='<span class=\\'team-monogram\\' aria-hidden=\\'true\\'>${escapeHtml(initials)}</span>'">`;
+        }
+
+        function renderFormStrip(formStr) {
+            if (!formStr) return '';
+            const chars = String(formStr).toUpperCase().replace(/[^WDL]/g, '').slice(-5).split('');
+            if (!chars.length) return '';
+            return `<span class="form-strip" aria-label="Forma reciente">${chars.map(c => `<span class="form-dot form-${c}">${c}</span>`).join('')}</span>`;
+        }
+
+        function renderMatchCard(m) {
+            const card = document.createElement('div');
+            card.className = 'featured-card';
+            const isLive = m.status_state === 'in';
+            const isPost = m.status_state === 'post';
+
+            let badgeHtml = '';
+            if (isLive) {
+                badgeHtml = `<span class="match-badge-live">● EN VIVO ${escapeHtml(m.status_detail || '')}</span>`;
+            } else if (isPost) {
+                badgeHtml = `<span class="match-badge-time" style="color: var(--text-muted);">FINAL (${escapeHtml(m.home_score ?? '-')}-${escapeHtml(m.away_score ?? '-')})</span>`;
+            } else {
+                badgeHtml = `<span class="match-badge-time">⏰ ${escapeHtml(formatKickoff(m.utc_date, m.status_detail))}</span>`;
+            }
+
+            card.innerHTML = `
+                <div class="card-top">
+                    <span class="league-chip">${escapeHtml(m.league_name)}</span>
+                    ${badgeHtml}
+                </div>
+                <div class="card-teams">
+                    <div class="team-row">
+                        <div class="team-id">
+                            ${renderCrest(m.home_logo, m.home_team)}
+                            <span class="team-name-txt">${escapeHtml(m.home_team)}</span>
+                        </div>
+                        <div class="team-right">
+                            ${renderFormStrip(m.home_form)}
+                            <span class="team-score num">${escapeHtml(m.home_score ?? '-')}</span>
+                        </div>
+                    </div>
+                    <div class="team-row">
+                        <div class="team-id">
+                            ${renderCrest(m.away_logo, m.away_team)}
+                            <span class="team-name-txt">${escapeHtml(m.away_team)}</span>
+                        </div>
+                        <div class="team-right">
+                            ${renderFormStrip(m.away_form)}
+                            <span class="team-score num">${escapeHtml(m.away_score ?? '-')}</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <span>${m.has_lineups ? '✓ Alineación oficial' : '✓ Datos en vivo'}</span>
+                    <span>⚡ Cargar</span>
+                </div>
+            `;
+
+            card.addEventListener('click', () => {
+                document.querySelectorAll('.featured-card').forEach(c => c.classList.remove('active-match'));
+                card.classList.add('active-match');
+                document.getElementById('input-local').value = m.home_team;
+                document.getElementById('input-visitor').value = m.away_team;
+                document.querySelector('.search-card').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            });
+            return card;
+        }
+
+        async function loadMatches(url) {
+            const carousel = document.getElementById('featured-carousel');
+            carousel.innerHTML = `
+                <div class="featured-card skeleton-box"><div class="skeleton-line short"></div><div class="skeleton-line med"></div><div class="skeleton-line"></div></div>
+                <div class="featured-card skeleton-box"><div class="skeleton-line short"></div><div class="skeleton-line med"></div><div class="skeleton-line"></div></div>
+            `;
+            try {
+                const res = await fetch(url);
+                const data = await res.json();
+                if (!data.matches || data.matches.length === 0) {
+                    carousel.innerHTML = '<div style="padding: 12px; font-size: 12px; color: var(--text-muted);">No hay partidos programados hoy en esta selección.</div>';
+                    return;
+                }
+                carousel.innerHTML = '';
+                data.matches.forEach(m => carousel.appendChild(renderMatchCard(m)));
+            } catch {
+                carousel.innerHTML = '<div style="padding: 12px; font-size: 12px; color: var(--text-muted);">Error conectando con ESPN API.</div>';
+            }
+        }
+
         document.querySelectorAll('.league-btn').forEach(btn => {
-            btn.addEventListener('click', async () => {
+            btn.addEventListener('click', () => {
                 document.querySelectorAll('.league-btn').forEach(b => b.classList.remove('active'));
                 btn.classList.add('active');
-                const league = btn.dataset.league;
-                
-                const carousel = document.getElementById('featured-carousel');
-                carousel.innerHTML = '<div style="padding: 12px; font-size: 12px; color: var(--text-muted);">Cargando partidos de la liga...</div>';
-                
-                try {
-                    const res = await fetch(`/api/matches/today?league=${league}`);
-                    const data = await res.json();
-                    if (!data.matches || data.matches.length === 0) {
-                        carousel.innerHTML = '<div style="padding: 12px; font-size: 12px; color: var(--text-muted);">No hay más partidos programados hoy en esta liga.</div>';
-                        return;
-                    }
-
-                    carousel.innerHTML = '';
-                    data.matches.forEach(m => {
-                        const card = document.createElement('div');
-                        card.className = 'featured-card';
-                        const isLive = m.status_state === 'in';
-                        const isPost = m.status_state === 'post';
-                        let badgeHtml = isLive 
-                            ? `<span class="match-badge-live">● EN VIVO</span>`
-                            : (isPost ? `<span class="match-badge-time" style="color: var(--text-muted);">FINAL ${m.home_score}-${m.away_score}</span>` : `<span class="match-badge-time">⏰ ${m.status_detail}</span>`);
-
-                        card.innerHTML = `
-                            <div class="card-top">
-                                <span class="league-chip">${m.league_name}</span>
-                                ${badgeHtml}
-                            </div>
-                            <div class="card-teams">
-                                <div class="team-row"><span>${m.home_team}</span><span class="team-score">${m.home_score ?? '-'}</span></div>
-                                <div class="team-row"><span>${m.away_team}</span><span class="team-score">${m.away_score ?? '-'}</span></div>
-                            </div>
-                            <div class="card-footer">
-                                <span class="lineups-badge">✓ Ver detalles</span>
-                                <span>⚡ Cargar</span>
-                            </div>
-                        `;
-
-                        card.addEventListener('click', () => {
-                            document.getElementById('input-local').value = m.home_team;
-                            document.getElementById('input-visitor').value = m.away_team;
-                            document.querySelector('.search-card').scrollIntoView({ behavior: 'smooth' });
-                        });
-
-                        carousel.appendChild(card);
-                    });
-                } catch (e) {
-                    carousel.innerHTML = '<div style="padding: 12px; font-size: 12px; color: var(--text-muted);">Error al consultar liga.</div>';
-                }
+                loadMatches(`/api/matches/today?league=${encodeURIComponent(btn.dataset.league)}`);
             });
         });
 
-        // ── INTERCAMBIO DE EQUIPOS ──
         document.getElementById('btn-swap').addEventListener('click', () => {
             const loc = document.getElementById('input-local');
             const vis = document.getElementById('input-visitor');
-            const tmp = loc.value;
-            loc.value = vis.value;
-            vis.value = tmp;
+            [loc.value, vis.value] = [vis.value, loc.value];
         });
 
-        // ── BOTÓN DE ANÁLISIS CUANTITATIVO (SSE STREAMING) ──
+        // ── VISTA RÁPIDA MLE (<1s) ──
+        document.getElementById('btn-quick-predict').addEventListener('click', async () => {
+            const local = document.getElementById('input-local').value.trim();
+            const visitor = document.getElementById('input-visitor').value.trim();
+            const neutral = document.getElementById('check-neutral').checked;
+            const oh = document.getElementById('input-odds-h').value.trim();
+            const od = document.getElementById('input-odds-d').value.trim();
+            const oa = document.getElementById('input-odds-a').value.trim();
+
+            const fb = document.getElementById('terminal-feedback');
+            fb.hidden = true;
+
+            if (!local || !visitor) {
+                fb.textContent = 'Introduce ambos equipos o selecciona un partido del carrusel.';
+                fb.hidden = false;
+                return;
+            }
+
+            const btn = document.getElementById('btn-quick-predict');
+            btn.disabled = true;
+            try {
+                const params = new URLSearchParams({ local, visitor, neutral });
+                if (oh && od && oa) {
+                    params.set('odds_h', oh);
+                    params.set('odds_d', od);
+                    params.set('odds_a', oa);
+                }
+                const res = await fetch(`/api/quick-predict?${params.toString()}`);
+                const data = await res.json();
+                if (data.status !== 'success') {
+                    fb.textContent = data.message || 'No se pudo generar la vista rápida.';
+                    fb.hidden = false;
+                    document.getElementById('results-area').hidden = true;
+                    return;
+                }
+                renderResults(data, local, visitor, true);
+            } catch (err) {
+                fb.textContent = 'Error consultando /api/quick-predict.';
+                fb.hidden = false;
+            } finally {
+                btn.disabled = false;
+            }
+        });
+
+        // ── ANÁLISIS COMPLETO IA (SSE) ──
         const btnAnalyze = document.getElementById('btn-analyze');
         const progressBox = document.getElementById('progress-box');
         const progressTitle = document.getElementById('progress-step-title');
@@ -1177,18 +1694,21 @@
             const local = document.getElementById('input-local').value.trim();
             const visitor = document.getElementById('input-visitor').value.trim();
             const neutral = document.getElementById('check-neutral').checked;
+            const fb = document.getElementById('terminal-feedback');
+            fb.hidden = true;
 
             if (!local || !visitor) {
-                alert('Por favor introduce ambos equipos o selecciona uno del carrusel superior.');
+                fb.textContent = 'Introduce ambos equipos o selecciona un partido del carrusel.';
+                fb.hidden = false;
                 return;
             }
 
             btnAnalyze.disabled = true;
             progressBox.style.display = 'block';
-            resultsArea.style.display = 'none';
+            resultsArea.hidden = true;
             progressFill.style.width = '10%';
             progressTitle.textContent = 'Fase 1: Recolectando Datos Oficiales';
-            progressMsg.textContent = `Consultando ESPN y bases de datos para ${local} vs ${visitor}...`;
+            progressMsg.textContent = `Consultando ESPN y fuentes para ${local} vs ${visitor}...`;
 
             const url = `/api/analyze?local=${encodeURIComponent(local)}&visitor=${encodeURIComponent(visitor)}&neutral=${neutral}`;
             const eventSource = new EventSource(url);
@@ -1196,7 +1716,6 @@
             eventSource.onmessage = (e) => {
                 try {
                     const data = JSON.parse(e.data);
-                    
                     if (data.status === 'error') {
                         progressTitle.textContent = 'Error en el Análisis';
                         progressMsg.textContent = data.message;
@@ -1204,34 +1723,30 @@
                         eventSource.close();
                         return;
                     }
-
                     if (data.step === 1) {
                         progressFill.style.width = '25%';
                         progressTitle.textContent = 'Fase 1: Alineaciones y Entorno Oficial';
                         progressMsg.textContent = data.message;
                     } else if (data.step === 2) {
                         progressFill.style.width = '45%';
-                        progressTitle.textContent = 'Fase 2: Perfilado Táctico de Jugadores';
+                        progressTitle.textContent = 'Fase 2: Perfilado Táctico';
                         progressMsg.textContent = data.message;
                     } else if (data.step === 3) {
                         progressFill.style.width = '70%';
-                        progressTitle.textContent = 'Fase 3: 10,000 Simulaciones de Monte Carlo & Dixon-Coles';
+                        progressTitle.textContent = 'Fase 3: Dixon-Coles MLE + Binomial Negativa';
                         progressMsg.textContent = data.message;
                     } else if (data.step === 4) {
                         progressFill.style.width = '90%';
-                        progressTitle.textContent = 'Fase 4: Análisis de Valor (+EV) y Kelly';
+                        progressTitle.textContent = 'Fase 4: Valor Esperado (+EV) y Kelly';
                         progressMsg.textContent = data.message;
                     } else if (data.status === 'completado') {
                         progressFill.style.width = '100%';
                         progressBox.style.display = 'none';
                         btnAnalyze.disabled = false;
                         eventSource.close();
-                        
-                        renderResults(data, local, visitor);
+                        renderResults(data, local, visitor, false);
                     }
-                } catch (err) {
-                    console.error('Error parseando SSE:', err);
-                }
+                } catch {}
             };
 
             eventSource.onerror = () => {
@@ -1240,179 +1755,561 @@
             };
         });
 
-        // ── RENDERIZADO DE RESULTADOS & LAS 4 CÁPSULAS DE PRONÓSTICO ──
-        function renderResults(data, local, visitor) {
-            resultsArea.style.display = 'block';
-            resultsArea.scrollIntoView({ behavior: 'smooth' });
+        // ── RENDER HEATMAP ──
+        function renderHeatmap(matrix, local, visitor) {
+            const grid = document.getElementById('heatmap-grid');
+            if (!Array.isArray(matrix) || matrix.length === 0) {
+                grid.innerHTML = '<div style="font-size: 12px; color: var(--text-muted);">Matriz no disponible.</div>';
+                return;
+            }
+            const dim = Math.min(heatmapSize, matrix.length);
+            grid.style.gridTemplateColumns = `34px repeat(${dim}, minmax(36px, 1fr))`;
 
+            let maxP = 0;
+            let peakCoord = '0-0';
+            for (let i = 0; i < dim; i++) {
+                for (let j = 0; j < dim; j++) {
+                    const p = Number(matrix[i][j] || 0);
+                    if (p > maxP) {
+                        maxP = p;
+                        peakCoord = `${i}-${j}`;
+                    }
+                }
+            }
+
+            let html = `<div class="hm-axis" title="${escapeHtml(local)} vs ${escapeHtml(visitor)}">L\\V</div>`;
+            for (let c = 0; c < dim; c++) {
+                html += `<div class="hm-axis num">${c}</div>`;
+            }
+            for (let r = 0; r < dim; r++) {
+                html += `<div class="hm-axis num">${r}</div>`;
+                for (let c = 0; c < dim; c++) {
+                    const p = Number(matrix[r][c] || 0);
+                    const pct = p * 100;
+                    const ratio = maxP > 0 ? p / maxP : 0;
+                    const alpha = (0.06 + ratio * 0.62).toFixed(2);
+                    const isPeak = `${r}-${c}` === peakCoord;
+                    const bg = `rgba(0, 229, 153, ${alpha})`;
+                    html += `<div class="hm-cell num ${isPeak ? 'hm-peak' : ''}" style="background:${bg};" title="${escapeHtml(local)} ${r} - ${c} ${escapeHtml(visitor)}: ${pct.toFixed(1)}%">${pct.toFixed(1)}%</div>`;
+                }
+            }
+            grid.innerHTML = html;
+        }
+
+        document.getElementById('btn-toggle-heatmap').addEventListener('click', () => {
+            heatmapSize = heatmapSize === 6 ? 8 : 6;
+            document.getElementById('btn-toggle-heatmap').textContent = heatmapSize === 6 ? 'Ver 8×8' : 'Ver 6×6';
+            const title = document.getElementById('res-match-title').textContent.split(' vs ');
+            renderHeatmap(lastHeatmapMatrix, title[0] || 'Local', title[1] || 'Visitante');
+        });
+
+        function trafficPill(evVal, hasMarket) {
+            if (!hasMarket) return '<span class="pill-badge">Sin cuota</span>';
+            if (evVal >= 2.0) return `<span class="pill-badge pill-green num">🟢 +${evVal.toFixed(1)}% EV</span>`;
+            if (evVal >= -3.0) return `<span class="pill-badge pill-gold num">🟡 ${evVal >= 0 ? '+' : ''}${evVal.toFixed(1)}%</span>`;
+            return `<span class="pill-badge pill-red num">🔴 ${evVal.toFixed(1)}%</span>`;
+        }
+
+        function renderResults(data, local, visitor, isQuick) {
+            resultsArea.hidden = false;
+            resultsArea.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+            const ma = data.market_analysis || {};
+            const stats = ma.estadisticas_simuladas || {};
+            const mkt = ma.datos_mercado || {};
+            const evMap = mkt.analisis_cuantitativo_ev || {};
+            const mktImplied = mkt.probabilidades_mercado_sin_margen || {};
+
+            const divName = data.division || stats.league_div || 'General';
+            const conf = data.confidence_level || stats.confidence_level || 'Media';
+            const nLoc = data.sample_matches_home ?? stats.sample_matches_home ?? 0;
+            const nVis = data.sample_matches_away ?? stats.sample_matches_away ?? 0;
+            const confClass = conf === 'Alta' ? 'pill-green' : (conf === 'Media' ? 'pill-gold' : 'pill-red');
+            const fuenteProb = stats.fuente_probabilidades === 'blend_mercado_dixon_coles'
+                ? 'Blend Calibrado (5% Modelo / 95% Mercado)'
+                : 'Dixon-Coles MLE (L2=3.0)';
+
+            document.getElementById('res-match-title').textContent = `${local} vs ${visitor}`;
+            document.getElementById('res-match-subtitle').textContent = `xG Proyectado: ${local} ${(stats.promedio_goles_local || 1.4).toFixed(2)} — ${(stats.promedio_goles_visitante || 1.1).toFixed(2)} ${visitor}`;
+            document.getElementById('res-badges-row').innerHTML = `
+                <span class="pill-badge pill-cyan">${escapeHtml(divName)}</span>
+                <span class="pill-badge ${confClass}">Confianza ${escapeHtml(conf)} (${nLoc}/${nVis} pj)</span>
+                <span class="pill-badge">${escapeHtml(mkt.fuente_cuotas === 'mercado_vivo' ? 'Mercado Vivo' : (mkt.fuente_cuotas === 'mercado_usuario' ? 'Cuotas Usuario' : 'Cuota Justa MLE'))}</span>
+            `;
+            document.getElementById('badge-prob-source').textContent = fuenteProb;
+
+            // Barras 1X2
+            const hasMarketOdds = mkt.fuente_cuotas === 'mercado_vivo' || mkt.fuente_cuotas === 'mercado_usuario';
+            const pModH = stats.probabilidad_modelo_puro_local ?? stats.probabilidad_local_porcentaje ?? 33.3;
+            const pModD = stats.probabilidad_modelo_puro_empate ?? stats.probabilidad_empate_porcentaje ?? 33.3;
+            const pModA = stats.probabilidad_modelo_puro_visitante ?? stats.probabilidad_visitante_porcentaje ?? 33.3;
+
+            const rows1x2 = [
+                { label: `${local} (1)`, pMod: pModH, pMkt: mktImplied.local ?? stats.probabilidad_mercado_local, ev: evMap.local_1 },
+                { label: 'Empate (X)', pMod: pModD, pMkt: mktImplied.empate ?? stats.probabilidad_mercado_empate, ev: evMap.empate_X },
+                { label: `${visitor} (2)`, pMod: pModA, pMkt: mktImplied.visitante ?? stats.probabilidad_mercado_visitante, ev: evMap.visitante_2 },
+            ];
+
+            document.getElementById('bars-1x2-container').innerHTML = rows1x2.map(r => {
+                const fairOdd = r.pMod > 1 ? (100 / r.pMod).toFixed(2) : '99.0';
+                const mktText = hasMarketOdds && r.pMkt != null ? ` · Mkt ${Number(r.pMkt).toFixed(1)}%` : '';
+                const evVal = r.ev?.ev_percent ?? 0;
+                return `
+                    <div class="outcome-row">
+                        <div class="outcome-top">
+                            <span>${escapeHtml(r.label)}</span>
+                            <div class="outcome-meta num">
+                                <span>Mod <strong>${r.pMod.toFixed(1)}%</strong>${mktText} · @${fairOdd}</span>
+                                ${trafficPill(evVal, hasMarketOdds)}
+                            </div>
+                        </div>
+                        <div class="meter-stack">
+                            <div class="meter-track"><div class="meter-fill meter-model" style="width:${Math.min(100, r.pMod).toFixed(1)}%"></div></div>
+                            ${hasMarketOdds && r.pMkt != null ? `<div class="meter-track"><div class="meter-fill meter-market" style="width:${Math.min(100, Number(r.pMkt)).toFixed(1)}%"></div></div>` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // Mercados secundarios
+            const secRows = [
+                { label: 'BTTS (Ambos Marcan)', val: stats.probabilidad_btts ?? 50.0 },
+                { label: 'Over 2.5 Goles', val: stats.probabilidad_over_2_5_porcentaje ?? 50.0 },
+                { label: 'Over 9.5 Córners', val: stats.probabilidad_over_9_5_corners_porcentaje ?? 40.0 },
+                { label: 'Over 4.5 Tarjetas', val: stats.probabilidad_over_4_5_tarjetas_porcentaje ?? 50.0 },
+            ];
+            document.getElementById('secondary-meters').innerHTML = secRows.map(s => `
+                <div class="sec-meter-item">
+                    <div class="sec-meter-head">
+                        <span>${escapeHtml(s.label)}</span>
+                        <span class="sec-meter-val num">${Number(s.val).toFixed(1)}%</span>
+                    </div>
+                    <div class="meter-track"><div class="meter-fill meter-model" style="width:${Math.min(100, Number(s.val)).toFixed(1)}%"></div></div>
+                </div>
+            `).join('');
+
+            // Heatmap & Top 5 marcadores
+            lastHeatmapMatrix = stats.matriz_marcadores || [];
+            renderHeatmap(lastHeatmapMatrix, local, visitor);
+            const topScores = stats.marcadores_probables || [];
+            document.getElementById('top-scores-strip').innerHTML = topScores.map(s =>
+                `<span class="score-chip num">${escapeHtml(s.score)}: <strong style="color:var(--accent-green)">${Number(s.prob).toFixed(1)}%</strong></span>`
+            ).join('');
+
+            // 4 Cápsulas
             const caps = data.capsulas_pronostico || {};
             const capsGrid = document.getElementById('capsules-grid');
             capsGrid.innerHTML = '';
 
-            // CÁPSULA 1: GANADOR 1X2 / VALOR (+EV)
             const c1 = caps.ganador_1x2 || {};
             const isValue = c1.tipo === 'VALOR_ENCONTRADO';
-            const card1 = document.createElement('div');
-            card1.className = `capsule-card ${isValue ? '' : 'card-warning'}`;
-            card1.innerHTML = `
-                <div class="capsule-header">
-                    <span class="capsule-label">Veredicto 1X2</span>
-                    <span class="capsule-metric" style="color: ${isValue ? 'var(--accent-green)' : 'var(--accent-gold)'};">
-                        ${isValue ? '+EV Detectado' : 'Precaución Bookie'}
-                    </span>
-                </div>
-                <div class="capsule-pick">${c1.pick || 'Sin recomendación'}</div>
-                <div class="capsule-desc">${c1.justificacion || ''}</div>
-                <div class="capsule-ev-badge ${isValue ? 'ev-positive' : 'ev-neutral'}">
-                    ${isValue ? `Cuota de valor: ${c1.cuota_mercado} | Stake Kelly: ${c1.stake_kelly_sugerido}%` : 'Recomendación: Evitar 1X2 directo'}
+            capsGrid.innerHTML += `
+                <div class="capsule-card ${isValue ? '' : 'card-warning'}">
+                    <div class="capsule-header">
+                        <span class="capsule-label">Veredicto 1X2</span>
+                        <span class="capsule-metric" style="color:${isValue ? 'var(--accent-green)' : 'var(--accent-gold)'}">${isValue ? '🟢 +EV Detectado' : '🟡 Cautela'}</span>
+                    </div>
+                    <div class="capsule-pick">${escapeHtml(c1.pick || 'Sin recomendación')}</div>
+                    <div class="capsule-desc">${escapeHtml(c1.justificacion || '')}</div>
+                    <div class="capsule-ev-badge ${isValue ? 'ev-positive' : 'ev-neutral'} num">
+                        ${isValue ? `Cuota @${c1.cuota_mercado} | Kelly ${c1.stake_kelly_sugerido}%` : 'Evitar 1X2 directo sin ventaja'}
+                    </div>
                 </div>
             `;
-            capsGrid.appendChild(card1);
 
-            // CÁPSULA 2: GOLES TOTALES
             const c2 = caps.goles || {};
-            const card2 = document.createElement('div');
-            card2.className = 'capsule-card card-cyan';
-            card2.innerHTML = `
-                <div class="capsule-header">
-                    <span class="capsule-label">Línea de Goles</span>
-                    <span class="capsule-metric" style="color: var(--accent-cyan);">${c2.probabilidad || 0}% Prob</span>
-                </div>
-                <div class="capsule-pick" style="color: var(--accent-cyan);">${c2.pick || 'Goles'}</div>
-                <div class="capsule-desc">${c2.justificacion || ''}</div>
-                <div class="capsule-ev-badge" style="background: rgba(0, 210, 255, 0.12); color: var(--accent-cyan); border: 1px solid rgba(0, 210, 255, 0.3);">
-                    xG Combinado: ${c2.goles_esperados_combinados || 'N/A'} goles
+            capsGrid.innerHTML += `
+                <div class="capsule-card card-cyan">
+                    <div class="capsule-header">
+                        <span class="capsule-label">Línea de Goles</span>
+                        <span class="capsule-metric num" style="color:var(--accent-cyan)">${c2.probabilidad || 0}%</span>
+                    </div>
+                    <div class="capsule-pick" style="color:var(--accent-cyan)">${escapeHtml(c2.pick || 'Goles')}</div>
+                    <div class="capsule-desc">${escapeHtml(c2.justificacion || '')}</div>
+                    <div class="capsule-ev-badge num" style="background:var(--accent-cyan-glow);color:var(--accent-cyan);border:1px solid rgba(0,210,255,0.3)">
+                        xG Combinado: ${c2.goles_esperados_combinados || 'N/A'}
+                    </div>
                 </div>
             `;
-            capsGrid.appendChild(card2);
 
-            // CÁPSULA 3: CÓRNERS
             const c3 = caps.corners || {};
-            const card3 = document.createElement('div');
-            card3.className = 'capsule-card';
-            card3.innerHTML = `
-                <div class="capsule-header">
-                    <span class="capsule-label">Tiros de Esquina</span>
-                    <span class="capsule-metric" style="color: var(--accent-green);">${c3.probabilidad || 0}% Prob</span>
-                </div>
-                <div class="capsule-pick">${c3.pick || 'Córners'}</div>
-                <div class="capsule-desc">${c3.justificacion || ''}</div>
-                <div class="capsule-ev-badge ev-positive">
-                    Promedio Estimado: ${c3.promedio_esperado || 'N/A'} córners
+            capsGrid.innerHTML += `
+                <div class="capsule-card">
+                    <div class="capsule-header">
+                        <span class="capsule-label">Tiros de Esquina</span>
+                        <span class="capsule-metric num" style="color:var(--accent-green)">${c3.probabilidad || 0}%</span>
+                    </div>
+                    <div class="capsule-pick">${escapeHtml(c3.pick || 'Córners')}</div>
+                    <div class="capsule-desc">${escapeHtml(c3.justificacion || '')}</div>
+                    <div class="capsule-ev-badge ev-positive num">Promedio: ${c3.promedio_esperado || 'N/A'} córners</div>
                 </div>
             `;
-            capsGrid.appendChild(card3);
 
-            // CÁPSULA 4: TARJETAS Y ÁRBITRO
             const c4 = caps.disciplina_arbitro || {};
-            const card4 = document.createElement('div');
-            card4.className = 'capsule-card card-warning';
-            card4.innerHTML = `
-                <div class="capsule-header">
-                    <span class="capsule-label">Disciplina & Árbitro</span>
-                    <span class="capsule-metric" style="color: var(--accent-gold);">${c4.probabilidad || 0}% Prob</span>
-                </div>
-                <div class="capsule-pick" style="color: var(--accent-gold);">${c4.pick || 'Tarjetas'}</div>
-                <div class="capsule-desc">${c4.justificacion || ''}</div>
-                <div class="capsule-ev-badge ev-neutral">
-                    ${c4.arbitro || 'Árbitro'} (${c4.perfil_arbitral || 'Normal'})
+            capsGrid.innerHTML += `
+                <div class="capsule-card card-warning">
+                    <div class="capsule-header">
+                        <span class="capsule-label">Disciplina</span>
+                        <span class="capsule-metric num" style="color:var(--accent-gold)">${c4.probabilidad || 0}%</span>
+                    </div>
+                    <div class="capsule-pick" style="color:var(--accent-gold)">${escapeHtml(c4.pick || 'Tarjetas')}</div>
+                    <div class="capsule-desc">${escapeHtml(c4.justificacion || '')}</div>
+                    <div class="capsule-ev-badge ev-neutral">${escapeHtml(c4.arbitro || 'Árbitro')} (${escapeHtml(c4.perfil_arbitral || 'Normal')})</div>
                 </div>
             `;
-            capsGrid.appendChild(card4);
 
-            // DETALLES ÁRBITRO Y ESTADIO
+            // Detalles completos solo en modo IA
+            const prematchWrap = document.getElementById('prematch-details-wrapper');
+            if (isQuick) {
+                prematchWrap.hidden = true;
+                return;
+            }
+            prematchWrap.hidden = false;
+
             const env = data.environment || {};
             document.getElementById('arbitro-nombre').textContent = env.arbitro_nombre || c4.arbitro || 'Oficial de Partido';
-            document.getElementById('arbitro-desc').textContent = `${env.arbitro_estilo || 'Sin historial de amonestaciones atípico'}. Promedio amonestaciones: ${c4.promedio_tarjetas || '4.0'} / juego.`;
+            document.getElementById('arbitro-desc').textContent = `${env.arbitro_estilo || 'Sin historial atípico.'} Promedio: ${c4.promedio_tarjetas || '4.0'} / juego.`;
             document.getElementById('badge-arbitro-tarjetero').textContent = c4.perfil_arbitral || 'Estándar';
-
             document.getElementById('estadio-nombre').textContent = env.estadio_nombre || 'Estadio Principal';
-            document.getElementById('estadio-clima-desc').textContent = `${env.clima_pronostico || 'Césped en óptimas condiciones'}. ${env.estadio_localia_impacto || ''}`;
+            document.getElementById('estadio-clima-desc').textContent = `${env.clima_pronostico || 'Clima estándar.'} ${env.estadio_localia_impacto || ''}`;
 
-            // ALINEACIONES TITULARES
             const tac = data.tactics || {};
             document.getElementById('title-lineup-local').textContent = `${local} (Titulares)`;
             document.getElementById('title-lineup-visitor').textContent = `${visitor} (Titulares)`;
-
-            const listLoc = document.getElementById('list-lineup-local');
-            const listVis = document.getElementById('list-lineup-visitor');
-            listLoc.innerHTML = '';
-            listVis.innerHTML = '';
-
             const hPlayers = tac.local_once_titular || [];
             const vPlayers = tac.visitante_once_titular || [];
+            document.getElementById('list-lineup-local').innerHTML = hPlayers.length
+                ? hPlayers.slice(0, 11).map(p => `<div class="player-chip"><span>${escapeHtml(p)}</span><span class="player-pos">TIT</span></div>`).join('')
+                : '<div style="font-size: 12px; color: var(--text-muted);">Alineación táctica proyectada</div>';
+            document.getElementById('list-lineup-visitor').innerHTML = vPlayers.length
+                ? vPlayers.slice(0, 11).map(p => `<div class="player-chip"><span>${escapeHtml(p)}</span><span class="player-pos" style="color:var(--accent-cyan)">TIT</span></div>`).join('')
+                : '<div style="font-size: 12px; color: var(--text-muted);">Alineación táctica proyectada</div>';
 
-            if (hPlayers.length > 0) {
-                hPlayers.slice(0, 11).forEach(p => {
-                    listLoc.innerHTML += `<div class="player-chip"><span>${p}</span><span class="player-pos">TIT</span></div>`;
-                });
-            } else {
-                listLoc.innerHTML = '<div style="font-size: 11px; color: var(--text-muted);">Alineación táctica proyectada</div>';
-            }
-
-            if (vPlayers.length > 0) {
-                vPlayers.slice(0, 11).forEach(p => {
-                    listVis.innerHTML += `<div class="player-chip"><span>${p}</span><span class="player-pos" style="color: var(--accent-cyan);">TIT</span></div>`;
-                });
-            } else {
-                listVis.innerHTML = '<div style="font-size: 11px; color: var(--text-muted);">Alineación táctica proyectada</div>';
-            }
-
-            // ESCENARIOS ESTOCÁSTICOS (10)
             const scList = document.getElementById('scenarios-list');
-            scList.innerHTML = '';
             const sims = data.simulaciones || [];
-            sims.forEach(s => {
-                const item = document.createElement('div');
-                item.className = 'scenario-item';
-                item.innerHTML = `
-                    <div>
-                        <div class="scenario-name">Escenario ${s.id || ''}: ${s.nombre || 'Simulación estocástica'}</div>
-                        <div style="font-size: 11px; color: var(--text-secondary); margin-top: 2px;">${s.contexto || ''}</div>
+            scList.innerHTML = sims.map(s => {
+                const sid = s.simulacion_id ?? s.id ?? '';
+                const sname = s.escenario ?? s.nombre ?? 'Simulación estocástica';
+                const gl = s.goles_local ?? s.marcador_local ?? 0;
+                const gv = s.goles_visitante ?? s.marcador_visitante ?? 0;
+                return `
+                    <div class="scenario-item">
+                        <div>
+                            <div class="scenario-name">Escenario ${escapeHtml(sid)}: ${escapeHtml(sname)}</div>
+                            <div style="font-size: 11px; color: var(--text-secondary); margin-top: 2px;">Córners: ${s.tiros_esquina_local ?? '-'} - ${s.tiros_esquina_visitante ?? '-'} | Posesión local: ${s.posesion_local_porcentaje ?? 50}%</div>
+                        </div>
+                        <div class="scenario-score num">${gl} - ${gv}</div>
                     </div>
-                    <div class="scenario-score">${s.marcador_local ?? 0} - ${s.marcador_visitante ?? 0}</div>
                 `;
-                scList.appendChild(item);
-            });
+            }).join('');
 
-            // REPORTE COMPLETO MARKDOWN
             const repCont = document.getElementById('report-content');
             if (data.reporte && typeof marked !== 'undefined') {
                 repCont.innerHTML = marked.parse(data.reporte);
             } else {
-                repCont.innerHTML = `<pre style="white-space: pre-wrap;">${data.reporte || 'Reporte generado.'}</pre>`;
+                repCont.innerHTML = `<pre style="white-space: pre-wrap;">${escapeHtml(data.reporte || 'Reporte generado.')}</pre>`;
             }
         }
 
-        // ── TABS NAVEGACIÓN RESULTADOS ──
-        document.querySelectorAll('.result-tab-btn').forEach(btn => {
-            btn.addEventListener('click', () => {
-                document.querySelectorAll('.result-tab-btn').forEach(b => b.classList.remove('active'));
-                document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
-                btn.classList.add('active');
-                document.getElementById(btn.dataset.tab).classList.add('active');
+        // ── TABS ACCESIBLES EN RESULTADOS ──
+        const resultTabs = Array.from(document.querySelectorAll('.result-tab-btn'));
+        function selectResultTab(tab) {
+            const targetId = tab.id === 'btn-tab-scenarios' ? 'tab-scenarios' : 'tab-report';
+            resultTabs.forEach(t => {
+                const selected = t === tab;
+                t.setAttribute('aria-selected', selected ? 'true' : 'false');
+            });
+            document.getElementById('tab-scenarios').hidden = targetId !== 'tab-scenarios';
+            document.getElementById('tab-report').hidden = targetId !== 'tab-report';
+        }
+        resultTabs.forEach((tab, idx) => {
+            tab.addEventListener('click', () => selectResultTab(tab));
+            tab.addEventListener('keydown', (e) => {
+                if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+                    const next = resultTabs[(idx + (e.key === 'ArrowRight' ? 1 : resultTabs.length - 1)) % resultTabs.length];
+                    next.focus();
+                    selectResultTab(next);
+                }
             });
         });
 
-        // ── NAVEGACIÓN INFERIOR (PWA/APK) ──
-        document.getElementById('nav-analizador').addEventListener('click', () => {
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        });
-        document.getElementById('nav-partidos').addEventListener('click', () => {
-            document.querySelector('.featured-section').scrollIntoView({ behavior: 'smooth' });
-        });
-        document.getElementById('nav-historial').addEventListener('click', async () => {
+        // ── RENDIMIENTO & CHART.JS (/api/evaluation) ──
+        async function loadEvaluationDashboard(force = false) {
+            if (evalLoaded && !force) return;
+            const loading = document.getElementById('eval-loading');
+            const content = document.getElementById('eval-content');
+            loading.hidden = false;
+            content.hidden = true;
+
+            try {
+                const res = await fetch('/api/evaluation');
+                const data = await res.json();
+                const ov = data.overall || {};
+                const mod = ov.model_shrunk || {};
+                const pwr = ov.market_power || {};
+                const bld = ov.blend_cal || {};
+                const divs = data.divisions_evaluated || [];
+
+                document.getElementById('eval-kpis').innerHTML = `
+                    <div class="kpi-card">
+                        <div class="kpi-label">Muestra Walk-Forward</div>
+                        <div class="kpi-val num">${(ov.evaluated_matches || 0).toLocaleString('es-ES')}</div>
+                        <div class="kpi-sub">${divs.length} ligas limpias · reentreno 7d</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-label">Log-Loss</div>
+                        <div class="kpi-val num" style="color:var(--accent-cyan)">${Number(mod.log_loss || 0).toFixed(4)}</div>
+                        <div class="kpi-sub">Mercado Power: ${Number(pwr.log_loss || 0).toFixed(4)} · Blend: ${Number(bld.log_loss || 0).toFixed(4)}</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-label">RPS (Menor = Mejor)</div>
+                        <div class="kpi-val num" style="color:var(--accent-green)">${Number(mod.rps || 0).toFixed(4)}</div>
+                        <div class="kpi-sub">Mercado Power: ${Number(pwr.rps || 0).toFixed(4)} · Blend: ${Number(bld.rps || 0).toFixed(4)}</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-label">Error Calibración (ECE)</div>
+                        <div class="kpi-val num" style="color:var(--accent-gold)">${(Number(mod.ece || 0) * 100).toFixed(2)}%</div>
+                        <div class="kpi-sub">Power De-vig: ${(Number(pwr.ece || 0) * 100).toFixed(2)}%</div>
+                    </div>
+                `;
+
+                const yldCal = ov.betting_cal_edge5 || {};
+                document.getElementById('eval-honest-note').textContent =
+                    `Auditoría transparente Fase 2: Con shrinkage L2=3.0 (phi=0.0019), el error de calibración ECE bajó al ${(Number(mod.ece || 0) * 100).toFixed(2)}%, ` +
+                    `pero apostar mecánicamente contra Bet365 sin información extra (xG/bajas) da yield ${Number(yldCal.yield_pct || 0).toFixed(2)}%. ` +
+                    `Por eso el sistema ancla las cuotas reales con Power de-vigging (ECE ${(Number(pwr.ece || 0) * 100).toFixed(2)}%).`;
+
+                // Tabla por división
+                const perDiv = data.per_division || {};
+                const tbody = document.getElementById('eval-table-body');
+                tbody.innerHTML = Object.keys(perDiv).sort().map(d => {
+                    const row = perDiv[d];
+                    const ms = row.model_shrunk || {};
+                    const kp = row.market_power || {};
+                    const yb = row.betting_cal_edge5 || {};
+                    const yColor = (yb.yield_pct || 0) >= 0 ? 'var(--accent-green)' : 'var(--accent-red)';
+                    return `
+                        <tr>
+                            <th>${escapeHtml(d)}</th>
+                            <td class="num">${ms.n ?? 0}</td>
+                            <td class="num">${Number(ms.log_loss || 0).toFixed(4)}</td>
+                            <td class="num">${Number(kp.log_loss || 0).toFixed(4)}</td>
+                            <td class="num">${Number(ms.rps || 0).toFixed(4)}</td>
+                            <td class="num">${Number(kp.rps || 0).toFixed(4)}</td>
+                            <td class="num">${(Number(ms.ece || 0) * 100).toFixed(2)}%</td>
+                            <td class="num" style="color:${yColor};font-weight:700">${(yb.yield_pct >= 0 ? '+' : '') + Number(yb.yield_pct || 0).toFixed(2)}%</td>
+                        </tr>
+                    `;
+                }).join('');
+
+                loading.hidden = true;
+                content.hidden = false;
+
+                // Gráficas Chart.js
+                if (typeof Chart !== 'undefined') {
+                    const calMod = (ov.calibration_home_shrunk || []).filter(b => b.mean_pred !== null);
+                    const calPwr = (ov.calibration_home_market_power || []).filter(b => b.mean_pred !== null);
+
+                    if (calibrationChart) calibrationChart.destroy();
+                    calibrationChart = new Chart(document.getElementById('chart-calibration'), {
+                        type: 'line',
+                        data: {
+                            datasets: [
+                                {
+                                    label: 'Perfecta (y=x)',
+                                    data: [{ x: 0.05, y: 0.05 }, { x: 0.95, y: 0.95 }],
+                                    borderColor: 'rgba(148,163,184,0.5)',
+                                    borderDash: [5, 5],
+                                    pointRadius: 0,
+                                    borderWidth: 1.5,
+                                },
+                                {
+                                    label: 'Modelo Fase 2 (L2=3.0)',
+                                    data: calMod.map(b => ({ x: b.mean_pred, y: b.observed_freq })),
+                                    borderColor: '#00D2FF',
+                                    backgroundColor: '#00D2FF',
+                                    tension: 0.2,
+                                    borderWidth: 2.5,
+                                },
+                                {
+                                    label: 'Mercado Power De-vig',
+                                    data: calPwr.map(b => ({ x: b.mean_pred, y: b.observed_freq })),
+                                    borderColor: '#00E599',
+                                    backgroundColor: '#00E599',
+                                    tension: 0.2,
+                                    borderWidth: 2.5,
+                                },
+                            ],
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            scales: {
+                                x: { type: 'linear', min: 0, max: 1, title: { display: true, text: 'Prob. Predicha P(Local)', color: '#94A3B8' }, ticks: { color: '#94A3B8' }, grid: { color: 'rgba(255,255,255,0.06)' } },
+                                y: { min: 0, max: 1, title: { display: true, text: 'Frecuencia Real', color: '#94A3B8' }, ticks: { color: '#94A3B8' }, grid: { color: 'rgba(255,255,255,0.06)' } },
+                            },
+                            plugins: { legend: { labels: { color: '#CBD5E1', boxWidth: 12 } } },
+                        },
+                    });
+
+                    const topLeagues = ['E0', 'SP1', 'I1', 'D1', 'F1', 'P1', 'N1'].filter(d => perDiv[d]);
+                    if (rpsChart) rpsChart.destroy();
+                    rpsChart = new Chart(document.getElementById('chart-rps-leagues'), {
+                        type: 'bar',
+                        data: {
+                            labels: topLeagues,
+                            datasets: [
+                                { label: 'Modelo Fase 2', data: topLeagues.map(d => perDiv[d].model_shrunk.rps), backgroundColor: 'rgba(0, 210, 255, 0.75)' },
+                                { label: 'Mercado Power', data: topLeagues.map(d => perDiv[d].market_power.rps), backgroundColor: 'rgba(0, 229, 153, 0.8)' },
+                                { label: 'Blend Calibrado', data: topLeagues.map(d => perDiv[d].blend_cal.rps), backgroundColor: 'rgba(255, 184, 0, 0.75)' },
+                            ],
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            scales: {
+                                x: { ticks: { color: '#CBD5E1' }, grid: { display: false } },
+                                y: { min: 0.16, ticks: { color: '#94A3B8' }, grid: { color: 'rgba(255,255,255,0.06)' } },
+                            },
+                            plugins: { legend: { labels: { color: '#CBD5E1', boxWidth: 12 } } },
+                        },
+                    });
+                }
+                evalLoaded = true;
+            } catch {
+                loading.hidden = true;
+                document.getElementById('eval-honest-note').textContent = 'No se pudo cargar /api/evaluation.';
+                content.hidden = false;
+            }
+        }
+
+        document.getElementById('btn-reload-eval').addEventListener('click', () => loadEvaluationDashboard(true));
+
+        // ── HISTORIAL (/api/history) ──
+        async function loadHistoryView() {
+            const list = document.getElementById('history-list');
+            list.innerHTML = '<div class="skeleton-box"><div class="skeleton-line short"></div><div class="skeleton-line med"></div></div>';
             try {
                 const res = await fetch('/api/history');
                 const data = await res.json();
-                alert(`Historial en SQLite/JSON: ${data.count || 0} análisis completos guardados en la memoria del dispositivo.`);
-            } catch(e) {
-                alert('No se pudo abrir el historial.');
+                const items = data.history || [];
+                if (!items.length) {
+                    list.innerHTML = '<div class="detail-panel" style="font-size:13px; color:var(--text-secondary);">No hay análisis completos guardados todavía en el historial.</div>';
+                    return;
+                }
+                list.innerHTML = '';
+                items.slice().reverse().slice(0, 30).forEach(item => {
+                    const stats = item.market_analysis?.estadisticas_simuladas || item.estadisticas || {};
+                    const loc = item.local_team || item.local || 'Local';
+                    const vis = item.visitor_team || item.visitor || 'Visitante';
+                    const dt = item.timestamp || item.fecha || '';
+                    const p1 = Number(stats.probabilidad_local_porcentaje || 0).toFixed(1);
+                    const px = Number(stats.probabilidad_empate_porcentaje || 0).toFixed(1);
+                    const p2 = Number(stats.probabilidad_visitante_porcentaje || 0).toFixed(1);
+                    const card = document.createElement('div');
+                    card.className = 'history-card';
+                    card.innerHTML = `
+                        <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--text-muted)">
+                            <span>${escapeHtml(dt.slice(0, 16).replace('T', ' '))}</span>
+                            <span class="pill-badge pill-cyan num">1:${p1}% · X:${px}% · 2:${p2}%</span>
+                        </div>
+                        <div style="font-family:'Outfit',sans-serif;font-size:16px;font-weight:800;">${escapeHtml(loc)} vs ${escapeHtml(vis)}</div>
+                        <button type="button" class="btn-quick" style="padding:8px 12px;font-size:12px;">Cargar en Terminal</button>
+                    `;
+                    card.querySelector('button').addEventListener('click', () => {
+                        document.getElementById('input-local').value = loc;
+                        document.getElementById('input-visitor').value = vis;
+                        switchView('view-terminal');
+                    });
+                    list.appendChild(card);
+                });
+            } catch {
+                list.innerHTML = '<div class="inline-alert">No se pudo leer el historial.</div>';
             }
+        }
+        document.getElementById('btn-reload-history').addEventListener('click', loadHistoryView);
+
+        // ── CHAT IA (/api/chat) ──
+        function sendChatMessage(msg) {
+            const text = msg.trim();
+            if (!text) return;
+            const box = document.getElementById('chat-messages');
+            const userDiv = document.createElement('div');
+            userDiv.className = 'chat-msg chat-user';
+            userDiv.textContent = text;
+            box.appendChild(userDiv);
+
+            const botDiv = document.createElement('div');
+            botDiv.className = 'chat-msg chat-bot';
+            botDiv.textContent = 'Consultando SBIE...';
+            box.appendChild(botDiv);
+            box.scrollTop = box.scrollHeight;
+
+            let fullText = '';
+            const es = new EventSource(`/api/chat?message=${encodeURIComponent(text)}`);
+            es.onmessage = (e) => {
+                try {
+                    const data = JSON.parse(e.data);
+                    if (data.status === 'searching' || data.status === 'context_found') {
+                        botDiv.textContent = data.message;
+                    } else if (data.status === 'chunk') {
+                        fullText += data.text || '';
+                        botDiv.innerHTML = typeof marked !== 'undefined' ? marked.parse(fullText) : escapeHtml(fullText);
+                        box.scrollTop = box.scrollHeight;
+                    } else if (data.status === 'done') {
+                        es.close();
+                    } else if (data.status === 'error') {
+                        botDiv.textContent = data.message || 'Error en el chat.';
+                        es.close();
+                    }
+                } catch {}
+            };
+            es.onerror = () => es.close();
+        }
+
+        document.getElementById('chat-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const inp = document.getElementById('chat-input');
+            const val = inp.value;
+            inp.value = '';
+            sendChatMessage(val);
         });
 
-        // Cargar partidos al iniciar la app
-        window.addEventListener('DOMContentLoaded', loadFeaturedMatches);
+        document.querySelectorAll('.prompt-chip').forEach(btn => {
+            btn.addEventListener('click', () => sendChatMessage(btn.dataset.prompt));
+        });
+
+        // ── NAVEGACIÓN PRINCIPAL (4 VISTAS) ──
+        const navItems = Array.from(document.querySelectorAll('.nav-item'));
+        const appViews = Array.from(document.querySelectorAll('.app-view'));
+
+        function switchView(viewId) {
+            appViews.forEach(v => {
+                const active = v.id === viewId;
+                v.hidden = !active;
+                if (active) {
+                    v.classList.remove('view-animate');
+                    void v.offsetWidth;
+                    v.classList.add('view-animate');
+                }
+            });
+            navItems.forEach(n => {
+                if (n.dataset.view === viewId) {
+                    n.setAttribute('aria-current', 'page');
+                } else {
+                    n.removeAttribute('aria-current');
+                }
+            });
+            if (viewId === 'view-rendimiento') loadEvaluationDashboard();
+            if (viewId === 'view-historial') loadHistoryView();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        navItems.forEach(btn => btn.addEventListener('click', () => switchView(btn.dataset.view)));
+
+        window.addEventListener('DOMContentLoaded', () => {
+            loadMatches('/api/matches/featured');
+        });
     </script>
 </body>
 </html>

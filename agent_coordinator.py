@@ -290,40 +290,35 @@ Extrae los siguientes detalles precisos y devuélvelos únicamente en un formato
         stats_params = self.sim_engine._extract_statistical_parameters(local_team, visitor_team, raw_data)
         stats_params = self.sim_engine._sanitize_stats_params(stats_params)
         
-        # Intentar cargar y calibrar el modelo Dixon-Coles en el generador
-        import os
-        import json
-        historical_data_path = "historical_results.json"
-        if os.path.exists(historical_data_path):
-            try:
-                yield {"step": 3, "status": "simulando", "message": "Cargando histórico de partidos y calibrando modelo Dixon-Coles..."}
-                with open(historical_data_path, "r", encoding="utf-8") as f:
-                    matches = json.load(f)
-                from dixon_coles import DixonColesModel
-                dc_model = DixonColesModel()
-                dc_model.fit(matches, iterations=120)
-                
-                is_neutral = self._is_neutral_venue(local_team, visitor_team, raw_data)
-                if is_neutral:
-                    yield {"step": 3, "status": "simulando", "message": "⚽ Detectado partido de Selección / Mundial (Cancha Neutral). Se desactiva la ventaja de localía."}
-                    
-                prediction = dc_model.predict_probabilities(local_team, visitor_team, neutral_venue=is_neutral)
-                home_norm = dc_model.normalize_team(local_team)
-                away_norm = dc_model.normalize_team(visitor_team)
-                if home_norm in dc_model.attacks and away_norm in dc_model.attacks:
-                    stats_params["local_expected_goals"] = prediction["home_lambda"]
-                    stats_params["visitor_expected_goals"] = prediction["away_lambda"]
-                    yield {"step": 3, "status": "simulando", "message": f"Dixon-Coles calibrado: Lambda {local_team}={stats_params['local_expected_goals']:.2f} | Lambda {visitor_team}={stats_params['visitor_expected_goals']:.2f}"}
-                else:
-                    dyn_l, dyn_v = self.sim_engine._estimate_dynamic_xg(local_team, visitor_team, str(raw_data))
-                    stats_params["local_expected_goals"] = dyn_l
-                    stats_params["visitor_expected_goals"] = dyn_v
-                    yield {"step": 3, "status": "simulando", "message": f"Calibración Dinámica de xG por Tier de Liga ({local_team}={dyn_l:.2f} vs {visitor_team}={dyn_v:.2f})"}
-            except Exception as e:
+        # Calibrar Dixon-Coles MLE aislado por liga + cuotas vivas de mercado
+        yield {"step": 3, "status": "simulando", "message": "Calibrando modelo Dixon-Coles MLE por liga y verificando mercado vivo..."}
+        cal_res = self.sim_engine.get_calibrated_match_prediction(
+            local_team, visitor_team, raw_data, stats_params=stats_params
+        )
+        is_neutral = cal_res.get("is_neutral", False)
+        if is_neutral:
+            yield {"step": 3, "status": "simulando", "message": "⚽ Detectado partido de Selección / Mundial (Cancha Neutral). Se desactiva la ventaja de localía."}
+
+        rho_val = 0.0
+        temp_val = 1.0
+        if cal_res.get("found"):
+            pred = cal_res["prediction"]
+            rho_val = pred.get("rho", 0.0)
+            temp_val = pred.get("temperature", 1.0)
+            if pred.get("known_home") and pred.get("known_away"):
+                stats_params["local_expected_goals"] = pred["home_lambda"]
+                stats_params["visitor_expected_goals"] = pred["away_lambda"]
+                yield {"step": 3, "status": "simulando", "message": f"Dixon-Coles MLE ({cal_res['division']}): Lambda {local_team}={stats_params['local_expected_goals']:.2f} | Lambda {visitor_team}={stats_params['visitor_expected_goals']:.2f}"}
+            else:
                 dyn_l, dyn_v = self.sim_engine._estimate_dynamic_xg(local_team, visitor_team, str(raw_data))
                 stats_params["local_expected_goals"] = dyn_l
                 stats_params["visitor_expected_goals"] = dyn_v
                 yield {"step": 3, "status": "simulando", "message": f"Calibración Dinámica de xG por Tier de Liga ({local_team}={dyn_l:.2f} vs {visitor_team}={dyn_v:.2f})"}
+        else:
+            dyn_l, dyn_v = self.sim_engine._estimate_dynamic_xg(local_team, visitor_team, str(raw_data))
+            stats_params["local_expected_goals"] = dyn_l
+            stats_params["visitor_expected_goals"] = dyn_v
+            yield {"step": 3, "status": "simulando", "message": f"Calibración Dinámica de xG por Tier de Liga ({local_team}={dyn_l:.2f} vs {visitor_team}={dyn_v:.2f})"}
         
         # Aplicar el ajuste de alineación por coeficientes de jugador titular
         yield {"step": 3, "status": "simulando", "message": "Calculando coeficientes de rendimiento de los jugadores en la alineación titular..."}
@@ -340,20 +335,28 @@ Extrae los siguientes detalles precisos y devuélvelos únicamente en un formato
         if stats_params["visitor_expected_goals"] < 0.1: stats_params["visitor_expected_goals"] = 0.1
         
         yield {"step": 3, "status": "simulando", "message": f"Alineación Ajustada - Local (Att: {f_att_l:.2f}, Def: {f_def_l:.2f}) | Visitante (Att: {f_att_v:.2f}, Def: {f_def_v:.2f})"}
-        yield {"step": 3, "status": "simulando", "message": f"Parámetros finales: Lambda Local={stats_params['local_expected_goals']:.2f} | Lambda Visitante={stats_params['visitor_expected_goals']:.2f}. Corriendo 10,000 simulaciones de Monte Carlo..."}
+        yield {"step": 3, "status": "simulando", "message": f"Parámetros finales: Lambda Local={stats_params['local_expected_goals']:.2f} | Lambda Visitante={stats_params['visitor_expected_goals']:.2f}. Calculando matriz Dixon-Coles y Binomial Negativa..."}
         
         monte_carlo_stats = self.sim_engine._run_monte_carlo_simulation(
             stats_params["local_expected_goals"],
             stats_params["visitor_expected_goals"],
             stats_params["local_expected_corners"],
             stats_params["visitor_expected_corners"],
-            stats_params["expected_cards"]
+            stats_params["expected_cards"],
+            stats_params.get("expected_fouls", 24.0),
+            rho=rho_val,
+            temperature=temp_val,
+            market_probs=cal_res.get("market_probs"),
         )
+        monte_carlo_stats["league_div"] = cal_res.get("division")
+        monte_carlo_stats["confidence_level"] = cal_res.get("confidence_level", "Baja")
+        monte_carlo_stats["sample_matches_home"] = cal_res.get("sample_matches_home", 0)
+        monte_carlo_stats["sample_matches_away"] = cal_res.get("sample_matches_away", 0)
         
-        yield {"step": 3, "status": "simulando", "message": f"Análisis en tiempo real de corners: Probabilidad Más de 8.5 corners: {monte_carlo_stats['probabilidad_over_8_5_corners']:.1f}% | Más de 9.5: {monte_carlo_stats['probabilidad_over_9_5_corners']:.1f}% (Promedio esperado: L {monte_carlo_stats['promedio_corners_local']:.1f} | V {monte_carlo_stats['promedio_corners_visitante']:.1f})."}
-        yield {"step": 3, "status": "simulando", "message": f"Análisis en tiempo real de tarjetas: Probabilidad Más de 3.5 tarjetas: {monte_carlo_stats['probabilidad_over_3_5_cards']:.1f}% | Más de 4.5: {monte_carlo_stats['probabilidad_over_4_5_cards']:.1f}% (Rigurosidad promedio esperada: {monte_carlo_stats['promedio_tarjetas']:.1f} amonestaciones)."}
+        yield {"step": 3, "status": "simulando", "message": f"Análisis de córners (Binomial Negativa): Más de 8.5: {monte_carlo_stats['probabilidad_over_8_5_corners']:.1f}% | Más de 9.5: {monte_carlo_stats['probabilidad_over_9_5_corners']:.1f}% (Promedio esperado: L {monte_carlo_stats['promedio_corners_local']:.1f} | V {monte_carlo_stats['promedio_corners_visitante']:.1f})."}
+        yield {"step": 3, "status": "simulando", "message": f"Análisis de tarjetas (Binomial Negativa): Más de 3.5: {monte_carlo_stats['probabilidad_over_3_5_cards']:.1f}% | Más de 4.5: {monte_carlo_stats['probabilidad_over_4_5_cards']:.1f}% (Rigurosidad promedio esperada: {monte_carlo_stats['promedio_tarjetas']:.1f} amonestaciones)."}
         
-        yield {"step": 3, "status": "simulando", "message": f"Monte Carlo finalizado. Victoria Local: {monte_carlo_stats['probabilidad_victoria_local']:.1f}% | Empate: {monte_carlo_stats['probabilidad_empate']:.1f}% | Victoria Visitante: {monte_carlo_stats['probabilidad_victoria_visitante']:.1f}%. Iniciando 10 escenarios específicos..."}
+        yield {"step": 3, "status": "simulando", "message": f"Cálculo analítico finalizado ({monte_carlo_stats.get('fuente_probabilidades', 'dixon_coles')}). Local: {monte_carlo_stats['probabilidad_victoria_local']:.1f}% | Empate: {monte_carlo_stats['probabilidad_empate']:.1f}% | Visitante: {monte_carlo_stats['probabilidad_victoria_visitante']:.1f}%. Iniciando 10 escenarios específicos..."}
         
         scenarios = [
             {"id": 1, "nombre": "Desarrollo estándar bajo clima neutral", "contexto": "Partido normal, sin incidentes iniciales extraordinarios.", "mult_local": 1.0, "mult_visitor": 1.0, "mult_corners": 1.0, "mult_cards": 1.0},
@@ -462,7 +465,7 @@ Extrae los siguientes detalles precisos y devuélvelos únicamente en un formato
         market_analysis = self.market_analyzer.analyze_market_and_stats(local_team, visitor_team, simulations_list, raw_data)
         
         yield {"step": 5, "status": "reporte", "message": "Generando reporte de pronóstico final estructurado..."}
-        report = self.report_generator.generate_report(local_team, visitor_team, raw_data, tactics, simulations_list, market_analysis)
+        report = self.report_generator.generate_report(local_team, visitor_team, raw_data, tactics, simulations_list, market_analysis, environment=environment)
         
         # ── CÁPSULAS DE PRONÓSTICO INTELIGENTE 2026 (Formato Cards & Badges Cuantitativos) ──
         stats_sim = market_analysis.get("estadisticas_simuladas", {})
@@ -532,11 +535,12 @@ Extrae los siguientes detalles precisos y devuélvelos únicamente en un formato
 
         # 3. Cápsula de Córners
         p_corn = stats_sim.get("probabilidad_over_8_5_corners_porcentaje", 65.0)
+        p_corn_u105 = 100.0 - stats_sim.get("probabilidad_over_10_5_corners_porcentaje", 35.0)
         tot_corn = stats_sim.get("promedio_tiros_esquina_local", 5.0) + stats_sim.get("promedio_tiros_esquina_visitante", 4.0)
         capsula_corners = {
             "titulo": "Pronóstico de Tiros de Esquina",
             "pick": "Más de 8.5 Córners" if p_corn >= 55.0 else "Menos de 10.5 Córners",
-            "probabilidad": round(p_corn if p_corn >= 55.0 else (100.0 - p_corn), 1),
+            "probabilidad": round(p_corn if p_corn >= 55.0 else p_corn_u105, 1),
             "promedio_esperado": round(tot_corn, 1),
             "justificacion": f"Promedio estimado de {tot_corn:.1f} córners (Local: {stats_sim.get('promedio_tiros_esquina_local', 5.0):.1f} | Visitante: {stats_sim.get('promedio_tiros_esquina_visitante', 4.0):.1f})."
         }
@@ -545,13 +549,14 @@ Extrae los siguientes detalles precisos y devuélvelos únicamente en un formato
         arb_nombre = environment.get("arbitro_nombre", "Oficial Designado")
         arb_tarjetero = environment.get("arbitro_tarjetero", "No")
         p_cards = stats_sim.get("probabilidad_over_3_5_tarjetas_porcentaje", 60.0)
+        p_cards_u45 = 100.0 - stats_sim.get("probabilidad_over_4_5_tarjetas_porcentaje", 40.0)
         avg_cards = stats_sim.get("promedio_tarjetas_amarillas", 4.0)
         avg_fouls = stats_sim.get("promedio_faltas", 24.0)
 
         capsula_disciplina = {
             "titulo": "Pronóstico Disciplinario y Tarjetas",
             "pick": "Más de 3.5 Tarjetas" if p_cards >= 55.0 else "Menos de 4.5 Tarjetas",
-            "probabilidad": round(p_cards if p_cards >= 55.0 else (100.0 - p_cards), 1),
+            "probabilidad": round(p_cards if p_cards >= 55.0 else p_cards_u45, 1),
             "arbitro": arb_nombre,
             "perfil_arbitral": "Tarjetero / Riguroso" if arb_tarjetero.lower() in ["sí", "si"] or avg_cards >= 4.5 else "Permisivo / Fluido",
             "promedio_tarjetas": round(avg_cards, 1),

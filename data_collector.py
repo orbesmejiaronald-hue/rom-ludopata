@@ -115,15 +115,7 @@ class DataCollector:
         }
 
         # Inyectar datos oficiales en vivo si se encontraron en ESPN
-        if live_match and live_match.get("has_official_lineups"):
-            print(f"[DataCollector] ¡Alineaciones oficiales confirmadas inyectadas directamente de ESPN para {local_team} vs {visitor_team}!")
-            h_names = [p["name"] for p in live_match.get("home_lineup", [])]
-            a_names = [p["name"] for p in live_match.get("away_lineup", [])]
-            raw_data["lineups"] = [
-                f"{local_team} (Titulares Oficiales): {', '.join(h_names)}",
-                f"{visitor_team} (Titulares Oficiales): {', '.join(a_names)}"
-            ]
-            raw_data["alineaciones_oficiales"] = True
+        if live_match:
             raw_data["live_match_found"] = True
             if live_match.get("stadium"):
                 raw_data["stadium_and_weather"].insert(0, f"Estadio Oficial: {live_match['stadium']}")
@@ -131,6 +123,20 @@ class DataCollector:
                 raw_data["referee"].insert(0, f"Árbitro Oficial: {live_match['referee']}")
             if live_match.get("odds"):
                 raw_data["draftkings_odds"] = live_match["odds"]
+            if live_match.get("home_last_5"):
+                raw_data["home_last_5"] = live_match["home_last_5"]
+            if live_match.get("away_last_5"):
+                raw_data["away_last_5"] = live_match["away_last_5"]
+
+            if live_match.get("has_official_lineups"):
+                print(f"[DataCollector] ¡Alineaciones oficiales confirmadas inyectadas directamente de ESPN para {local_team} vs {visitor_team}!")
+                h_names = [p["name"] for p in live_match.get("home_lineup", [])]
+                a_names = [p["name"] for p in live_match.get("away_lineup", [])]
+                raw_data["lineups"] = [
+                    f"{local_team} (Titulares Oficiales): {', '.join(h_names)}",
+                    f"{visitor_team} (Titulares Oficiales): {', '.join(a_names)}"
+                ]
+                raw_data["alineaciones_oficiales"] = True
 
         # Descargar el texto completo de las páginas más relevantes prioritariamente de Flashscore, SofaScore y FotMob
         urls_to_scrape = []

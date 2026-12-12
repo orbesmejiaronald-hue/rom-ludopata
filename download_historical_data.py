@@ -6,200 +6,129 @@ from datetime import datetime, timedelta
 import requests
 
 def parse_date(date_str):
-    for fmt in ('%d/%m/%Y', '%d/%m/%y', '%d/%m/%g', '%Y-%m-%d'):
+    for fmt in ('%d/%m/%Y', '%d/%m/%y', '%Y-%m-%d', '%d-%m-%Y', '%Y/%m/%d'):
         try:
             return datetime.strptime(date_str, fmt)
         except ValueError:
             pass
     raise ValueError(f"No se pudo parsear la fecha: {date_str}")
 
-def download_csv(url, timeout=5):
+def download_csv(url, timeout=10):
     """
     Descarga un archivo CSV desde una URL y retorna sus líneas.
     """
     headers = {
         "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/115.0.0.0 Safari/537.36"
     }
-    response = requests.get(url, headers=headers, timeout=timeout)
+    response = requests.get(url, headers=headers, allow_redirects=True, timeout=timeout)
     if response.status_code == 200:
         return response.text
     else:
         raise Exception(f"Código de respuesta {response.status_code}")
 
-def generate_synthetic_data():
-    """
-    Genera un conjunto de datos histórico altamente realista para LaLiga y Premier League
-    en caso de falta de conexión a internet en el entorno de ejecución.
-    """
-    import random
-    import math
-    
-    print("[DataGenerator] Generando conjunto de datos históricos simulado y realista (LaLiga y Premier League)...")
-    
-    # Lista de equipos y fuerzas estimadas (Ataque, Defensa)
-    laliga_teams = {
-        "Real Madrid": (2.2, 0.8), "Barcelona": (2.0, 0.9), "Atletico Madrid": (1.7, 0.8),
-        "Girona": (1.8, 1.1), "Athletic Bilbao": (1.6, 0.9), "Real Sociedad": (1.5, 0.9),
-        "Betis": (1.4, 1.0), "Villarreal": (1.5, 1.2), "Valencia": (1.2, 1.1),
-        "Getafe": (1.0, 1.0), "Sevilla": (1.3, 1.2), "Osasuna": (1.1, 1.1),
-        "Las Palmas": (1.0, 1.2), "Alaves": (1.0, 1.1), "Rayo Vallecano": (1.1, 1.2),
-        "Celta Vigo": (1.2, 1.3), "Mallorca": (0.9, 1.0), "Cadiz": (0.8, 1.2),
-        "Granada": (1.0, 1.6), "Almeria": (1.0, 1.7)
-    }
-    
-    premier_teams = {
-        "Man City": (2.4, 0.8), "Arsenal": (2.1, 0.7), "Liverpool": (2.3, 0.9),
-        "Aston Villa": (1.8, 1.1), "Tottenham": (1.9, 1.2), "Chelsea": (1.7, 1.2),
-        "Newcastle": (1.8, 1.2), "Man United": (1.5, 1.2), "West Ham": (1.4, 1.3),
-        "Brighton": (1.5, 1.3), "Bournemouth": (1.4, 1.4), "Crystal Palace": (1.3, 1.2),
-        "Wolves": (1.2, 1.3), "Fulham": (1.2, 1.2), "Everton": (1.1, 1.1),
-        "Brentford": (1.3, 1.4), "Nottingham Forest": (1.1, 1.3), "Luton": (1.2, 1.7),
-        "Burnley": (1.0, 1.6), "Sheffield United": (0.9, 1.9)
-    }
-    
-    leagues = [
-        {"div": "SP1", "teams": laliga_teams},
-        {"div": "E0", "teams": premier_teams}
-    ]
-    
-    start_date = datetime.now() - timedelta(days=365 * 3) # 3 años de datos
-    matches = []
-    
-    def poisson_sample(lmb):
-        L = math.exp(-lmb)
-        k = 0
-        p = 1.0
-        while p > L:
-            k += 1
-            p *= random.random()
-        return k - 1
-
-    # Para cada liga, simular partidos de ida y vuelta para 3 temporadas
-    for league in leagues:
-        div = league["div"]
-        teams = league["teams"]
-        team_names = list(teams.keys())
-        n_teams = len(team_names)
-        
-        # 3 temporadas
-        for season_offset in range(3):
-            season_start = start_date + timedelta(days=365 * season_offset)
-            match_date = season_start
-            
-            # Calendario básico simplificado (todos contra todos, ida y vuelta)
-            for i in range(n_teams):
-                for j in range(n_teams):
-                    if i == j:
-                        continue
-                    
-                    home = team_names[i]
-                    away = team_names[j]
-                    
-                    h_att, h_def = teams[home]
-                    a_att, a_def = teams[away]
-                    
-                    # Poisson lambda con ventaja de localía de 1.15
-                    lmbda = h_att * a_def * 1.15
-                    mu = a_att * h_def
-                    
-                    # Generar marcador
-                    home_goals = max(0, poisson_sample(lmbda))
-                    away_goals = max(0, poisson_sample(mu))
-                    
-                    # Resultado
-                    if home_goals > away_goals:
-                        result = "H"
-                    elif home_goals == away_goals:
-                        result = "D"
-                    else:
-                        result = "A"
-                        
-                    # Simular cuotas razonables (basadas en probabilidad teórica con 5% de margen de la casa)
-                    # Probabilidad teórica simplificada
-                    total_lambda = lmbda + mu
-                    prob_h = lmbda / total_lambda * 0.8 if total_lambda > 0 else 0.4
-                    prob_a = mu / total_lambda * 0.8 if total_lambda > 0 else 0.3
-                    prob_d = 1.0 - prob_h - prob_a
-                    
-                    margin = 1.05 # 5% margen de ganancia de casa de apuestas
-                    odds_h = round(margin / max(0.05, prob_h), 2)
-                    odds_d = round(margin / max(0.05, prob_d), 2)
-                    odds_a = round(margin / max(0.05, prob_a), 2)
-                    
-                    # Simular corners y tarjetas
-                    hc = max(1, poisson_sample(5.0))
-                    ac = max(1, poisson_sample(4.0))
-                    hy = max(0, poisson_sample(2.2))
-                    ay = max(0, poisson_sample(2.4))
-                    hr = 1 if random.random() < 0.08 else 0
-                    ar = 1 if random.random() < 0.09 else 0
-                    
-                    # Añadir desfase de días aleatorio para simular fechas reales de liga
-                    match_date += timedelta(hours=random.choice([2, 4, 24]))
-                    
-                    matches.append({
-                        "div": div,
-                        "date": match_date.strftime("%Y-%m-%d"),
-                        "home": home,
-                        "away": away,
-                        "home_goals": home_goals,
-                        "away_goals": away_goals,
-                        "result": result,
-                        "b365_home": odds_h,
-                        "b365_draw": odds_d,
-                        "b365_away": odds_a,
-                        "home_corners": hc,
-                        "away_corners": ac,
-                        "home_yellows": hy,
-                        "away_yellows": ay,
-                        "home_reds": hr,
-                        "away_reds": ar
-                    })
-                    
-    # Ordenar partidos por fecha
-    matches.sort(key=lambda x: x["date"])
-    return matches
+def parse_odds(row, keys):
+    """Parsea una cuota real > 1.0 desde el CSV; retorna None si no existe o es inválida."""
+    for k in keys:
+        val = row.get(k)
+        if val is not None and str(val).strip() != "":
+            try:
+                f = float(val)
+                if f > 1.0:
+                    return f
+            except (TypeError, ValueError):
+                continue
+    return None
 
 def main():
-    output_path = "historical_results.json"
+    base_dir = os.path.dirname(os.path.abspath(__file__))
+    output_path = os.path.join(base_dir, "historical_results.json")
     
-    # Definir URLs de descarga (ligas española e inglesa para las últimas 3 temporadas)
-    seasons = ["2425", "2324", "2223"]
-    leagues = [
-        {"div": "SP1", "filename": "SP1.csv"}, # LaLiga
-        {"div": "E0", "filename": "E0.csv"}    # Premier League
+    # 1. Ligas Europeas por temporadas (1era y 2da división)
+    seasons = ["2526", "2425", "2324"]
+    european_leagues = [
+        {"div": "SP1", "filename": "SP1.csv", "nombre": "LaLiga (España)"},
+        {"div": "SP2", "filename": "SP2.csv", "nombre": "Segunda División (España)"},
+        {"div": "E0",  "filename": "E0.csv",  "nombre": "Premier League (Inglaterra)"},
+        {"div": "E1",  "filename": "E1.csv",  "nombre": "Championship (Inglaterra 2da)"},
+        {"div": "E2",  "filename": "E2.csv",  "nombre": "League One (Inglaterra 3ra)"},
+        {"div": "D1",  "filename": "D1.csv",  "nombre": "Bundesliga (Alemania)"},
+        {"div": "D2",  "filename": "D2.csv",  "nombre": "2. Bundesliga (Alemania 2da)"},
+        {"div": "I1",  "filename": "I1.csv",  "nombre": "Serie A (Italia)"},
+        {"div": "I2",  "filename": "I2.csv",  "nombre": "Serie B (Italia 2da)"},
+        {"div": "F1",  "filename": "F1.csv",  "nombre": "Ligue 1 (Francia)"},
+        {"div": "F2",  "filename": "F2.csv",  "nombre": "Ligue 2 (Francia 2da)"},
+        {"div": "P1",  "filename": "P1.csv",  "nombre": "Primeira Liga (Portugal)"},
+        {"div": "T1",  "filename": "T1.csv",  "nombre": "Süper Lig (Turquía)"},
+        {"div": "N1",  "filename": "N1.csv",  "nombre": "Eredivisie (Países Bajos)"},
+        {"div": "B1",  "filename": "B1.csv",  "nombre": "Jupiler Pro League (Bélgica)"},
+        {"div": "SC0", "filename": "SC0.csv", "nombre": "Premiership (Escocia)"},
+        {"div": "G1",  "filename": "G1.csv",  "nombre": "Super League (Grecia)"}
+    ]
+
+    # 2. Ligas de América, África y otras del mundo (Formato archivo continuo /new/)
+    world_leagues = [
+        {"div": "ARG", "filename": "ARG.csv", "nombre": "Primera División (Argentina)"},
+        {"div": "BRA", "filename": "BRA.csv", "nombre": "Brasileirão (Brasil)"},
+        {"div": "MEX", "filename": "MEX.csv", "nombre": "Liga MX (México)"},
+        {"div": "USA", "filename": "USA.csv", "nombre": "MLS (Estados Unidos)"},
+        {"div": "AUT", "filename": "AUT.csv", "nombre": "Bundesliga (Austria)"},
+        {"div": "MOR", "filename": "MOR.csv", "nombre": "Botola Pro (Marruecos)"}
     ]
     
     all_matches = []
-    internet_success = False
+    seen_matches = set()
+    total_leagues_downloaded = 0
     
-    print("[HistoricalCollector] Intentando descargar datos históricos reales de Football-Data.co.uk...")
+    print("=" * 70)
+    print("🌍 ACTUALIZADOR MULTI-LIGA GLOBAL Y SELECCIONES (ROM SPORT)")
+    print("   Fuentes: Football-Data.co.uk & International Results DB")
+    print("=" * 70)
     
-    for season in seasons:
-        for league in leagues:
-            div = league["div"]
-            filename = league["filename"]
-            url = f"https://www.football-data.co.uk/mmz49a1/{season}/{filename}"
+    # ── A. Procesar Ligas Europeas ───────────────────────────────────────────
+    for league in european_leagues:
+        div = league["div"]
+        filename = league["filename"]
+        nombre = league["nombre"]
+        league_matches = 0
+        
+        for season in seasons:
+            urls = [
+                f"https://www.football-data.co.uk/mmz4281/{season}/{filename}",
+                f"https://www.football-data.co.uk/mmz49a1/{season}/{filename}"
+            ]
             
-            try:
-                print(f"[HistoricalCollector] Descargando temporada {season} para {div}...")
-                csv_data = download_csv(url, timeout=6)
-                
-                # Parsear CSV
-                reader = csv.DictReader(csv_data.strip().splitlines())
-                matches_count = 0
-                for row in reader:
-                    if not row.get("HomeTeam") or not row.get("AwayTeam") or not row.get("FTHG"):
-                        continue
+            csv_data = None
+            for u in urls:
+                try:
+                    csv_data = download_csv(u, timeout=8)
+                    break
+                except Exception:
+                    continue
                     
-                    try:
-                        # Extraer campos necesarios con fallbacks seguros
-                        home_goals = int(row["FTHG"])
-                        away_goals = int(row["FTAG"])
+            if not csv_data:
+                continue
+
+            try:
+                reader = csv.DictReader(csv_data.strip().splitlines())
+                for row in reader:
+                    home = row.get("HomeTeam") or row.get("Home")
+                    away = row.get("AwayTeam") or row.get("Away")
+                    fthg = row.get("FTHG") or row.get("HG")
+                    ftag = row.get("FTAG") or row.get("AG")
+                    
+                    if not home or not away or fthg is None or ftag is None:
+                        continue
                         
-                        b365h = float(row.get("B365H", 2.0)) if row.get("B365H") else 2.0
-                        b365d = float(row.get("B365D", 3.0)) if row.get("B365D") else 3.0
-                        b365a = float(row.get("B365A", 3.0)) if row.get("B365A") else 3.0
+                    try:
+                        home_goals = int(fthg)
+                        away_goals = int(ftag)
+                        res = row.get("FTR") or row.get("Res") or ("H" if home_goals > away_goals else "A" if away_goals > home_goals else "D")
+                        
+                        b365h = parse_odds(row, ("B365H", "AvgH", "PSH"))
+                        b365d = parse_odds(row, ("B365D", "AvgD", "PSD"))
+                        b365a = parse_odds(row, ("B365A", "AvgA", "PSA"))
+                        if not (b365h and b365d and b365a):
+                            b365h = b365d = b365a = None
                         
                         hc = int(row.get("HC", 5)) if row.get("HC") else 5
                         ac = int(row.get("AC", 4)) if row.get("AC") else 4
@@ -209,15 +138,23 @@ def main():
                         ar = int(row.get("AR", 0)) if row.get("AR") else 0
                         
                         parsed_date = parse_date(row["Date"])
+                        date_iso = parsed_date.strftime("%Y-%m-%d")
+                        home_clean = home.strip()
+                        away_clean = away.strip()
+                        match_key = (date_iso, home_clean, away_clean)
+                        if match_key in seen_matches:
+                            continue
+                        seen_matches.add(match_key)
                         
                         all_matches.append({
                             "div": div,
-                            "date": parsed_date.strftime("%Y-%m-%d"),
-                            "home": row["HomeTeam"].strip(),
-                            "away": row["AwayTeam"].strip(),
+                            "league_name": nombre,
+                            "date": date_iso,
+                            "home": home_clean,
+                            "away": away_clean,
                             "home_goals": home_goals,
                             "away_goals": away_goals,
-                            "result": row["FTR"].strip(),
+                            "result": res.strip(),
                             "b365_home": b365h,
                             "b365_draw": b365d,
                             "b365_away": b365a,
@@ -228,39 +165,191 @@ def main():
                             "home_reds": hr,
                             "away_reds": ar
                         })
-                        matches_count += 1
-                    except Exception as parse_error:
-                        # Saltar filas malformadas
+                        league_matches += 1
+                    except Exception:
+                        continue
+            except Exception:
+                continue
+                
+        if league_matches > 0:
+            print(f"  [OK] {nombre:32} | {league_matches:4d} partidos.")
+            total_leagues_downloaded += 1
+
+    # ── B. Procesar Ligas de América / Resto del Mundo ─────────────────────────
+    cutoff_date = datetime.now() - timedelta(days=365 * 3) # Últimos 3 años
+    
+    for league in world_leagues:
+        div = league["div"]
+        filename = league["filename"]
+        nombre = league["nombre"]
+        url = f"https://www.football-data.co.uk/new/{filename}"
+        league_matches = 0
+        
+        try:
+            csv_data = download_csv(url, timeout=12)
+            reader = csv.DictReader(csv_data.strip().splitlines())
+            for row in reader:
+                home = row.get("Home") or row.get("HomeTeam")
+                away = row.get("Away") or row.get("AwayTeam")
+                hg = row.get("HG") or row.get("FTHG")
+                ag = row.get("AG") or row.get("FTAG")
+                date_val = row.get("Date")
+                
+                if not home or not away or hg is None or ag is None or not date_val:
+                    continue
+                    
+                try:
+                    parsed_date = parse_date(date_val)
+                    if parsed_date < cutoff_date:
                         continue
                         
-                print(f"[HistoricalCollector] Procesados {matches_count} partidos con éxito.")
-                internet_success = True
-            except Exception as e:
-                print(f"[HistoricalCollector] Error al descargar/procesar {url}: {e}. Deteniendo intento de descarga.")
-                break
-        if not internet_success:
-            break
-            
-    # Si la descarga falló (por falta de red en sandbox), generar el dataset sintético altamente realista
-    if not internet_success or len(all_matches) == 0:
-        print("[HistoricalCollector] La descarga no fue posible o no devolvió resultados. Entrando en modo fallback local.")
-        all_matches = generate_synthetic_data()
+                    home_goals = int(hg)
+                    away_goals = int(ag)
+                    res = row.get("Res") or row.get("FTR") or ("H" if home_goals > away_goals else "A" if away_goals > home_goals else "D")
+                    
+                    b365h = parse_odds(row, ("AvgCH", "PSCH", "MaxCH"))
+                    b365d = parse_odds(row, ("AvgCD", "PSCD", "MaxCD"))
+                    b365a = parse_odds(row, ("AvgCA", "PSCA", "MaxCA"))
+                    if not (b365h and b365d and b365a):
+                        b365h = b365d = b365a = None
+                    
+                    date_iso = parsed_date.strftime("%Y-%m-%d")
+                    home_clean = home.strip()
+                    away_clean = away.strip()
+                    match_key = (date_iso, home_clean, away_clean)
+                    if match_key in seen_matches:
+                        continue
+                    seen_matches.add(match_key)
+
+                    all_matches.append({
+                        "div": div,
+                        "league_name": nombre,
+                        "date": date_iso,
+                        "home": home_clean,
+                        "away": away_clean,
+                        "home_goals": home_goals,
+                        "away_goals": away_goals,
+                        "result": res.strip(),
+                        "b365_home": b365h,
+                        "b365_draw": b365d,
+                        "b365_away": b365a,
+                        "home_corners": 5,
+                        "away_corners": 4,
+                        "home_yellows": 2,
+                        "away_yellows": 2,
+                        "home_reds": 0,
+                        "away_reds": 0
+                    })
+                    league_matches += 1
+                except Exception:
+                    continue
+                    
+            if league_matches > 0:
+                print(f"  [OK] {nombre:32} | {league_matches:4d} partidos.")
+                total_leagues_downloaded += 1
+        except Exception as e:
+            print(f"  [!] No se pudo cargar {nombre}: {e}")
+
+    # ── C. Procesar Selecciones Nacionales (UEFA Nations League, etc.) ─────────
+    int_url = "https://raw.githubusercontent.com/martj42/international_results/master/results.csv"
+    try:
+        print("  -> Descargando torneos internacionales de selecciones...")
+        int_csv = download_csv(int_url, timeout=15)
+        int_reader = csv.DictReader(int_csv.strip().splitlines())
         
-    # Añadir el cálculo dinámico de 'days_ago' relativo a hoy para cada partido
-    # Esto es crítico para el decaimiento de tiempo (Dixon-Coles)
+        target_tournaments = {
+            "UEFA Nations League": "UEFA Nations League",
+            "FIFA World Cup qualification": "Eliminatorias Mundial",
+            "UEFA Euro qualification": "Clasificatorias Eurocopa",
+            "CONCACAF Nations League": "CONCACAF Nations League",
+            "Copa América": "Copa América"
+        }
+        
+        int_cutoff = datetime.now() - timedelta(days=365 * 4) # Últimos 4 años
+        int_counts = {t: 0 for t in target_tournaments}
+        
+        for row in int_reader:
+            tourn = row.get("tournament")
+            if tourn not in target_tournaments:
+                continue
+                
+            date_str = row.get("date")
+            if not date_str:
+                continue
+                
+            try:
+                dt = datetime.strptime(date_str, "%Y-%m-%d")
+                if dt < int_cutoff:
+                    continue
+                    
+                home = row.get("home_team")
+                away = row.get("away_team")
+                h_score = int(row.get("home_score", 0))
+                a_score = int(row.get("away_score", 0))
+                
+                if not home or not away:
+                    continue
+                    
+                res = "H" if h_score > a_score else "A" if a_score > h_score else "D"
+                
+                date_iso = dt.strftime("%Y-%m-%d")
+                home_clean = home.strip()
+                away_clean = away.strip()
+                match_key = (date_iso, home_clean, away_clean)
+                if match_key in seen_matches:
+                    continue
+                seen_matches.add(match_key)
+
+                all_matches.append({
+                    "div": "UNL" if "Nations League" in tourn else "INT",
+                    "league_name": target_tournaments[tourn],
+                    "date": date_iso,
+                    "home": home_clean,
+                    "away": away_clean,
+                    "home_goals": h_score,
+                    "away_goals": a_score,
+                    "result": res,
+                    "b365_home": None,
+                    "b365_draw": None,
+                    "b365_away": None,
+                    "home_corners": 5,
+                    "away_corners": 4,
+                    "home_yellows": 2,
+                    "away_yellows": 2,
+                    "home_reds": 0,
+                    "away_reds": 0
+                })
+                int_counts[tourn] += 1
+            except Exception:
+                continue
+                
+        for t, count in int_counts.items():
+            if count > 0:
+                print(f"  [OK] {target_tournaments[t]:32} | {count:4d} partidos.")
+                total_leagues_downloaded += 1
+                
+    except Exception as e:
+        print(f"  [!] No se pudieron cargar selecciones: {e}")
+
+    # ── D. Calcular days_ago relativo a hoy (Decaimiento Dixon-Coles) ─────────
     today = datetime.now()
     for m in all_matches:
         match_date = datetime.strptime(m["date"], "%Y-%m-%d")
         days_ago = (today - match_date).days
         m["days_ago"] = float(max(0, days_ago))
         
-    # Escribir archivo consolidado JSON
-    try:
-        with open(output_path, "w", encoding="utf-8") as f:
-            json.dump(all_matches, f, ensure_ascii=False, indent=2)
-        print(f"[HistoricalCollector] ¡ÉXITO! Base de datos histórica de {len(all_matches)} partidos guardada en: {output_path}")
-    except Exception as e:
-        print(f"[HistoricalCollector] Error escribiendo base de datos local: {e}")
+    all_matches.sort(key=lambda x: x["date"])
+    
+    # ── E. Guardar archivo consolidado ─────────────────────────────────────────
+    with open(output_path, "w", encoding="utf-8") as f:
+        json.dump(all_matches, f, ensure_ascii=False, indent=2)
+        
+    print("=" * 70)
+    print(f"🎉 BASE DE DATOS ACTUALIZADA CON ÉXITO:")
+    print(f"   Competiciones totales activas: {total_leagues_downloaded}")
+    print(f"   Partidos reales guardados: {len(all_matches)}")
+    print(f"   Destino: {output_path}")
+    print("=" * 70)
 
 if __name__ == "__main__":
     main()
