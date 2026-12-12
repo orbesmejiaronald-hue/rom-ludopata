@@ -2258,6 +2258,12 @@
 
         window.addEventListener('DOMContentLoaded', () => {
             loadMatches('/api/matches/featured');
+            fetch('/api/heartbeat').catch(() => {});
+            setInterval(() => {
+                if (document.visibilityState === 'visible') {
+                    fetch('/api/heartbeat').catch(() => {});
+                }
+            }, 30000);
         });
     </script>
 </body>

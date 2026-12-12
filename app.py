@@ -1,6 +1,7 @@
+import hmac
 import json
 import os
-from flask import Flask, Response, request, send_from_directory, render_template
+from flask import Flask, Response, g, request, send_from_directory, render_template
 
 app = Flask(__name__, static_folder="static", template_folder="templates")
 
@@ -8,20 +9,125 @@ app = Flask(__name__, static_folder="static", template_folder="templates")
 os.makedirs(os.path.join(app.root_path, "templates"), exist_ok=True)
 os.makedirs(os.path.join(app.root_path, "static"), exist_ok=True)
 
-# ── MEJORA C: Singleton del coordinator ──────────────────────────────────────
-# Se instancia una sola vez al arrancar el servidor, no en cada request.
+# ── MEJORA C: Singleton del coordinator y control de acceso (máx. 3 dispositivos) ──
 from agent_coordinator import AgentCoordinator
+from access_control import DeviceAccessManager
 _coordinator = AgentCoordinator()
+_access_mgr = DeviceAccessManager()
+ADMIN_KEY = os.environ.get("ADMIN_KEY", "romsport2026")
 # ─────────────────────────────────────────────────────────────────────────────
 
-# ── MEJORA D: Cabeceras CORS globales ────────────────────────────────────────
+def _is_admin_authorized() -> bool:
+    provided = request.headers.get("X-Admin-Key") or request.args.get("key") or ""
+    return bool(ADMIN_KEY and hmac.compare_digest(str(provided), str(ADMIN_KEY)))
+
+@app.before_request
+def enforce_device_access():
+    if request.method == "OPTIONS":
+        return None
+    path = request.path or "/"
+    if path in ("/health", "/admin", "/service-worker.js", "/manifest.json") or path.startswith("/static/") or path.startswith("/api/admin/"):
+        return None
+
+    # En pruebas locales sin cabecera X-Device-Id ni entorno Render, no bloquear test_client()
+    is_local_test = (
+        not os.environ.get("RENDER")
+        and os.environ.get("DEVICE_AUTH_LOCAL", "false").lower() != "true"
+        and (request.remote_addr in ("127.0.0.1", "::1", None))
+        and not request.headers.get("X-Device-Id")
+        and not request.cookies.get("rom_device_id")
+    )
+    if is_local_test:
+        return None
+
+    dev_id = (
+        request.headers.get("X-Device-Id")
+        or request.cookies.get("rom_device_id")
+        or request.args.get("device_id")
+        or ""
+    ).strip()
+    model = request.headers.get("X-Device-Model", "").strip()
+    ip = (request.headers.get("X-Forwarded-For", "").split(",")[0].strip() or request.remote_addr or "")
+
+    ok, reason, _ = _access_mgr.authorize_or_register(dev_id, model=model, ip=ip)
+    if not ok:
+        if path.startswith("/api/"):
+            return Response(
+                json.dumps({"status": "forbidden", "message": reason}, ensure_ascii=False),
+                status=403,
+                mimetype="application/json",
+            )
+        html = f"""<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+        <title>Acceso Restringido · ROM SPORT</title>
+        <style>body{{margin:0;min-height:100vh;display:grid;place-items:center;background:#07080B;color:#F1F5F9;font-family:system-ui,sans-serif;padding:24px;}}
+        .box{{max-width:420px;background:#11141C;border:1px solid rgba(239,68,68,.35);border-radius:12px;padding:22px;text-align:center;}}
+        h1{{font-size:18px;margin-bottom:10px;color:#EF4444;}}p{{font-size:14px;color:#94A3B8;line-height:1.5;}}</style></head>
+        <body><div class="box"><h1>Acceso Restringido</h1><p>{reason}</p></div></body></html>"""
+        return Response(html, status=403, mimetype="text/html")
+
+    g.authorized_device_id = dev_id
+    return None
+
+# ── MEJORA D: Cabeceras CORS globales + Cookie de dispositivo ─────────────────
 @app.after_request
 def add_cors_headers(response):
     response.headers["Access-Control-Allow-Origin"] = "*"
-    response.headers["Access-Control-Allow-Methods"] = "GET, POST, OPTIONS"
-    response.headers["Access-Control-Allow-Headers"] = "Content-Type"
+    response.headers["Access-Control-Allow-Methods"] = "GET, POST, DELETE, OPTIONS"
+    response.headers["Access-Control-Allow-Headers"] = "Content-Type, X-Device-Id, X-Device-Model, X-Admin-Key"
+    dev_id = getattr(g, "authorized_device_id", None)
+    if dev_id and request.headers.get("X-Device-Id"):
+        response.set_cookie("rom_device_id", dev_id, max_age=365 * 86400, httponly=True, samesite="Lax")
     return response
 # ─────────────────────────────────────────────────────────────────────────────
+
+@app.route("/health")
+def health():
+    return Response(json.dumps({"status": "ok"}), mimetype="application/json")
+
+@app.route("/api/heartbeat")
+def heartbeat():
+    dev_id = (request.headers.get("X-Device-Id") or request.cookies.get("rom_device_id") or "").strip()
+    ip = (request.headers.get("X-Forwarded-For", "").split(",")[0].strip() or request.remote_addr or "")
+    if dev_id:
+        _access_mgr.touch(dev_id, ip=ip)
+    return Response(json.dumps({"status": "ok"}), mimetype="application/json")
+
+@app.route("/admin")
+def admin_page():
+    return render_template("admin.html")
+
+@app.route("/api/admin/devices")
+def admin_list_devices():
+    if not _is_admin_authorized():
+        return Response(json.dumps({"error": "No autorizado"}), status=401, mimetype="application/json")
+    return Response(
+        json.dumps({"max_devices": _access_mgr.max_devices, "devices": _access_mgr.list_devices()}, ensure_ascii=False),
+        mimetype="application/json",
+    )
+
+@app.route("/api/admin/devices/<path:device_id>/block", methods=["POST"])
+def admin_block_device(device_id):
+    if not _is_admin_authorized():
+        return Response(json.dumps({"error": "No autorizado"}), status=401, mimetype="application/json")
+    data = request.get_json(silent=True) or {}
+    blocked = bool(data.get("blocked", True))
+    ok = _access_mgr.set_blocked(device_id, blocked)
+    return Response(json.dumps({"ok": ok}), status=(200 if ok else 404), mimetype="application/json")
+
+@app.route("/api/admin/devices/<path:device_id>/rename", methods=["POST"])
+def admin_rename_device(device_id):
+    if not _is_admin_authorized():
+        return Response(json.dumps({"error": "No autorizado"}), status=401, mimetype="application/json")
+    data = request.get_json(silent=True) or {}
+    ok = _access_mgr.rename_device(device_id, str(data.get("alias", "")))
+    return Response(json.dumps({"ok": ok}), status=(200 if ok else 400), mimetype="application/json")
+
+@app.route("/api/admin/devices/<path:device_id>", methods=["DELETE"])
+def admin_delete_device(device_id):
+    if not _is_admin_authorized():
+        return Response(json.dumps({"error": "No autorizado"}), status=401, mimetype="application/json")
+    ok = _access_mgr.delete_device(device_id)
+    return Response(json.dumps({"ok": ok}), status=(200 if ok else 404), mimetype="application/json")
 
 @app.route("/")
 def index():

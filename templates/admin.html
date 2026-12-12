@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light dark">
+    <title>ROM SPORT — Control de Acceso (Máx. 3)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            color-scheme: light dark;
+            --bg: #F4F5F8;
+            --card: #FFFFFF;
+            --elevated: #ECEFF4;
+            --border: rgba(15, 23, 42, 0.12);
+            --text: #0F172A;
+            --muted: #64748B;
+            --green: #047857;
+            --green-bg: rgba(4, 120, 87, 0.12);
+            --red: #B91C1C;
+            --red-bg: rgba(185, 28, 28, 0.12);
+            --amber: #B45309;
+            --amber-bg: rgba(180, 83, 9, 0.12);
+        }
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg: #07080B;
+                --card: #11141C;
+                --elevated: #1A1F2B;
+                --border: rgba(255, 255, 255, 0.09);
+                --text: #F1F5F9;
+                --muted: #94A3B8;
+                --green: #10B981;
+                --green-bg: rgba(16, 185, 129, 0.16);
+                --red: #EF4444;
+                --red-bg: rgba(239, 68, 68, 0.16);
+                --amber: #F59E0B;
+                --amber-bg: rgba(245, 158, 11, 0.16);
+            }
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            padding: 20px;
+            max-inline-size: 980px;
+            margin-inline: auto;
+        }
+        h1, h2 { font-family: 'Space Grotesk', sans-serif; }
+        .mono { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
+        .top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-block-end: 18px;
+        }
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 16px;
+            margin-block-end: 14px;
+        }
+        .kpis {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            gap: 10px;
+            margin-block-end: 16px;
+        }
+        .kpi-label { font-size: 11px; color: var(--muted); text-transform: uppercase; font-weight: 700; }
+        .kpi-val { font-size: 24px; font-weight: 700; margin-block-start: 4px; }
+        .row {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        input {
+            background: var(--elevated);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            color: var(--text);
+            padding: 8px 11px;
+            font-size: 13px;
+            font-family: inherit;
+        }
+        button {
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 7px 12px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            background: var(--elevated);
+            color: var(--text);
+            font-family: inherit;
+        }
+        .btn-primary { background: var(--green); color: #041A10; border-color: transparent; }
+        .btn-danger { background: var(--red-bg); color: var(--red); border-color: transparent; }
+        .btn-warn { background: var(--amber-bg); color: var(--amber); border-color: transparent; }
+        .badge {
+            display: inline-block;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 3px 8px;
+            border-radius: 4px;
+        }
+        .b-online { background: var(--green-bg); color: var(--green); }
+        .b-offline { background: var(--elevated); color: var(--muted); }
+        .b-blocked { background: var(--red-bg); color: var(--red); }
+        .device-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            padding: 12px 0;
+            border-block-end: 1px solid var(--border);
+        }
+        .device-item:last-child { border-block-end: none; }
+        .dev-meta { font-size: 12px; color: var(--muted); margin-block-start: 4px; }
+        [hidden] { display: none !important; }
+    </style>
+</head>
+<body>
+    <div class="top">
+        <div>
+            <h1>ROM SPORT · Control de Acceso</h1>
+            <div style="font-size: 12px; color: var(--muted);">Gestión de dispositivos autorizados, conectados en vivo y bloqueos</div>
+        </div>
+        <div class="row">
+            <a href="/" style="text-decoration: none;"><button type="button">← Volver a Terminal</button></a>
+            <button type="button" id="btn-refresh">↻ Actualizar</button>
+        </div>
+    </div>
+
+    <div id="auth-box" class="card">
+        <div style="font-weight: 700; margin-block-end: 8px;">Clave de Administrador</div>
+        <form id="auth-form" class="row">
+            <input type="password" id="admin-key-input" placeholder="Ingresa ADMIN_KEY" required>
+            <button type="submit" class="btn-primary">Entrar</button>
+        </form>
+        <div id="auth-err" style="color: var(--red); font-size: 12px; margin-block-start: 8px;" hidden></div>
+    </div>
+
+    <div id="admin-panel" hidden>
+        <div class="kpis">
+            <div class="card" style="margin:0;">
+                <div class="kpi-label">Cupos Usados</div>
+                <div class="kpi-val mono" id="kpi-slots">0 / 3</div>
+            </div>
+            <div class="card" style="margin:0;">
+                <div class="kpi-label">Conectados Ahora</div>
+                <div class="kpi-val mono" style="color: var(--green);" id="kpi-online">0</div>
+            </div>
+            <div class="card" style="margin:0;">
+                <div class="kpi-label">Bloqueados</div>
+                <div class="kpi-val mono" style="color: var(--red);" id="kpi-blocked">0</div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2 style="font-size: 15px; margin-block-end: 10px;">Dispositivos Registrados</h2>
+            <div id="devices-list"></div>
+        </div>
+
+        <div class="card">
+            <div style="font-size: 12px; font-weight: 700; margin-block-end: 6px;">Respaldo para Render (Variable de entorno <span class="mono">ALLOWED_DEVICES</span>)</div>
+            <div style="font-size: 11px; color: var(--muted); margin-block-end: 8px;">Si reinicias Render Free, pega este valor en Render → Environment → <span class="mono">ALLOWED_DEVICES</span> para conservar estos dispositivos pre-autorizados:</div>
+            <div class="row">
+                <input type="text" id="env-allowed" class="mono" readonly style="flex:1; min-inline-size: 220px;">
+                <button type="button" id="btn-copy-env">Copiar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let adminKey = sessionStorage.getItem('rom_admin_key') || '';
+
+        async function apiFetch(url, opts = {}) {
+            const headers = Object.assign({}, opts.headers || {}, { 'X-Admin-Key': adminKey });
+            return fetch(url, Object.assign({}, opts, { headers }));
+        }
+
+        async function loadDevices() {
+            if (!adminKey) return;
+            const res = await apiFetch('/api/admin/devices');
+            if (res.status === 401 || res.status === 403) {
+                document.getElementById('auth-box').hidden = false;
+                document.getElementById('admin-panel').hidden = true;
+                document.getElementById('auth-err').textContent = 'Clave incorrecta.';
+                document.getElementById('auth-err').hidden = false;
+                sessionStorage.removeItem('rom_admin_key');
+                return;
+            }
+            const data = await res.json();
+            document.getElementById('auth-box').hidden = true;
+            document.getElementById('admin-panel').hidden = false;
+
+            const devs = data.devices || [];
+            const onlineCnt = devs.filter(d => d.online).length;
+            const blockedCnt = devs.filter(d => d.blocked).length;
+            document.getElementById('kpi-slots').textContent = `${devs.length} / ${data.max_devices}`;
+            document.getElementById('kpi-online').textContent = String(onlineCnt);
+            document.getElementById('kpi-blocked').textContent = String(blockedCnt);
+            document.getElementById('env-allowed').value = devs.filter(d => !d.blocked).map(d => d.device_id).join(',');
+
+            const list = document.getElementById('devices-list');
+            if (!devs.length) {
+                list.innerHTML = '<div style="color: var(--muted); font-size: 13px;">Aún no hay dispositivos conectados.</div>';
+                return;
+            }
+
+            list.innerHTML = devs.map(d => {
+                const badge = d.blocked
+                    ? '<span class="badge b-blocked">🔴 Bloqueado</span>'
+                    : (d.online
+                        ? '<span class="badge b-online">🟢 En línea ahora</span>'
+                        : '<span class="badge b-offline">⚪ Desconectado</span>');
+                const shortId = d.device_id.length > 14 ? d.device_id.slice(0, 14) + '…' : d.device_id;
+                const safeId = encodeURIComponent(d.device_id);
+                return `
+                    <div class="device-item">
+                        <div>
+                            <div class="row">
+                                <strong>${d.alias || 'Sin nombre'}</strong>
+                                ${badge}
+                                <span class="mono" style="font-size:11px; color:var(--muted);">${d.model || 'Dispositivo'}</span>
+                            </div>
+                            <div class="dev-meta mono">
+                                ID: ${shortId} · IP: ${d.ip || '-'} · Último acceso: ${d.last_seen_str}
+                            </div>
+                        </div>
+                        <div class="row">
+                            <button type="button" onclick="renameDev('${safeId}')">✏️ Nombre</button>
+                            <button type="button" class="${d.blocked ? 'btn-primary' : 'btn-warn'}" onclick="toggleBlock('${safeId}', ${d.blocked ? 'false' : 'true'})">
+                                ${d.blocked ? 'Desbloquear' : 'Bloquear'}
+                            </button>
+                            <button type="button" class="btn-danger" onclick="deleteDev('${safeId}')">Eliminar</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        async function toggleBlock(encodedId, block) {
+            await apiFetch(`/api/admin/devices/${encodedId}/block`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ blocked: block })
+            });
+            loadDevices();
+        }
+
+        async function renameDev(encodedId) {
+            const alias = prompt('Nuevo nombre para este dispositivo (ej. Mi Teléfono, Amigo 1):');
+            if (!alias || !alias.trim()) return;
+            await apiFetch(`/api/admin/devices/${encodedId}/rename`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ alias: alias.trim() })
+            });
+            loadDevices();
+        }
+
+        async function deleteDev(encodedId) {
+            if (!confirm('¿Eliminar este dispositivo y liberar su cupo?')) return;
+            await apiFetch(`/api/admin/devices/${encodedId}`, { method: 'DELETE' });
+            loadDevices();
+        }
+
+        document.getElementById('auth-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            adminKey = document.getElementById('admin-key-input').value.trim();
+            sessionStorage.setItem('rom_admin_key', adminKey);
+            loadDevices();
+        });
+        document.getElementById('btn-refresh').addEventListener('click', loadDevices);
+        document.getElementById('btn-copy-env').addEventListener('click', () => {
+            const inp = document.getElementById('env-allowed');
+            inp.select();
+            navigator.clipboard?.writeText(inp.value);
+        });
+
+        if (adminKey) loadDevices();
+        setInterval(() => { if (adminKey && !document.getElementById('admin-panel').hidden) loadDevices(); }, 10000);
+    </script>
+</body>
+</html>

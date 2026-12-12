@@ -2,7 +2,9 @@ package com.example.romludopata
 
 import android.content.Context
 import android.graphics.Bitmap
+import android.os.Build
 import android.os.Bundle
+import android.provider.Settings
 import android.view.ViewGroup
 import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
@@ -64,9 +66,21 @@ class MainActivity : ComponentActivity() {
             ROMLUDOPATATheme {
                 val context = LocalContext.current
                 val prefs = remember { context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE) }
-                
+                val deviceId = remember {
+                    Settings.Secure.getString(context.contentResolver, Settings.Secure.ANDROID_ID) ?: "unknown-android"
+                }
+                val deviceModel = remember {
+                    "${Build.MANUFACTURER} ${Build.MODEL}".trim()
+                }
+                val deviceHeaders = remember(deviceId, deviceModel) {
+                    mapOf(
+                        "X-Device-Id" to deviceId,
+                        "X-Device-Model" to deviceModel
+                    )
+                }
+
                 var currentUrl by remember {
-                    mutableStateOf(prefs.getString(KEY_SERVER_URL, DEFAULT_LOCAL_URL) ?: DEFAULT_LOCAL_URL)
+                    mutableStateOf(prefs.getString(KEY_SERVER_URL, DEFAULT_RENDER_URL) ?: DEFAULT_RENDER_URL)
                 }
 
                 Surface(
@@ -88,27 +102,10 @@ class MainActivity : ComponentActivity() {
                         val cleaned = newUrl.trim().removeSuffix("/")
                         prefs.edit().putString(KEY_SERVER_URL, cleaned).apply()
                         currentUrl = cleaned
-                        isColdStart = cleaned.contains("render.com")
-                        countdown = COLD_START_SECONDS
                         isError = false
                         isLoading = true
                         loadProgress = 0
-                        webViewRef?.loadUrl(cleaned)
-                    }
-
-                    // Countdown cold-start solo si apunta a nube
-                    LaunchedEffect(isLoading, isError, currentUrl) {
-                        if (isLoading && !isError && currentUrl.contains("render.com")) {
-                            isColdStart = true
-                            countdown = COLD_START_SECONDS
-                            while (countdown > 0 && isLoading && !isError) {
-                                delay(1_000L)
-                                countdown--
-                            }
-                            if (!isLoading) isColdStart = false
-                        } else {
-                            isColdStart = false
-                        }
+                        webViewRef?.loadUrl(cleaned, deviceHeaders)
                     }
 
                     // Auto-retry si hay error
@@ -179,39 +176,61 @@ class MainActivity : ComponentActivity() {
                                     settings.mixedContentMode     =
                                         android.webkit.WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
                                     webViewRef = this
-                                    loadUrl(currentUrl)
+                                    loadUrl(currentUrl, deviceHeaders)
                                 }
                             },
                             update = {}
                         )
 
-                        // ── Botón flotante discreto de configuración de servidor ──
-                        if (!isLoading || isError) {
-                            IconButton(
-                                onClick = { showSettingsDialog = true },
+                        // ── Barra de progreso discreta arriba (sin pantalla bloqueante) ──
+                        if (isLoading && !isError) {
+                            Box(
                                 modifier = Modifier
-                                    .align(Alignment.TopEnd)
-                                    .padding(12.dp)
-                                    .size(36.dp)
-                                    .background(BgElevated.copy(alpha = 0.85f), CircleShape)
+                                    .fillMaxWidth()
+                                    .height(3.dp)
+                                    .align(Alignment.TopCenter)
+                                    .background(DividerColor)
                             ) {
-                                Text(text = "⚙", fontSize = 16.sp, color = TextSecondary)
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxWidth((loadProgress.coerceAtLeast(12)) / 100f)
+                                        .fillMaxHeight()
+                                        .background(AccentGreen)
+                                )
                             }
                         }
 
-                        // ── Pantalla de carga ─────────────────────────────────
-                        AnimatedVisibility(
-                            visible = isLoading && !isError,
-                            enter   = fadeIn(tween(300)),
-                            exit    = fadeOut(tween(400))
+                        // ── Botones flotantes discretos: Recargar + Ajustes ──
+                        Row(
+                            modifier = Modifier
+                                .align(Alignment.TopEnd)
+                                .padding(10.dp),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
-                            LoadingScreen(
-                                currentUrl  = currentUrl,
-                                progress    = loadProgress,
-                                countdown   = countdown,
-                                isColdStart = isColdStart,
-                                onOpenSettings = { showSettingsDialog = true }
-                            )
+                            if (isLoading && !isError) {
+                                Surface(
+                                    shape = RoundedCornerShape(16.dp),
+                                    color = BgElevated.copy(alpha = 0.9f),
+                                    modifier = Modifier.clickable { webViewRef?.loadUrl(currentUrl, deviceHeaders) }
+                                ) {
+                                    Text(
+                                        text = if (loadProgress > 0) "↻ $loadProgress%" else "↻ Conectando...",
+                                        fontSize = 11.sp,
+                                        color = AccentGreen,
+                                        fontWeight = FontWeight.SemiBold,
+                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+                                    )
+                                }
+                            }
+                            IconButton(
+                                onClick = { showSettingsDialog = true },
+                                modifier = Modifier
+                                    .size(34.dp)
+                                    .background(BgElevated.copy(alpha = 0.85f), CircleShape)
+                            ) {
+                                Text(text = "⚙", fontSize = 15.sp, color = TextSecondary)
+                            }
                         }
 
                         // ── Pantalla de error ─────────────────────────────────
