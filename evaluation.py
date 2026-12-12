@@ -21,9 +21,10 @@ OUTCOME_TO_IDX = {"H": 0, "D": 1, "A": 2}
 class DixonColesMLE:
     """Modelo Dixon-Coles ajustado por Máxima Verosimilitud Ponderada en el tiempo."""
 
-    def __init__(self, phi: float = 0.0019, l2_reg: float = 0.01):
+    def __init__(self, phi: float = 0.0019, l2_reg: float = 0.01, w_sot: float = 0.50):
         self.phi = phi
         self.l2_reg = l2_reg
+        self.w_sot = w_sot
         self.teams: list[str] = []
         self.team_to_idx: dict[str, int] = {}
         self.attacks: dict[str, float] = {}
@@ -53,13 +54,36 @@ class DixonColesMLE:
         a_idx = np.empty(n_matches, dtype=np.int64)
         hg = np.empty(n_matches, dtype=np.int64)
         ag = np.empty(n_matches, dtype=np.int64)
+        yh = np.empty(n_matches, dtype=np.float64)
+        ya = np.empty(n_matches, dtype=np.float64)
         weights = np.empty(n_matches, dtype=np.float64)
+
+        tot_hg = tot_ag = tot_hst = tot_ast = 0.0
+        for m in matches:
+            hst = m.get("home_shots_target")
+            ast = m.get("away_shots_target")
+            if hst is not None and ast is not None:
+                tot_hg += int(m["home_goals"])
+                tot_ag += int(m["away_goals"])
+                tot_hst += float(hst)
+                tot_ast += float(ast)
+        rate_h = (tot_hg / tot_hst) if tot_hst > 10.0 else 0.30
+        rate_a = (tot_ag / tot_ast) if tot_ast > 10.0 else 0.30
+        w_sot = self.w_sot
 
         for i, m in enumerate(matches):
             h_idx[i] = self.team_to_idx[m["home"]]
             a_idx[i] = self.team_to_idx[m["away"]]
             hg[i] = int(m["home_goals"])
             ag[i] = int(m["away_goals"])
+            hst = m.get("home_shots_target")
+            ast = m.get("away_shots_target")
+            if w_sot > 0.0 and hst is not None and ast is not None:
+                yh[i] = (1.0 - w_sot) * hg[i] + w_sot * (float(hst) * rate_h)
+                ya[i] = (1.0 - w_sot) * ag[i] + w_sot * (float(ast) * rate_a)
+            else:
+                yh[i] = float(hg[i])
+                ya[i] = float(ag[i])
             days_ago = max(0.0, float(m["days_ago"]))
             weights[i] = math.exp(-self.phi * days_ago)
 
@@ -137,13 +161,13 @@ class DixonColesMLE:
 
             log_lik = weights * (
                 np.log(tau)
-                + hg * eta_h - lam - log_fact_hg
-                + ag * eta_a - mu_a - log_fact_ag
+                + yh * eta_h - lam - log_fact_hg
+                + ya * eta_a - mu_a - log_fact_ag
             )
 
             # Gradiente de log_lik respecto a eta_h, eta_a, rho
-            d_eta_h = weights * (hg - lam + (dtau_dlam * lam) / tau)
-            d_eta_a = weights * (ag - mu_a + (dtau_dmua * mu_a) / tau)
+            d_eta_h = weights * (yh - lam + (dtau_dlam * lam) / tau)
+            d_eta_a = weights * (ya - mu_a + (dtau_dmua * mu_a) / tau)
             d_rho = np.sum(weights * (dtau_drho / tau))
 
             # NLL = -sum(log_lik) + restricciones de identificabilidad + L2 suave
@@ -478,6 +502,8 @@ def evaluate_division(div_matches: list[dict], phi: float, l2_reg: float = 0.01)
                             "away": pm["away"],
                             "home_goals": pm["home_goals"],
                             "away_goals": pm["away_goals"],
+                            "home_shots_target": pm.get("home_shots_target"),
+                            "away_shots_target": pm.get("away_shots_target"),
                             "days_ago": float(days_ago),
                         }
                     )

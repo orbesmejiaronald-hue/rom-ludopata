@@ -136,6 +136,10 @@ def main():
                         ay = int(row.get("AY", 2)) if row.get("AY") else 2
                         hr = int(row.get("HR", 0)) if row.get("HR") else 0
                         ar = int(row.get("AR", 0)) if row.get("AR") else 0
+                        hs = int(row["HS"]) if row.get("HS") and str(row["HS"]).strip().isdigit() else None
+                        aws = int(row["AS"]) if row.get("AS") and str(row["AS"]).strip().isdigit() else None
+                        hst = int(row["HST"]) if row.get("HST") and str(row["HST"]).strip().isdigit() else None
+                        ast = int(row["AST"]) if row.get("AST") and str(row["AST"]).strip().isdigit() else None
                         
                         parsed_date = parse_date(row["Date"])
                         date_iso = parsed_date.strftime("%Y-%m-%d")
@@ -163,7 +167,11 @@ def main():
                             "home_yellows": hy,
                             "away_yellows": ay,
                             "home_reds": hr,
-                            "away_reds": ar
+                            "away_reds": ar,
+                            "home_shots": hs,
+                            "away_shots": aws,
+                            "home_shots_target": hst,
+                            "away_shots_target": ast
                         })
                         league_matches += 1
                     except Exception:

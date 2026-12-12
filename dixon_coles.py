@@ -216,10 +216,11 @@ class DixonColesModel:
         "fc bayern munich": "bayern munich",
     }
 
-    def __init__(self, phi: float = 0.0019, l2_reg: float = 3.0, temperature: float = 1.0):
+    def __init__(self, phi: float = 0.0019, l2_reg: float = 0.75, temperature: float = 1.0, w_sot: float = 0.50):
         self.phi = float(phi)
         self.l2_reg = float(l2_reg)
         self.temperature = float(temperature)
+        self.w_sot = float(w_sot)
         self.attacks: dict[str, float] = {}
         self.defenses: dict[str, float] = {}
         self.mu: float = 0.1
@@ -262,6 +263,7 @@ class DixonColesModel:
 
         parsed_matches = []
         teams_set = set()
+        tot_hg = tot_ag = tot_hst = tot_ast = 0.0
         for m in matches:
             if m.get("home_goals") is None or m.get("away_goals") is None:
                 continue
@@ -278,12 +280,24 @@ class DixonColesModel:
                 except ValueError:
                     pass
 
+            hg_val = int(m["home_goals"])
+            ag_val = int(m["away_goals"])
+            hst_val = m.get("home_shots_target")
+            ast_val = m.get("away_shots_target")
+            if hst_val is not None and ast_val is not None:
+                tot_hg += hg_val
+                tot_ag += ag_val
+                tot_hst += float(hst_val)
+                tot_ast += float(ast_val)
+
             parsed_matches.append(
                 {
                     "home": h_norm,
                     "away": a_norm,
-                    "home_goals": int(m["home_goals"]),
-                    "away_goals": int(m["away_goals"]),
+                    "home_goals": hg_val,
+                    "away_goals": ag_val,
+                    "hst": float(hst_val) if hst_val is not None else None,
+                    "ast": float(ast_val) if ast_val is not None else None,
                     "days_ago": max(0.0, days_ago),
                 }
             )
@@ -298,6 +312,10 @@ class DixonColesModel:
             parsed_matches = recent_matches
             teams_set = {m["home"] for m in parsed_matches} | {m["away"] for m in parsed_matches}
 
+        rate_h = (tot_hg / tot_hst) if tot_hst > 10.0 else 0.30
+        rate_a = (tot_ag / tot_ast) if tot_ast > 10.0 else 0.30
+        w_sot = self.w_sot
+
         self.teams = sorted(teams_set)
         n_teams = len(self.teams)
         team_to_idx = {t: i for i, t in enumerate(self.teams)}
@@ -307,6 +325,8 @@ class DixonColesModel:
         a_idx = np.empty(n_matches, dtype=np.int64)
         hg = np.empty(n_matches, dtype=np.int64)
         ag = np.empty(n_matches, dtype=np.int64)
+        yh = np.empty(n_matches, dtype=np.float64)
+        ya = np.empty(n_matches, dtype=np.float64)
         weights = np.empty(n_matches, dtype=np.float64)
 
         for i, m in enumerate(parsed_matches):
@@ -314,6 +334,12 @@ class DixonColesModel:
             a_idx[i] = team_to_idx[m["away"]]
             hg[i] = m["home_goals"]
             ag[i] = m["away_goals"]
+            if w_sot > 0.0 and m["hst"] is not None and m["ast"] is not None:
+                yh[i] = (1.0 - w_sot) * m["home_goals"] + w_sot * (m["hst"] * rate_h)
+                ya[i] = (1.0 - w_sot) * m["away_goals"] + w_sot * (m["ast"] * rate_a)
+            else:
+                yh[i] = float(m["home_goals"])
+                ya[i] = float(m["away_goals"])
             weights[i] = math.exp(-phi_val * m["days_ago"])
 
         log_fact_hg = np.array([math.lgamma(g + 1) for g in hg], dtype=np.float64)
@@ -383,12 +409,12 @@ class DixonColesModel:
 
             log_lik = weights * (
                 np.log(tau)
-                + hg * eta_h - lam - log_fact_hg
-                + ag * eta_a - mu_a - log_fact_ag
+                + yh * eta_h - lam - log_fact_hg
+                + ya * eta_a - mu_a - log_fact_ag
             )
 
-            d_eta_h = weights * (hg - lam + (dtau_dlam * lam) / tau)
-            d_eta_a = weights * (ag - mu_a + (dtau_dmua * mu_a) / tau)
+            d_eta_h = weights * (yh - lam + (dtau_dlam * lam) / tau)
+            d_eta_a = weights * (ya - mu_a + (dtau_dmua * mu_a) / tau)
             d_rho = np.sum(weights * (dtau_drho / tau))
 
             mean_att = np.mean(att)
@@ -545,7 +571,7 @@ class DixonColesModel:
 class LeagueModelManager:
     """Gestiona modelos Dixon-Coles MLE aislados por liga y estadísticas secundarias históricas."""
 
-    def __init__(self, data_path: str = "historical_results.json", phi: float = 0.0019, l2_reg: float = 3.0):
+    def __init__(self, data_path: str = "historical_results.json", phi: float = 0.0019, l2_reg: float = 0.75):
         self.data_path = data_path
         self.phi = phi
         self.l2_reg = l2_reg
