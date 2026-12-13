@@ -1,6 +1,8 @@
 import hmac
 import json
 import os
+import queue
+import threading
 import uuid
 from flask import Flask, Response, g, request, send_from_directory, render_template
 
@@ -18,6 +20,18 @@ _coordinator = AgentCoordinator()
 _access_mgr = DeviceAccessManager()
 _live_provider = LiveDataProvider()
 ADMIN_KEY = os.environ.get("ADMIN_KEY", "")
+
+_session_lock = threading.Lock()
+_session_queues: dict[str, list[queue.Queue]] = {}
+
+def _notify_device(device_id: str, status: str) -> None:
+    with _session_lock:
+        queues = list(_session_queues.get(device_id, []))
+    for q in queues:
+        try:
+            q.put_nowait(status)
+        except Exception:
+            pass
 # ─────────────────────────────────────────────────────────────────────────────
 
 def _is_admin_authorized() -> bool:
@@ -32,7 +46,7 @@ def enforce_device_access():
     if request.method == "OPTIONS":
         return None
     path = request.path or "/"
-    if path in ("/health", "/admin", "/api/heartbeat", "/service-worker.js", "/manifest.json") or path.startswith("/static/") or path.startswith("/api/admin/"):
+    if path in ("/health", "/admin", "/api/heartbeat", "/api/session-stream", "/service-worker.js", "/manifest.json") or path.startswith("/static/") or path.startswith("/api/admin/"):
         return None
 
     enforce_cap = os.environ.get("DEVICE_AUTH_ENABLED", "false").lower() == "true"
@@ -118,6 +132,44 @@ def heartbeat():
             return resp
     return Response(json.dumps({"status": "ok"}), mimetype="application/json")
 
+@app.route("/api/session-stream")
+def session_stream():
+    dev_id = (request.headers.get("X-Device-Id") or request.cookies.get("rom_device_id") or "").strip()
+    if not dev_id:
+        return Response("data: {\"status\":\"ok\"}\n\n", mimetype="text/event-stream")
+
+    q: queue.Queue = queue.Queue()
+    with _session_lock:
+        _session_queues.setdefault(dev_id, []).append(q)
+
+    def stream():
+        try:
+            allowed, reason = _access_mgr.touch(dev_id)
+            if not allowed and reason in ("blocked", "kicked"):
+                yield f"data: {json.dumps({'status': reason})}\n\n"
+                return
+            yield "data: {\"status\":\"connected\"}\n\n"
+            while True:
+                try:
+                    ev_status = q.get(timeout=25)
+                    yield f"data: {json.dumps({'status': ev_status})}\n\n"
+                    if ev_status in ("blocked", "kicked"):
+                        return
+                except queue.Empty:
+                    yield ": keepalive\n\n"
+        finally:
+            with _session_lock:
+                lst = _session_queues.get(dev_id, [])
+                if q in lst:
+                    lst.remove(q)
+                if not lst and dev_id in _session_queues:
+                    _session_queues.pop(dev_id, None)
+
+    resp = Response(stream(), mimetype="text/event-stream")
+    resp.headers["Cache-Control"] = "no-cache"
+    resp.headers["X-Accel-Buffering"] = "no"
+    return resp
+
 @app.route("/admin")
 def admin_page():
     return render_template("admin.html")
@@ -138,6 +190,8 @@ def admin_block_device(device_id):
     data = request.get_json(silent=True) or {}
     blocked = bool(data.get("blocked", True))
     ok = _access_mgr.set_blocked(device_id, blocked)
+    if ok and blocked:
+        _notify_device(device_id, "blocked")
     return Response(json.dumps({"ok": ok}), status=(200 if ok else 404), mimetype="application/json")
 
 @app.route("/api/admin/devices/<path:device_id>/rename", methods=["POST"])
@@ -153,6 +207,8 @@ def admin_kick_device(device_id):
     if not _is_admin_authorized():
         return Response(json.dumps({"error": "No autorizado"}), status=401, mimetype="application/json")
     ok = _access_mgr.kick_device(device_id)
+    if ok:
+        _notify_device(device_id, "kicked")
     return Response(json.dumps({"ok": ok}), status=(200 if ok else 404), mimetype="application/json")
 
 @app.route("/api/admin/devices/cleanup", methods=["POST"])
