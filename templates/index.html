@@ -2325,13 +2325,20 @@
             const ping = async () => {
                 try {
                     const r = await fetch('/api/heartbeat');
-                    if (r.status === 403) window.location.reload();
+                    if (r.status === 403) {
+                        const d = await r.json().catch(() => ({}));
+                        if (d.status === 'kicked') {
+                            document.body.innerHTML = '<div style="min-height:100vh;display:grid;place-items:center;padding:24px;text-align:center;font-family:system-ui,sans-serif;"><div><h2 style="color:#F59E0B;margin-bottom:8px;">Sesión expulsada</h2><p style="color:#94A3B8;margin-bottom:16px;">El administrador cerró tu sesión actual.</p><button onclick="location.reload()" style="padding:10px 18px;border-radius:8px;border:none;background:#10B981;color:#041A10;font-weight:700;cursor:pointer;">Volver a conectar</button></div></div>';
+                        } else {
+                            window.location.reload();
+                        }
+                    }
                 } catch {}
             };
             ping();
             setInterval(() => {
                 if (document.visibilityState === 'visible') ping();
-            }, 30000);
+            }, 10000);
         });
     </script>
 </body>

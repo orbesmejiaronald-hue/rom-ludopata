@@ -179,7 +179,10 @@
         </div>
 
         <div class="card">
-            <h2 style="font-size: 15px; margin-block-end: 10px;">Dispositivos Registrados</h2>
+            <div class="top" style="margin-block-end: 10px;">
+                <h2 style="font-size: 15px;">Dispositivos Registrados</h2>
+                <button type="button" onclick="cleanupDev()">🧹 Limpiar desconectados</button>
+            </div>
             <div id="devices-list"></div>
         </div>
 
@@ -251,6 +254,7 @@
                             </div>
                         </div>
                         <div class="row">
+                            <button type="button" onclick="kickDev('${safeId}')">⚡ Expulsar</button>
                             <button type="button" onclick="renameDev('${safeId}')">✏️ Nombre</button>
                             <button type="button" class="${d.blocked ? 'btn-primary' : 'btn-warn'}" onclick="toggleBlock('${safeId}', ${d.blocked ? 'false' : 'true'})">
                                 ${d.blocked ? 'Desbloquear' : 'Bloquear'}
@@ -260,6 +264,16 @@
                     </div>
                 `;
             }).join('');
+        }
+
+        async function kickDev(encodedId) {
+            await apiFetch(`/api/admin/devices/${encodedId}/kick`, { method: 'POST' });
+            loadDevices();
+        }
+
+        async function cleanupDev() {
+            await apiFetch('/api/admin/devices/cleanup', { method: 'POST' });
+            loadDevices();
         }
 
         async function toggleBlock(encodedId, block) {

@@ -32,7 +32,7 @@ def enforce_device_access():
     if request.method == "OPTIONS":
         return None
     path = request.path or "/"
-    if path in ("/health", "/admin", "/service-worker.js", "/manifest.json") or path.startswith("/static/") or path.startswith("/api/admin/"):
+    if path in ("/health", "/admin", "/api/heartbeat", "/service-worker.js", "/manifest.json") or path.startswith("/static/") or path.startswith("/api/admin/"):
         return None
 
     enforce_cap = os.environ.get("DEVICE_AUTH_ENABLED", "false").lower() == "true"
@@ -48,6 +48,12 @@ def enforce_device_access():
     if is_local_test:
         return None
 
+    model = request.headers.get("X-Device-Model", "").strip()
+    if not model:
+        ua = request.headers.get("User-Agent", "")
+        model = "WebView / Navegador" if ua else "Desconocido"
+    ip = (request.headers.get("X-Forwarded-For", "").split(",")[0].strip() or request.remote_addr or "")
+
     dev_id = (
         request.headers.get("X-Device-Id")
         or request.cookies.get("rom_device_id")
@@ -55,14 +61,14 @@ def enforce_device_access():
         or ""
     ).strip()
     if not dev_id and not enforce_cap:
-        dev_id = f"web-{uuid.uuid4().hex[:12]}"
+        if path != "/":
+            return None
+        existing = _access_mgr.find_web_device(ip=ip, model=model)
+        if existing:
+            dev_id = existing
+        else:
+            dev_id = f"web-{uuid.uuid4().hex[:12]}"
         g.new_web_device_id = dev_id
-
-    model = request.headers.get("X-Device-Model", "").strip()
-    if not model:
-        ua = request.headers.get("User-Agent", "")
-        model = "WebView / Navegador" if ua else "Desconocido"
-    ip = (request.headers.get("X-Forwarded-For", "").split(",")[0].strip() or request.remote_addr or "")
 
     ok, reason, _ = _access_mgr.authorize_or_register(dev_id, model=model, ip=ip, enforce_cap=enforce_cap)
     if not ok:
@@ -104,9 +110,12 @@ def heartbeat():
     dev_id = (request.headers.get("X-Device-Id") or request.cookies.get("rom_device_id") or "").strip()
     ip = (request.headers.get("X-Forwarded-For", "").split(",")[0].strip() or request.remote_addr or "")
     if dev_id:
-        allowed = _access_mgr.touch(dev_id, ip=ip)
-        if not allowed:
-            return Response(json.dumps({"status": "blocked"}), status=403, mimetype="application/json")
+        allowed, reason = _access_mgr.touch(dev_id, ip=ip)
+        if not allowed and reason in ("blocked", "kicked"):
+            resp = Response(json.dumps({"status": reason}), status=403, mimetype="application/json")
+            if reason == "kicked":
+                resp.delete_cookie("rom_device_id")
+            return resp
     return Response(json.dumps({"status": "ok"}), mimetype="application/json")
 
 @app.route("/admin")
@@ -138,6 +147,20 @@ def admin_rename_device(device_id):
     data = request.get_json(silent=True) or {}
     ok = _access_mgr.rename_device(device_id, str(data.get("alias", "")))
     return Response(json.dumps({"ok": ok}), status=(200 if ok else 400), mimetype="application/json")
+
+@app.route("/api/admin/devices/<path:device_id>/kick", methods=["POST"])
+def admin_kick_device(device_id):
+    if not _is_admin_authorized():
+        return Response(json.dumps({"error": "No autorizado"}), status=401, mimetype="application/json")
+    ok = _access_mgr.kick_device(device_id)
+    return Response(json.dumps({"ok": ok}), status=(200 if ok else 404), mimetype="application/json")
+
+@app.route("/api/admin/devices/cleanup", methods=["POST"])
+def admin_cleanup_devices():
+    if not _is_admin_authorized():
+        return Response(json.dumps({"error": "No autorizado"}), status=401, mimetype="application/json")
+    removed = _access_mgr.cleanup_disconnected()
+    return Response(json.dumps({"ok": True, "removed": removed}), mimetype="application/json")
 
 @app.route("/api/admin/devices/<path:device_id>", methods=["DELETE"])
 def admin_delete_device(device_id):

@@ -63,6 +63,14 @@ class AccessControlTests(unittest.TestCase):
         self.client.post("/api/admin/devices/dev-2/block", json={"blocked": False}, headers=headers)
         self.assertEqual(self.client.get("/", headers={"X-Device-Id": "dev-2"}).status_code, 200)
 
+        # Expulsar dev-1: el siguiente heartbeat devuelve 403 kicked y luego puede volver a conectar
+        res_kick = self.client.post("/api/admin/devices/dev-1/kick", headers=headers)
+        self.assertEqual(res_kick.status_code, 200)
+        res_hb = self.client.get("/api/heartbeat", headers={"X-Device-Id": "dev-1"})
+        self.assertEqual(res_hb.status_code, 403)
+        self.assertEqual(res_hb.get_json()["status"], "kicked")
+        self.assertEqual(self.client.get("/", headers={"X-Device-Id": "dev-1"}).status_code, 200)
+
         # Eliminar dev-3 libera cupo para dev-4
         self.client.delete("/api/admin/devices/dev-3", headers=headers)
         self.assertEqual(self.client.get("/", headers={"X-Device-Id": "dev-4"}).status_code, 200)

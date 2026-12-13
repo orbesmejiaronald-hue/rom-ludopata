@@ -50,11 +50,16 @@ class DeviceAccessManager:
                     model TEXT NOT NULL DEFAULT '',
                     ip TEXT NOT NULL DEFAULT '',
                     blocked INTEGER NOT NULL DEFAULT 0,
+                    kicked INTEGER NOT NULL DEFAULT 0,
                     first_seen INTEGER NOT NULL,
                     last_seen INTEGER NOT NULL
                 )
                 """
             )
+            try:
+                conn.execute("ALTER TABLE devices ADD COLUMN kicked INTEGER NOT NULL DEFAULT 0")
+            except sqlite3.OperationalError:
+                pass
             conn.commit()
 
     def _seed_from_env(self) -> None:
@@ -105,6 +110,10 @@ class DeviceAccessManager:
             if row is not None:
                 if row["blocked"]:
                     return False, "Tu acceso ha sido bloqueado por el administrador.", dict(row)
+                if row["kicked"]:
+                    conn.execute("UPDATE devices SET kicked = 0 WHERE device_id = ?", (dev_id,))
+                    conn.commit()
+                    return False, "Has sido expulsado de la sesión por el administrador.", dict(row)
                 conn.execute(
                     """
                     UPDATE devices
@@ -139,21 +148,64 @@ class DeviceAccessManager:
             created = conn.execute("SELECT * FROM devices WHERE device_id = ?", (dev_id,)).fetchone()
             return True, "OK", dict(created)
 
-    def touch(self, device_id: str, ip: str = "") -> bool:
+    def find_web_device(self, ip: str, model: str) -> str | None:
+        """Reutiliza el ID de navegador existente para la misma IP y modelo evitando duplicados."""
+        clean_ip = (ip or "").strip()[:64]
+        clean_model = (model or "").strip()[:80]
+        if not clean_ip:
+            return None
+        with _LOCK, self._connect() as conn:
+            row = conn.execute(
+                """
+                SELECT device_id FROM devices
+                WHERE device_id LIKE 'web-%' AND ip = ? AND model = ?
+                ORDER BY last_seen DESC LIMIT 1
+                """,
+                (clean_ip, clean_model),
+            ).fetchone()
+            return row["device_id"] if row else None
+
+    def touch(self, device_id: str, ip: str = "") -> tuple[bool, str]:
         dev_id = (device_id or "").strip()[:128]
         if not dev_id:
-            return False
+            return False, "missing"
         now = _utc_now()
         with _LOCK, self._connect() as conn:
-            row = conn.execute("SELECT blocked FROM devices WHERE device_id = ?", (dev_id,)).fetchone()
-            if row is None or row["blocked"]:
-                return False
+            row = conn.execute("SELECT blocked, kicked FROM devices WHERE device_id = ?", (dev_id,)).fetchone()
+            if row is None:
+                return False, "missing"
+            if row["blocked"]:
+                return False, "blocked"
+            if row["kicked"]:
+                conn.execute("UPDATE devices SET kicked = 0, last_seen = 0 WHERE device_id = ?", (dev_id,))
+                conn.commit()
+                return False, "kicked"
             conn.execute(
                 "UPDATE devices SET last_seen = ?, ip = CASE WHEN ? != '' THEN ? ELSE ip END WHERE device_id = ?",
                 (now, ip, ip, dev_id),
             )
             conn.commit()
-            return True
+            return True, "ok"
+
+    def kick_device(self, device_id: str) -> bool:
+        with _LOCK, self._connect() as conn:
+            cur = conn.execute(
+                "UPDATE devices SET kicked = 1, last_seen = 0 WHERE device_id = ?",
+                (device_id,),
+            )
+            conn.commit()
+            return cur.rowcount > 0
+
+    def cleanup_disconnected(self) -> int:
+        now = _utc_now()
+        cutoff = now - ONLINE_WINDOW_SEC
+        with _LOCK, self._connect() as conn:
+            cur = conn.execute(
+                "DELETE FROM devices WHERE blocked = 0 AND last_seen < ?",
+                (cutoff,),
+            )
+            conn.commit()
+            return cur.rowcount
 
     def list_devices(self) -> list[dict]:
         now = _utc_now()
