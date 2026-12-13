@@ -4,6 +4,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="color-scheme" content="light dark">
+    <script>
+        try {
+            const savedScheme = localStorage.getItem('color-scheme');
+            if (savedScheme === 'light' || savedScheme === 'dark') {
+                document.querySelector('meta[name="color-scheme"]').content = savedScheme;
+            }
+        } catch {}
+    </script>
     <meta name="theme-color" content="#07080B" media="(prefers-color-scheme: dark)">
     <meta name="theme-color" content="#F4F5F8" media="(prefers-color-scheme: light)">
     <link rel="manifest" href="/manifest.json">
@@ -20,33 +28,33 @@
         :root {
             color-scheme: light dark;
 
-            --bg-void: #F4F5F8;
-            --bg-surface: #FFFFFF;
-            --bg-card: #FFFFFF;
-            --bg-card-hover: #F8FAFC;
-            --bg-elevated: #ECEFF4;
+            --bg-void: light-dark(#F4F5F8, #07080B);
+            --bg-surface: light-dark(#FFFFFF, #0D0F14);
+            --bg-card: light-dark(#FFFFFF, #11141C);
+            --bg-card-hover: light-dark(#F8FAFC, #171B26);
+            --bg-elevated: light-dark(#ECEFF4, #1A1F2B);
 
-            --border-subtle: rgba(15, 23, 42, 0.10);
-            --border-bright: rgba(15, 23, 42, 0.22);
-            --border-neon: rgba(4, 120, 87, 0.45);
+            --border-subtle: light-dark(rgba(15, 23, 42, 0.10), rgba(255, 255, 255, 0.08));
+            --border-bright: light-dark(rgba(15, 23, 42, 0.22), rgba(255, 255, 255, 0.18));
+            --border-neon: light-dark(rgba(4, 120, 87, 0.45), rgba(16, 185, 129, 0.45));
 
-            --text-primary: #0F172A;
-            --text-secondary: #475569;
-            --text-muted: #64748B;
+            --text-primary: light-dark(#0F172A, #F1F5F9);
+            --text-secondary: light-dark(#475569, #94A3B8);
+            --text-muted: light-dark(#64748B, #64748B);
 
-            --accent-green: #047857;
-            --accent-green-glow: rgba(4, 120, 87, 0.12);
-            --accent-cyan: #0369A1;
-            --accent-cyan-glow: rgba(3, 105, 161, 0.12);
-            --accent-gold: #B45309;
-            --accent-gold-glow: rgba(180, 83, 9, 0.12);
-            --accent-red: #B91C1C;
-            --accent-red-glow: rgba(185, 28, 28, 0.12);
+            --accent-green: light-dark(#047857, #10B981);
+            --accent-green-glow: light-dark(rgba(4, 120, 87, 0.12), rgba(16, 185, 129, 0.16));
+            --accent-cyan: light-dark(#0369A1, #38BDF8);
+            --accent-cyan-glow: light-dark(rgba(3, 105, 161, 0.12), rgba(56, 189, 248, 0.16));
+            --accent-gold: light-dark(#B45309, #F59E0B);
+            --accent-gold-glow: light-dark(rgba(180, 83, 9, 0.12), rgba(245, 158, 11, 0.16));
+            --accent-red: light-dark(#B91C1C, #EF4444);
+            --accent-red-glow: light-dark(rgba(185, 28, 28, 0.12), rgba(239, 68, 68, 0.16));
 
-            --header-bg: rgba(255, 255, 255, 0.88);
-            --grid-line: rgba(15, 23, 42, 0.035);
-            --scrollbar-track: #E2E8F0;
-            --scrollbar-thumb: #94A3B8;
+            --header-bg: light-dark(rgba(255, 255, 255, 0.88), rgba(10, 12, 17, 0.86));
+            --grid-line: light-dark(rgba(15, 23, 42, 0.035), rgba(255, 255, 255, 0.025));
+            --scrollbar-track: light-dark(#E2E8F0, #11141C);
+            --scrollbar-thumb: light-dark(#94A3B8, #334155);
 
             --bottom-nav-h: 64px;
             --header-h: 60px;
@@ -55,36 +63,33 @@
             --radius-lg: 14px;
         }
 
-        @media (prefers-color-scheme: dark) {
-            :root {
-                --bg-void: #07080B;
-                --bg-surface: #0D0F14;
-                --bg-card: #11141C;
-                --bg-card-hover: #171B26;
-                --bg-elevated: #1A1F2B;
+        :root:has(> head > meta[name="color-scheme"][content="dark"]) {
+            color-scheme: dark;
+        }
+        :root:has(> head > meta[name="color-scheme"][content="light"]) {
+            color-scheme: light;
+        }
 
-                --border-subtle: rgba(255, 255, 255, 0.08);
-                --border-bright: rgba(255, 255, 255, 0.18);
-                --border-neon: rgba(16, 185, 129, 0.45);
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
 
-                --text-primary: #F1F5F9;
-                --text-secondary: #94A3B8;
-                --text-muted: #64748B;
-
-                --accent-green: #10B981;
-                --accent-green-glow: rgba(16, 185, 129, 0.16);
-                --accent-cyan: #38BDF8;
-                --accent-cyan-glow: rgba(56, 189, 248, 0.16);
-                --accent-gold: #F59E0B;
-                --accent-gold-glow: rgba(245, 158, 11, 0.16);
-                --accent-red: #EF4444;
-                --accent-red-glow: rgba(239, 68, 68, 0.16);
-
-                --header-bg: rgba(10, 12, 17, 0.86);
-                --grid-line: rgba(255, 255, 255, 0.025);
-                --scrollbar-track: #11141C;
-                --scrollbar-thumb: #334155;
-            }
+        .theme-toggle-btn {
+            inline-size: 32px;
+            block-size: 32px;
+            border-radius: 999px;
+            border: 1px solid var(--border-subtle);
+            background: var(--bg-surface);
+            color: var(--text-primary);
+            cursor: pointer;
+            display: grid;
+            place-items: center;
+            font-size: 14px;
+        }
+        .theme-toggle-btn:hover {
+            border-color: var(--border-bright);
         }
 
         html {
@@ -1156,9 +1161,12 @@
             </button>
         </nav>
 
-        <div class="header-status">
-            <div class="live-dot" aria-hidden="true"></div>
-            <span>ESPN · Dixon-Coles MLE</span>
+        <div class="header-right">
+            <div class="header-status">
+                <div class="live-dot" aria-hidden="true"></div>
+                <span>ESPN · Dixon-Coles MLE</span>
+            </div>
+            <button type="button" class="theme-toggle-btn" id="btn-theme-toggle" aria-label="Cambiar entre modo claro y oscuro" title="Cambiar entre modo claro y oscuro">🌓</button>
         </div>
     </header>
 
@@ -2182,6 +2190,7 @@
         document.getElementById('btn-reload-history').addEventListener('click', loadHistoryView);
 
         // ── CHAT IA (/api/chat) ──
+        const chatHistory = [];
         function sendChatMessage(msg) {
             const text = msg.trim();
             if (!text) return;
@@ -2198,7 +2207,8 @@
             box.scrollTop = box.scrollHeight;
 
             let fullText = '';
-            const es = new EventSource(`/api/chat?message=${encodeURIComponent(text)}`);
+            const histParam = encodeURIComponent(JSON.stringify(chatHistory.slice(-6)));
+            const es = new EventSource(`/api/chat?message=${encodeURIComponent(text)}&history=${histParam}`);
             es.onmessage = (e) => {
                 try {
                     const data = JSON.parse(e.data);
@@ -2209,6 +2219,8 @@
                         botDiv.innerHTML = typeof marked !== 'undefined' ? marked.parse(fullText) : escapeHtml(fullText);
                         box.scrollTop = box.scrollHeight;
                     } else if (data.status === 'done') {
+                        chatHistory.push({ role: 'user', text });
+                        chatHistory.push({ role: 'assistant', text: fullText });
                         es.close();
                     } else if (data.status === 'error') {
                         botDiv.textContent = data.message || 'Error en el chat.';
@@ -2259,13 +2271,66 @@
 
         navItems.forEach(btn => btn.addEventListener('click', () => switchView(btn.dataset.view)));
 
+        // ── SELECTOR CLARO / OSCURO (modern-web-guidance dark-mode-toggle) ──
+        (function initThemeToggle() {
+            const meta = document.querySelector('meta[name="color-scheme"]');
+            const btn = document.getElementById('btn-theme-toggle');
+            const mql = window.matchMedia('(prefers-color-scheme: dark)');
+
+            function getSystemScheme() { return mql.matches ? 'dark' : 'light'; }
+            function getRenderedScheme() {
+                try {
+                    const s = localStorage.getItem('color-scheme');
+                    if (s === 'light' || s === 'dark') return s;
+                } catch {}
+                return getSystemScheme();
+            }
+            function syncUi() {
+                const cur = getRenderedScheme();
+                if (btn) {
+                    btn.textContent = cur === 'dark' ? '☀️' : '🌙';
+                    btn.setAttribute('aria-label', cur === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro');
+                    btn.title = cur === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro';
+                }
+            }
+            if (btn) {
+                btn.addEventListener('click', () => {
+                    const target = getRenderedScheme() === 'dark' ? 'light' : 'dark';
+                    try {
+                        if (target === getSystemScheme()) {
+                            localStorage.removeItem('color-scheme');
+                            meta.content = 'light dark';
+                        } else {
+                            localStorage.setItem('color-scheme', target);
+                            meta.content = target;
+                        }
+                    } catch {
+                        meta.content = target;
+                    }
+                    syncUi();
+                });
+            }
+            window.addEventListener('storage', (e) => {
+                if (e.key === 'color-scheme') {
+                    meta.content = (e.newValue === 'light' || e.newValue === 'dark') ? e.newValue : 'light dark';
+                    syncUi();
+                }
+            });
+            mql.addEventListener('change', syncUi);
+            syncUi();
+        })();
+
         window.addEventListener('DOMContentLoaded', () => {
             loadMatches('/api/matches/featured');
-            fetch('/api/heartbeat').catch(() => {});
+            const ping = async () => {
+                try {
+                    const r = await fetch('/api/heartbeat');
+                    if (r.status === 403) window.location.reload();
+                } catch {}
+            };
+            ping();
             setInterval(() => {
-                if (document.visibilityState === 'visible') {
-                    fetch('/api/heartbeat').catch(() => {});
-                }
+                if (document.visibilityState === 'visible') ping();
             }, 30000);
         });
     </script>

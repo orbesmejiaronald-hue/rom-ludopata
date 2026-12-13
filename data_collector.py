@@ -143,7 +143,7 @@ class DataCollector:
         for key in ["flashscore_data", "lineups", "referee", "stadium_weather"]:
             for item in search_results.get(key, []):
                 url = item.get("url")
-                if url and url not in urls_to_scrape:
+                if url and url.startswith(("http://", "https://")) and url not in urls_to_scrape:
                     # Priorizar dominios de datos deportivos en vivo
                     if any(domain in url for domain in ["flashscore", "sofascore", "besoccer", "fotmob", "as.com", "marca.com", "uefa.com"]):
                         urls_to_scrape.insert(0, url)

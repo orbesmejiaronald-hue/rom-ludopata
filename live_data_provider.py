@@ -1,7 +1,9 @@
 import os
 import re
 import json
+import time
 import unicodedata
+from concurrent.futures import ThreadPoolExecutor, as_completed
 import requests
 
 LEAGUES = {
@@ -30,6 +32,8 @@ class LiveDataProvider:
             "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
         }
         self.base_url = "https://site.api.espn.com/apis/site/v2/sports/soccer"
+        self._cache: dict[str, tuple[float, list]] = {}
+        self._cache_ttl = 60.0
 
     def normalize_name(self, name: str) -> str:
         if not name:
@@ -42,8 +46,12 @@ class LiveDataProvider:
 
     def get_today_matches(self, league_code: str = "ita.1") -> list:
         """
-        Obtiene los partidos programados o jugados de la jornada actual para la liga especificada.
+        Obtiene los partidos programados o jugados de la jornada actual para la liga especificada (con caché TTL 60s).
         """
+        now = time.time()
+        cached = self._cache.get(f"today:{league_code}")
+        if cached and (now - cached[0]) < self._cache_ttl:
+            return cached[1]
         url = f"{self.base_url}/{league_code}/scoreboard"
         try:
             r = requests.get(url, headers=self.headers, timeout=self.timeout)
@@ -99,6 +107,7 @@ class LiveDataProvider:
                     "has_lineups": False
                 })
 
+            self._cache[f"today:{league_code}"] = (time.time(), matches)
             return matches
         except Exception as e:
             print(f"[LiveDataProvider] Error consultando partidos de {league_code}: {e}")
@@ -242,28 +251,37 @@ class LiveDataProvider:
 
     def get_featured_matches(self, limit: int = 6) -> list:
         """
-        Obtiene los partidos más destacados del día entre todas las ligas activas.
-        Prioriza partidos en vivo > programados hoy con alineaciones > ligas principales.
+        Obtiene los partidos más destacados del día en paralelo entre todas las ligas activas (caché TTL 60s).
         """
+        now = time.time()
+        cached = self._cache.get(f"featured:{limit}")
+        if cached and (now - cached[0]) < self._cache_ttl:
+            return cached[1]
+
         priority_leagues = [
             "ita.1", "eng.1", "esp.1", "uefa.champions", "ger.1", "fra.1",
             "eng.2", "ned.1", "por.1", "ksa.1", "usa.1", "mex.1", "bra.1"
         ]
         all_candidates = []
 
-        for l_code in priority_leagues:
-            matches = self.get_today_matches(l_code)
-            for m in matches:
-                # Priorizar en vivo (prio 1) > programados hoy (prio 2) > finalizados hoy (prio 3)
-                prio = 3
-                if m.get("status_state") == "in":
-                    prio = 1
-                elif m.get("status_state") == "pre":
-                    prio = 2
-                all_candidates.append((prio, m))
+        with ThreadPoolExecutor(max_workers=6) as pool:
+            futures = {pool.submit(self.get_today_matches, lc): lc for lc in priority_leagues}
+            for fut in as_completed(futures):
+                try:
+                    matches = fut.result() or []
+                except Exception:
+                    matches = []
+                for m in matches:
+                    prio = 3
+                    if m.get("status_state") == "in":
+                        prio = 1
+                    elif m.get("status_state") == "pre":
+                        prio = 2
+                    all_candidates.append((prio, m))
 
         all_candidates.sort(key=lambda x: x[0])
         featured = [item[1] for item in all_candidates[:limit]]
+        self._cache[f"featured:{limit}"] = (time.time(), featured)
         return featured
 
 if __name__ == "__main__":

@@ -1,6 +1,7 @@
 import hmac
 import json
 import os
+import uuid
 from flask import Flask, Response, g, request, send_from_directory, render_template
 
 app = Flask(__name__, static_folder="static", template_folder="templates")
@@ -9,11 +10,13 @@ app = Flask(__name__, static_folder="static", template_folder="templates")
 os.makedirs(os.path.join(app.root_path, "templates"), exist_ok=True)
 os.makedirs(os.path.join(app.root_path, "static"), exist_ok=True)
 
-# ── MEJORA C: Singleton del coordinator y control de acceso (máx. 3 dispositivos) ──
+# ── MEJORA C: Singletons del coordinator, live provider y control de acceso ────
 from agent_coordinator import AgentCoordinator
 from access_control import DeviceAccessManager
+from live_data_provider import LiveDataProvider, LEAGUES
 _coordinator = AgentCoordinator()
 _access_mgr = DeviceAccessManager()
+_live_provider = LiveDataProvider()
 ADMIN_KEY = os.environ.get("ADMIN_KEY", "")
 # ─────────────────────────────────────────────────────────────────────────────
 
@@ -32,9 +35,7 @@ def enforce_device_access():
     if path in ("/health", "/admin", "/service-worker.js", "/manifest.json") or path.startswith("/static/") or path.startswith("/api/admin/"):
         return None
 
-    # Acceso abierto para cualquier dispositivo salvo que DEVICE_AUTH_ENABLED=true esté activo
-    if os.environ.get("DEVICE_AUTH_ENABLED", "false").lower() != "true":
-        return None
+    enforce_cap = os.environ.get("DEVICE_AUTH_ENABLED", "false").lower() == "true"
 
     # En pruebas locales sin cabecera X-Device-Id ni entorno Render, no bloquear test_client()
     is_local_test = (
@@ -53,10 +54,17 @@ def enforce_device_access():
         or request.args.get("device_id")
         or ""
     ).strip()
+    if not dev_id and not enforce_cap:
+        dev_id = f"web-{uuid.uuid4().hex[:12]}"
+        g.new_web_device_id = dev_id
+
     model = request.headers.get("X-Device-Model", "").strip()
+    if not model:
+        ua = request.headers.get("User-Agent", "")
+        model = "WebView / Navegador" if ua else "Desconocido"
     ip = (request.headers.get("X-Forwarded-For", "").split(",")[0].strip() or request.remote_addr or "")
 
-    ok, reason, _ = _access_mgr.authorize_or_register(dev_id, model=model, ip=ip)
+    ok, reason, _ = _access_mgr.authorize_or_register(dev_id, model=model, ip=ip, enforce_cap=enforce_cap)
     if not ok:
         if path.startswith("/api/"):
             return Response(
@@ -82,7 +90,7 @@ def add_cors_headers(response):
     response.headers["Access-Control-Allow-Methods"] = "GET, POST, DELETE, OPTIONS"
     response.headers["Access-Control-Allow-Headers"] = "Content-Type, X-Device-Id, X-Device-Model, X-Admin-Key"
     dev_id = getattr(g, "authorized_device_id", None)
-    if dev_id and request.headers.get("X-Device-Id"):
+    if dev_id and (request.headers.get("X-Device-Id") or getattr(g, "new_web_device_id", None)):
         response.set_cookie("rom_device_id", dev_id, max_age=365 * 86400, httponly=True, samesite="Lax")
     return response
 # ─────────────────────────────────────────────────────────────────────────────
@@ -96,7 +104,9 @@ def heartbeat():
     dev_id = (request.headers.get("X-Device-Id") or request.cookies.get("rom_device_id") or "").strip()
     ip = (request.headers.get("X-Forwarded-For", "").split(",")[0].strip() or request.remote_addr or "")
     if dev_id:
-        _access_mgr.touch(dev_id, ip=ip)
+        allowed = _access_mgr.touch(dev_id, ip=ip)
+        if not allowed:
+            return Response(json.dumps({"status": "blocked"}), status=403, mimetype="application/json")
     return Response(json.dumps({"status": "ok"}), mimetype="application/json")
 
 @app.route("/admin")
@@ -177,18 +187,27 @@ def analyze():
 
 @app.route("/api/chat", methods=["GET", "POST"])
 def chat():
-    # Soporta GET con params para EventSource
+    # Soporta GET con params para EventSource y POST JSON
     message = request.args.get("message", "").strip()
-    
-    if not message:
-        # Intentar POST fallback por si acaso
-        if request.method == "POST":
-            data = request.get_json(silent=True)
-            if isinstance(data, dict):
-                value = data.get("message", "")
-                if isinstance(value, str):
-                    message = value.strip()
-                
+    history_raw = request.args.get("history", "").strip()
+    history = []
+
+    if not message and request.method == "POST":
+        data = request.get_json(silent=True)
+        if isinstance(data, dict):
+            value = data.get("message", "")
+            if isinstance(value, str):
+                message = value.strip()
+            if isinstance(data.get("history"), list):
+                history = data.get("history", [])[-6:]
+    elif history_raw:
+        try:
+            parsed_hist = json.loads(history_raw)
+            if isinstance(parsed_hist, list):
+                history = parsed_hist[-6:]
+        except Exception:
+            history = []
+
     if not message:
         return Response(
             "data: " + json.dumps({"status": "error", "message": "Mensaje vacío."}) + "\n\n",
@@ -212,7 +231,6 @@ def chat():
             search_query = _coordinator.gemini_client.generate_content(search_prompt).strip()
             
             context = ""
-            search_results = []
             if "NO_SEARCH" not in search_query and len(search_query) > 2:
                 yield f"data: {json.dumps({'status': 'searching', 'message': f'Buscando en internet: {search_query}...'}, ensure_ascii=False)}\n\n"
                 search_results = _coordinator.collector.search_duckduckgo(search_query, max_results=5)
@@ -224,15 +242,26 @@ def chat():
                 else:
                     yield f"data: {json.dumps({'status': 'no_results', 'message': 'No se encontraron resultados en internet, respondiendo con conocimiento interno...'}, ensure_ascii=False)}\n\n"
             
+            history_block = ""
+            if history:
+                lines = []
+                for turn in history:
+                    if isinstance(turn, dict):
+                        role = "Usuario" if turn.get("role") == "user" else "SBIE"
+                        txt = str(turn.get("text", ""))[:400]
+                        if txt:
+                            lines.append(f"{role}: {txt}")
+                if lines:
+                    history_block = "Historial reciente de la conversación:\n" + "\n".join(lines) + "\n\n"
+
             system_instruction = """
-            Eres SBIE (Sports Betting Intelligence Engine v2.0) integrado en el chat de ROM LUDOPATA 1.2.
-            No eres un tipster ni haces apuestas impulsivas. Tu objetivo es realizar un análisis probabilístico objetivo sustentado únicamente en evidencia disponible.
-            Si te proveen contexto de internet en tiempo real, úsalo rigurosamente. Si la información es insuficiente o no existe, admítelo.
-            Nunca inventes estadísticas, lesiones o cuotas. Mantén un tono de analista financiero de apuestas premium (+EV, Kelly, gestión de riesgo). Prohibido usar palabras como 'apuesta segura' o 'ganador garantizado'. Responde en español en Markdown limpio.
+            Eres SBIE (Sports Betting Intelligence Engine) integrado en ROM SPORT 2.1 (Terminal Cuantitativa).
+            Motor interno verificado de ROM SPORT 2.1: Dixon-Coles MLE aislado por liga con señal compuesta de tiros (HST/AST + HS/AS), decaimiento temporal dual, Binomial Negativa para córners/tarjetas, Power de-vigging y Kelly fraccional 0.15x (tope 2%). Evaluación walk-forward sobre 16,145 partidos en 23 ligas: Log-Loss 1.01614, RPS 0.20832.
+            No eres un tipster ni haces apuestas impulsivas. Si te proveen contexto de internet en tiempo real, úsalo rigurosamente; si falta información, admítelo. Nunca inventes estadísticas, lesiones ni cuotas. Prohibido usar 'apuesta segura' o 'ganador garantizado'. Responde en español en Markdown limpio.
             """
             
             prompt = f"""
-            Mensaje del usuario: {message}
+            {history_block}Mensaje actual del usuario: {message}
             
             {context}
             
@@ -258,10 +287,8 @@ def chat():
 @app.route("/api/matches/today")
 def matches_today():
     try:
-        from live_data_provider import LiveDataProvider, LEAGUES
         league = request.args.get("league", "ita.1").strip()
-        provider = LiveDataProvider()
-        matches = provider.get_today_matches(league)
+        matches = _live_provider.get_today_matches(league)
         return Response(json.dumps({
             "status": "success",
             "league": league,
@@ -275,9 +302,7 @@ def matches_today():
 @app.route("/api/matches/featured")
 def matches_featured():
     try:
-        from live_data_provider import LiveDataProvider
-        provider = LiveDataProvider()
-        featured = provider.get_featured_matches(limit=5)
+        featured = _live_provider.get_featured_matches(limit=5)
         return Response(json.dumps({"status": "success", "count": len(featured), "matches": featured}, ensure_ascii=False), mimetype="application/json")
     except Exception as e:
         return Response(json.dumps({"status": "error", "message": str(e)}), status=500, mimetype="application/json")

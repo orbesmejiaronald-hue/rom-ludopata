@@ -83,14 +83,14 @@ class DeviceAccessManager:
             conn.commit()
 
     def authorize_or_register(
-        self, device_id: str, model: str = "", ip: str = ""
+        self, device_id: str, model: str = "", ip: str = "", enforce_cap: bool = True
     ) -> tuple[bool, str, dict | None]:
         """
         Verifica si device_id tiene acceso.
-        - Si existe y blocked=1 -> deniega.
+        - Si existe y blocked=1 -> deniega SIEMPRE.
         - Si existe y blocked=0 -> actualiza last_seen/ip/model y permite.
-        - Si no existe y hay cupo (< max_devices) -> registra y permite.
-        - Si no existe y ya se alcanzó max_devices -> deniega.
+        - Si no existe y enforce_cap=True y count >= max_devices -> deniega.
+        - Si no existe y hay cupo (o enforce_cap=False) -> registra y permite.
         """
         dev_id = (device_id or "").strip()[:128]
         if not dev_id:
@@ -120,7 +120,7 @@ class DeviceAccessManager:
                 return True, "OK", dict(updated)
 
             count = conn.execute("SELECT COUNT(*) FROM devices").fetchone()[0]
-            if count >= self.max_devices:
+            if enforce_cap and count >= self.max_devices:
                 return (
                     False,
                     f"Límite alcanzado: solo se permiten {self.max_devices} dispositivos autorizados en ROM SPORT.",
