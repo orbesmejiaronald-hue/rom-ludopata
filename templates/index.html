@@ -911,9 +911,12 @@
         /* ── EVALUATION DASHBOARD ── */
         .kpi-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
             gap: 12px;
             margin-block-end: 16px;
+        }
+        @media (min-width: 960px) {
+            .kpi-grid { grid-template-columns: repeat(4, 1fr); }
         }
         .kpi-card {
             background: var(--bg-card);

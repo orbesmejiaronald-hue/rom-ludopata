@@ -100,7 +100,21 @@
             color: var(--text);
             font-family: inherit;
         }
-        .btn-primary { background: var(--green); color: #041A10; border-color: transparent; }
+        .btn-primary { background: var(--green); color: #FFFFFF; border-color: transparent; }
+        @media (prefers-color-scheme: dark) {
+            .btn-primary { color: #041A10; }
+        }
+        .btn-link {
+            display: inline-block;
+            text-decoration: none;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 7px 12px;
+            font-size: 12px;
+            font-weight: 700;
+            background: var(--elevated);
+            color: var(--text);
+        }
         .btn-danger { background: var(--red-bg); color: var(--red); border-color: transparent; }
         .btn-warn { background: var(--amber-bg); color: var(--amber); border-color: transparent; }
         .badge {
@@ -134,7 +148,7 @@
             <div style="font-size: 12px; color: var(--muted);">Gestión de dispositivos autorizados, conectados en vivo y bloqueos</div>
         </div>
         <div class="row">
-            <a href="/" style="text-decoration: none;"><button type="button">← Volver a Terminal</button></a>
+            <a href="/" class="btn-link">← Volver a Terminal</a>
             <button type="button" id="btn-refresh">↻ Actualizar</button>
         </div>
     </div>
