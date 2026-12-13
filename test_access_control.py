@@ -4,6 +4,7 @@ import tempfile
 import unittest
 
 os.environ["DEVICE_AUTH_LOCAL"] = "true"
+os.environ["ADMIN_KEY"] = "test-admin-secret"
 _tmp_db = tempfile.NamedTemporaryFile(suffix=".db", delete=False)
 _tmp_db.close()
 os.environ["ACCESS_DB_PATH"] = _tmp_db.name
@@ -45,7 +46,7 @@ class AccessControlTests(unittest.TestCase):
         res_unauth = self.client.get("/api/admin/devices")
         self.assertEqual(res_unauth.status_code, 401)
 
-        headers = {"X-Admin-Key": rom_app.ADMIN_KEY}
+        headers = {"X-Admin-Key": "test-admin-secret"}
         res_list = self.client.get("/api/admin/devices", headers=headers)
         self.assertEqual(res_list.status_code, 200)
         data = res_list.get_json()

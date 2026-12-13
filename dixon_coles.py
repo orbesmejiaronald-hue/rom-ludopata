@@ -284,11 +284,20 @@ class DixonColesModel:
             ag_val = int(m["away_goals"])
             hst_val = m.get("home_shots_target")
             ast_val = m.get("away_shots_target")
+            hs_val = m.get("home_shots")
+            as_val = m.get("away_shots")
+            xh = xa = None
             if hst_val is not None and ast_val is not None:
+                if hs_val is not None and as_val is not None:
+                    xh = 0.85 * float(hst_val) + 0.15 * float(hs_val)
+                    xa = 0.85 * float(ast_val) + 0.15 * float(as_val)
+                else:
+                    xh = float(hst_val)
+                    xa = float(ast_val)
                 tot_hg += hg_val
                 tot_ag += ag_val
-                tot_hst += float(hst_val)
-                tot_ast += float(ast_val)
+                tot_hst += xh
+                tot_ast += xa
 
             parsed_matches.append(
                 {
@@ -296,8 +305,8 @@ class DixonColesModel:
                     "away": a_norm,
                     "home_goals": hg_val,
                     "away_goals": ag_val,
-                    "hst": float(hst_val) if hst_val is not None else None,
-                    "ast": float(ast_val) if ast_val is not None else None,
+                    "hst": xh,
+                    "ast": xa,
                     "days_ago": max(0.0, days_ago),
                 }
             )
@@ -340,7 +349,8 @@ class DixonColesModel:
             else:
                 yh[i] = float(m["home_goals"])
                 ya[i] = float(m["away_goals"])
-            weights[i] = math.exp(-phi_val * m["days_ago"])
+            d = m["days_ago"]
+            weights[i] = 0.6 * math.exp(-0.0012 * d) + 0.4 * math.exp(-0.008 * d)
 
         log_fact_hg = np.array([math.lgamma(g + 1) for g in hg], dtype=np.float64)
         log_fact_ag = np.array([math.lgamma(g + 1) for g in ag], dtype=np.float64)

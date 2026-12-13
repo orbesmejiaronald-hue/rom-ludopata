@@ -39,13 +39,8 @@ import com.example.romludopata.theme.ROMLUDOPATATheme
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-private const val PREFS_NAME          = "rom_sport_config"
-private const val KEY_SERVER_URL      = "server_url"
-private const val DEFAULT_LOCAL_URL   = "http://192.168.100.127:5000"
-private const val DEFAULT_TAILSCALE_URL = "http://100.82.156.6:5000"
 private const val DEFAULT_RENDER_URL  = "https://rom-ludopata.onrender.com"
 private const val AUTO_RETRY_MS       = 10_000L
-private const val COLD_START_SECONDS  = 45
 
 // ── Paleta de colores ────────────────────────────────────────────────────────
 private val BgDeep        = Color(0xFF08090E)
@@ -65,7 +60,6 @@ class MainActivity : ComponentActivity() {
         setContent {
             ROMLUDOPATATheme {
                 val context = LocalContext.current
-                val prefs = remember { context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE) }
                 val deviceId = remember {
                     Settings.Secure.getString(context.contentResolver, Settings.Secure.ANDROID_ID) ?: "unknown-android"
                 }
@@ -79,9 +73,7 @@ class MainActivity : ComponentActivity() {
                     )
                 }
 
-                var currentUrl by remember {
-                    mutableStateOf(prefs.getString(KEY_SERVER_URL, DEFAULT_RENDER_URL) ?: DEFAULT_RENDER_URL)
-                }
+                val currentUrl = DEFAULT_RENDER_URL
 
                 Surface(
                     modifier = Modifier.fillMaxSize(),
@@ -91,22 +83,9 @@ class MainActivity : ComponentActivity() {
                     var isLoading          by remember { mutableStateOf(true) }
                     var isError            by remember { mutableStateOf(false) }
                     var loadProgress       by remember { mutableIntStateOf(0) }
-                    var isColdStart        by remember { mutableStateOf(currentUrl.contains("render.com")) }
-                    var countdown          by remember { mutableIntStateOf(COLD_START_SECONDS) }
                     var showDoneToast      by remember { mutableStateOf(false) }
-                    var showSettingsDialog by remember { mutableStateOf(false) }
 
                     val scope = rememberCoroutineScope()
-
-                    fun reloadServer(newUrl: String) {
-                        val cleaned = newUrl.trim().removeSuffix("/")
-                        prefs.edit().putString(KEY_SERVER_URL, cleaned).apply()
-                        currentUrl = cleaned
-                        isError = false
-                        isLoading = true
-                        loadProgress = 0
-                        webViewRef?.loadUrl(cleaned, deviceHeaders)
-                    }
 
                     // Auto-retry si hay error
                     LaunchedEffect(isError) {
@@ -147,7 +126,6 @@ class MainActivity : ComponentActivity() {
                                         override fun onPageFinished(v: WebView?, url: String?) {
                                             super.onPageFinished(v, url)
                                             isLoading = false
-                                            isColdStart = false
                                             showDoneToast = true
                                             scope.launch { delay(2_000L); showDoneToast = false }
                                         }
@@ -200,36 +178,23 @@ class MainActivity : ComponentActivity() {
                             }
                         }
 
-                        // ── Botones flotantes discretos: Recargar + Ajustes ──
-                        Row(
-                            modifier = Modifier
-                                .align(Alignment.TopEnd)
-                                .padding(10.dp),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            if (isLoading && !isError) {
-                                Surface(
-                                    shape = RoundedCornerShape(16.dp),
-                                    color = BgElevated.copy(alpha = 0.9f),
-                                    modifier = Modifier.clickable { webViewRef?.loadUrl(currentUrl, deviceHeaders) }
-                                ) {
-                                    Text(
-                                        text = if (loadProgress > 0) "↻ $loadProgress%" else "↻ Conectando...",
-                                        fontSize = 11.sp,
-                                        color = AccentGreen,
-                                        fontWeight = FontWeight.SemiBold,
-                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
-                                    )
-                                }
-                            }
-                            IconButton(
-                                onClick = { showSettingsDialog = true },
+                        // ── Botón flotante discreto de recarga mientras carga ──
+                        if (isLoading && !isError) {
+                            Surface(
+                                shape = RoundedCornerShape(16.dp),
+                                color = BgElevated.copy(alpha = 0.9f),
                                 modifier = Modifier
-                                    .size(34.dp)
-                                    .background(BgElevated.copy(alpha = 0.85f), CircleShape)
+                                    .align(Alignment.TopEnd)
+                                    .padding(10.dp)
+                                    .clickable { webViewRef?.loadUrl(currentUrl, deviceHeaders) }
                             ) {
-                                Text(text = "⚙", fontSize = 15.sp, color = TextSecondary)
+                                Text(
+                                    text = if (loadProgress > 0) "↻ $loadProgress%" else "↻ Conectando...",
+                                    fontSize = 11.sp,
+                                    color = AccentGreen,
+                                    fontWeight = FontWeight.SemiBold,
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+                                )
                             }
                         }
 
@@ -240,14 +205,12 @@ class MainActivity : ComponentActivity() {
                             exit    = fadeOut(tween(300))
                         ) {
                             ErrorScreen(
-                                failedUrl    = currentUrl,
                                 retryTotalMs = AUTO_RETRY_MS,
                                 onRetryNow   = {
                                     isError = false
                                     isLoading = true
                                     webViewRef?.reload()
-                                },
-                                onOpenSettings = { showSettingsDialog = true }
+                                }
                             )
                         }
 
@@ -259,18 +222,6 @@ class MainActivity : ComponentActivity() {
                             modifier = Modifier.align(Alignment.BottomCenter)
                         ) {
                             ConnectedToast()
-                        }
-
-                        // ── Diálogo de selección de servidor ──────────────────
-                        if (showSettingsDialog) {
-                            ServerSettingsDialog(
-                                currentUrl = currentUrl,
-                                onDismiss  = { showSettingsDialog = false },
-                                onSaveUrl  = { newUrl ->
-                                    showSettingsDialog = false
-                                    reloadServer(newUrl)
-                                }
-                            )
                         }
                     }
                 }
@@ -428,10 +379,8 @@ private fun LogoMark() {
 // ─────────────────────────────────────────────────────────────────────────────
 @Composable
 private fun ErrorScreen(
-    failedUrl: String,
     retryTotalMs: Long,
-    onRetryNow: () -> Unit,
-    onOpenSettings: () -> Unit
+    onRetryNow: () -> Unit
 ) {
     var retryCountdown by remember { mutableIntStateOf((retryTotalMs / 1000).toInt()) }
 
@@ -476,7 +425,7 @@ private fun ErrorScreen(
             Spacer(Modifier.height(6.dp))
 
             Text(
-                text      = "No se pudo alcanzar:\n$failedUrl\nReintentando en ${retryCountdown}s...",
+                text      = "No se pudo conectar con el servidor de ROM SPORT.\nReintentando en ${retryCountdown}s...",
                 fontFamily = InterFont,
                 fontWeight = FontWeight.Normal,
                 fontSize  = 12.sp,
@@ -522,157 +471,6 @@ private fun ErrorScreen(
                     fontSize   = 14.sp
                 )
             }
-
-            Spacer(Modifier.height(12.dp))
-
-            // Botón cambiar servidor
-            OutlinedButton(
-                onClick = onOpenSettings,
-                shape   = RoundedCornerShape(10.dp),
-                border  = ButtonDefaults.outlinedButtonBorder.copy(
-                    brush = Brush.horizontalGradient(listOf(DividerColor, DividerColor))
-                ),
-                colors  = ButtonDefaults.outlinedButtonColors(contentColor = TextPrimary),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Text(
-                    text       = "Cambiar Servidor ⚙",
-                    fontFamily = InterFont,
-                    fontWeight = FontWeight.Medium,
-                    fontSize   = 13.sp
-                )
-            }
-        }
-    }
-}
-
-// ─────────────────────────────────────────────────────────────────────────────
-// DIÁLOGO CONFIGURACIÓN SERVIDOR
-// ─────────────────────────────────────────────────────────────────────────────
-@Composable
-private fun ServerSettingsDialog(
-    currentUrl: String,
-    onDismiss: () -> Unit,
-    onSaveUrl: (String) -> Unit
-) {
-    var customUrl by remember { mutableStateOf(currentUrl) }
-
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        containerColor   = BgElevated,
-        title = {
-            Text(
-                text       = "Dirección del Servidor",
-                fontFamily = InterFont,
-                fontWeight = FontWeight.Bold,
-                fontSize   = 18.sp,
-                color      = TextPrimary
-            )
-        },
-        text = {
-            Column(modifier = Modifier.fillMaxWidth()) {
-                Text(
-                    text       = "Elige el servidor al que conectará ROM SPORT:",
-                    fontFamily = InterFont,
-                    fontSize   = 12.sp,
-                    color      = TextSecondary
-                )
-
-                Spacer(Modifier.height(14.dp))
-
-                PresetButton(
-                    title      = "PC Local (Wi-Fi Casa)",
-                    url        = DEFAULT_LOCAL_URL,
-                    isSelected = customUrl == DEFAULT_LOCAL_URL,
-                    onClick    = { customUrl = DEFAULT_LOCAL_URL }
-                )
-
-                Spacer(Modifier.height(8.dp))
-
-                PresetButton(
-                    title      = "Tailscale VPN (Remoto)",
-                    url        = DEFAULT_TAILSCALE_URL,
-                    isSelected = customUrl == DEFAULT_TAILSCALE_URL,
-                    onClick    = { customUrl = DEFAULT_TAILSCALE_URL }
-                )
-
-                Spacer(Modifier.height(8.dp))
-
-                PresetButton(
-                    title      = "Render Cloud",
-                    url        = DEFAULT_RENDER_URL,
-                    isSelected = customUrl == DEFAULT_RENDER_URL,
-                    onClick    = { customUrl = DEFAULT_RENDER_URL }
-                )
-
-                Spacer(Modifier.height(16.dp))
-
-                OutlinedTextField(
-                    value         = customUrl,
-                    onValueChange = { customUrl = it },
-                    label         = { Text("URL Personalizada", color = TextSecondary, fontSize = 11.sp) },
-                    singleLine    = true,
-                    colors        = OutlinedTextFieldDefaults.colors(
-                        focusedTextColor        = TextPrimary,
-                        unfocusedTextColor      = TextPrimary,
-                        focusedBorderColor      = AccentGreen,
-                        unfocusedBorderColor    = DividerColor,
-                        focusedContainerColor   = BgSurface,
-                        unfocusedContainerColor = BgSurface
-                    ),
-                    modifier      = Modifier.fillMaxWidth()
-                )
-            }
-        },
-        confirmButton = {
-            Button(
-                onClick = {
-                    val target = if (customUrl.isBlank()) DEFAULT_LOCAL_URL else customUrl.trim()
-                    onSaveUrl(target)
-                },
-                colors = ButtonDefaults.buttonColors(containerColor = AccentGreen)
-            ) {
-                Text("Guardar y Conectar", color = Color.Black, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text("Cancelar", color = TextSecondary, fontSize = 13.sp)
-            }
-        }
-    )
-}
-
-@Composable
-private fun PresetButton(
-    title: String,
-    url: String,
-    isSelected: Boolean,
-    onClick: () -> Unit
-) {
-    Surface(
-        shape = RoundedCornerShape(8.dp),
-        color = if (isSelected) AccentGreenDim else BgSurface,
-        border = if (isSelected) androidx.compose.foundation.BorderStroke(1.dp, AccentGreen) else androidx.compose.foundation.BorderStroke(1.dp, DividerColor),
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable { onClick() }
-    ) {
-        Column(modifier = Modifier.padding(10.dp)) {
-            Text(
-                text       = title,
-                fontFamily = InterFont,
-                fontWeight = FontWeight.SemiBold,
-                fontSize   = 12.sp,
-                color      = if (isSelected) AccentGreen else TextPrimary
-            )
-            Text(
-                text       = url,
-                fontFamily = InterFont,
-                fontWeight = FontWeight.Normal,
-                fontSize   = 10.sp,
-                color      = TextSecondary
-            )
         }
     }
 }

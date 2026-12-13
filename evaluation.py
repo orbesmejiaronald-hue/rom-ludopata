@@ -62,11 +62,15 @@ class DixonColesMLE:
         for m in matches:
             hst = m.get("home_shots_target")
             ast = m.get("away_shots_target")
+            hs = m.get("home_shots")
+            aws = m.get("away_shots")
             if hst is not None and ast is not None:
+                xh = (0.85 * float(hst) + 0.15 * float(hs)) if (hs is not None and aws is not None) else float(hst)
+                xa = (0.85 * float(ast) + 0.15 * float(aws)) if (hs is not None and aws is not None) else float(ast)
                 tot_hg += int(m["home_goals"])
                 tot_ag += int(m["away_goals"])
-                tot_hst += float(hst)
-                tot_ast += float(ast)
+                tot_hst += xh
+                tot_ast += xa
         rate_h = (tot_hg / tot_hst) if tot_hst > 10.0 else 0.30
         rate_a = (tot_ag / tot_ast) if tot_ast > 10.0 else 0.30
         w_sot = self.w_sot
@@ -78,14 +82,18 @@ class DixonColesMLE:
             ag[i] = int(m["away_goals"])
             hst = m.get("home_shots_target")
             ast = m.get("away_shots_target")
+            hs = m.get("home_shots")
+            aws = m.get("away_shots")
             if w_sot > 0.0 and hst is not None and ast is not None:
-                yh[i] = (1.0 - w_sot) * hg[i] + w_sot * (float(hst) * rate_h)
-                ya[i] = (1.0 - w_sot) * ag[i] + w_sot * (float(ast) * rate_a)
+                xh = (0.85 * float(hst) + 0.15 * float(hs)) if (hs is not None and aws is not None) else float(hst)
+                xa = (0.85 * float(ast) + 0.15 * float(aws)) if (hs is not None and aws is not None) else float(ast)
+                yh[i] = (1.0 - w_sot) * hg[i] + w_sot * (xh * rate_h)
+                ya[i] = (1.0 - w_sot) * ag[i] + w_sot * (xa * rate_a)
             else:
                 yh[i] = float(hg[i])
                 ya[i] = float(ag[i])
             days_ago = max(0.0, float(m["days_ago"]))
-            weights[i] = math.exp(-self.phi * days_ago)
+            weights[i] = 0.6 * math.exp(-0.0012 * days_ago) + 0.4 * math.exp(-0.008 * days_ago)
 
         log_fact_hg = np.array([math.lgamma(g + 1) for g in hg], dtype=np.float64)
         log_fact_ag = np.array([math.lgamma(g + 1) for g in ag], dtype=np.float64)
@@ -502,6 +510,8 @@ def evaluate_division(div_matches: list[dict], phi: float, l2_reg: float = 0.01)
                             "away": pm["away"],
                             "home_goals": pm["home_goals"],
                             "away_goals": pm["away_goals"],
+                            "home_shots": pm.get("home_shots"),
+                            "away_shots": pm.get("away_shots"),
                             "home_shots_target": pm.get("home_shots_target"),
                             "away_shots_target": pm.get("away_shots_target"),
                             "days_ago": float(days_ago),

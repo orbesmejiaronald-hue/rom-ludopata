@@ -14,12 +14,15 @@ from agent_coordinator import AgentCoordinator
 from access_control import DeviceAccessManager
 _coordinator = AgentCoordinator()
 _access_mgr = DeviceAccessManager()
-ADMIN_KEY = os.environ.get("ADMIN_KEY", "romsport2026")
+ADMIN_KEY = os.environ.get("ADMIN_KEY", "")
 # ─────────────────────────────────────────────────────────────────────────────
 
 def _is_admin_authorized() -> bool:
+    key = os.environ.get("ADMIN_KEY", "") or ADMIN_KEY
+    if not key:
+        return False
     provided = request.headers.get("X-Admin-Key") or request.args.get("key") or ""
-    return bool(ADMIN_KEY and hmac.compare_digest(str(provided), str(ADMIN_KEY)))
+    return hmac.compare_digest(str(provided), str(key))
 
 @app.before_request
 def enforce_device_access():

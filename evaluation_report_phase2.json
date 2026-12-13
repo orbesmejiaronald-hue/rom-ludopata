@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-12T15:12:19.129385",
-  "elapsed_seconds": 116.44,
+  "generated_at": "2026-12-13T00:31:30.699330",
+  "elapsed_seconds": 192.49,
   "divisions_evaluated": [
     "ARG",
     "AUT",
@@ -32,172 +32,172 @@
       {
         "phi": 0.0015,
         "l2_reg": 0.01,
+        "log_loss": 0.97592,
+        "rps": 0.19891,
+        "ece": 0.04433,
+        "time_s": 2.68
+      },
+      {
+        "phi": 0.0015,
+        "l2_reg": 0.25,
+        "log_loss": 0.97577,
+        "rps": 0.19885,
+        "ece": 0.04658,
+        "time_s": 3.4
+      },
+      {
+        "phi": 0.0015,
+        "l2_reg": 0.75,
+        "log_loss": 0.97577,
+        "rps": 0.1988,
+        "ece": 0.0501,
+        "time_s": 3.99
+      },
+      {
+        "phi": 0.0015,
+        "l2_reg": 1.5,
+        "log_loss": 0.97608,
+        "rps": 0.19884,
+        "ece": 0.05451,
+        "time_s": 3.12
+      },
+      {
+        "phi": 0.0015,
+        "l2_reg": 3.0,
         "log_loss": 0.97703,
-        "rps": 0.19938,
-        "ece": 0.04561,
-        "time_s": 2.5
-      },
-      {
-        "phi": 0.0015,
-        "l2_reg": 0.25,
-        "log_loss": 0.97672,
-        "rps": 0.19928,
-        "ece": 0.04251,
-        "time_s": 2.35
-      },
-      {
-        "phi": 0.0015,
-        "l2_reg": 0.75,
-        "log_loss": 0.97651,
-        "rps": 0.19917,
-        "ece": 0.04436,
-        "time_s": 2.39
-      },
-      {
-        "phi": 0.0015,
-        "l2_reg": 1.5,
-        "log_loss": 0.97658,
-        "rps": 0.19913,
-        "ece": 0.05069,
-        "time_s": 2.53
-      },
-      {
-        "phi": 0.0015,
-        "l2_reg": 3.0,
-        "log_loss": 0.97711,
-        "rps": 0.19922,
-        "ece": 0.05263,
-        "time_s": 2.29
-      },
-      {
-        "phi": 0.0015,
-        "l2_reg": 5.0,
-        "log_loss": 0.97808,
-        "rps": 0.19945,
-        "ece": 0.05954,
-        "time_s": 2.61
-      },
-      {
-        "phi": 0.0019,
-        "l2_reg": 0.01,
-        "log_loss": 0.9769,
-        "rps": 0.19928,
-        "ece": 0.0466,
-        "time_s": 2.57
-      },
-      {
-        "phi": 0.0019,
-        "l2_reg": 0.25,
-        "log_loss": 0.9766,
-        "rps": 0.19918,
-        "ece": 0.04346,
-        "time_s": 2.54
-      },
-      {
-        "phi": 0.0019,
-        "l2_reg": 0.75,
-        "log_loss": 0.9764,
-        "rps": 0.19908,
-        "ece": 0.04214,
-        "time_s": 3.43
-      },
-      {
-        "phi": 0.0019,
-        "l2_reg": 1.5,
-        "log_loss": 0.97649,
         "rps": 0.19905,
-        "ece": 0.04939,
-        "time_s": 3.41
+        "ece": 0.05211,
+        "time_s": 3.45
+      },
+      {
+        "phi": 0.0015,
+        "l2_reg": 5.0,
+        "log_loss": 0.9785,
+        "rps": 0.19944,
+        "ece": 0.05776,
+        "time_s": 2.72
+      },
+      {
+        "phi": 0.0019,
+        "l2_reg": 0.01,
+        "log_loss": 0.97592,
+        "rps": 0.19891,
+        "ece": 0.04433,
+        "time_s": 4.05
+      },
+      {
+        "phi": 0.0019,
+        "l2_reg": 0.25,
+        "log_loss": 0.97577,
+        "rps": 0.19885,
+        "ece": 0.04658,
+        "time_s": 3.05
+      },
+      {
+        "phi": 0.0019,
+        "l2_reg": 0.75,
+        "log_loss": 0.97577,
+        "rps": 0.1988,
+        "ece": 0.0501,
+        "time_s": 5.07
+      },
+      {
+        "phi": 0.0019,
+        "l2_reg": 1.5,
+        "log_loss": 0.97608,
+        "rps": 0.19884,
+        "ece": 0.05451,
+        "time_s": 4.78
       },
       {
         "phi": 0.0019,
         "l2_reg": 3.0,
-        "log_loss": 0.97707,
-        "rps": 0.19914,
-        "ece": 0.05253,
-        "time_s": 3.23
+        "log_loss": 0.97703,
+        "rps": 0.19905,
+        "ece": 0.05211,
+        "time_s": 3.75
       },
       {
         "phi": 0.0019,
         "l2_reg": 5.0,
-        "log_loss": 0.97812,
-        "rps": 0.1994,
-        "ece": 0.05248,
-        "time_s": 2.8
+        "log_loss": 0.9785,
+        "rps": 0.19944,
+        "ece": 0.05776,
+        "time_s": 3.34
       },
       {
         "phi": 0.0025,
         "l2_reg": 0.01,
-        "log_loss": 0.97688,
-        "rps": 0.19919,
-        "ece": 0.05071,
-        "time_s": 3.19
+        "log_loss": 0.97592,
+        "rps": 0.19891,
+        "ece": 0.04433,
+        "time_s": 4.43
       },
       {
         "phi": 0.0025,
         "l2_reg": 0.25,
-        "log_loss": 0.97658,
-        "rps": 0.19908,
-        "ece": 0.04732,
-        "time_s": 3.93
+        "log_loss": 0.97577,
+        "rps": 0.19885,
+        "ece": 0.04658,
+        "time_s": 7.07
       },
       {
         "phi": 0.0025,
         "l2_reg": 0.75,
-        "log_loss": 0.97641,
-        "rps": 0.19898,
-        "ece": 0.04374,
-        "time_s": 2.86
+        "log_loss": 0.97577,
+        "rps": 0.1988,
+        "ece": 0.0501,
+        "time_s": 6.12
       },
       {
         "phi": 0.0025,
         "l2_reg": 1.5,
-        "log_loss": 0.97653,
-        "rps": 0.19896,
-        "ece": 0.0437,
-        "time_s": 2.8
+        "log_loss": 0.97608,
+        "rps": 0.19884,
+        "ece": 0.05451,
+        "time_s": 5.54
       },
       {
         "phi": 0.0025,
         "l2_reg": 3.0,
-        "log_loss": 0.97719,
-        "rps": 0.19908,
-        "ece": 0.04694,
-        "time_s": 3.64
+        "log_loss": 0.97703,
+        "rps": 0.19905,
+        "ece": 0.05211,
+        "time_s": 4.58
       },
       {
         "phi": 0.0025,
         "l2_reg": 5.0,
-        "log_loss": 0.97835,
-        "rps": 0.19937,
-        "ece": 0.05326,
+        "log_loss": 0.9785,
+        "rps": 0.19944,
+        "ece": 0.05776,
         "time_s": 3.69
       }
     ],
-    "selected_phi": 0.0019,
-    "selected_l2_reg": 0.75
+    "selected_phi": 0.0015,
+    "selected_l2_reg": 0.25
   },
   "overall": {
     "evaluated_matches": 16145,
-    "median_temperature": 1.0201,
-    "mean_temperature": 1.0288,
+    "median_temperature": 1.0093,
+    "mean_temperature": 1.0289,
     "median_blend_weight_model": 0.0,
-    "mean_blend_weight_model": 0.07,
+    "mean_blend_weight_model": 0.0694,
     "model_shrunk": {
       "n": 16145,
-      "log_loss": 1.01609,
-      "brier": 0.60829,
-      "rps": 0.20837,
-      "accuracy": 0.49303,
-      "ece": 0.00967
+      "log_loss": 1.01614,
+      "brier": 0.60824,
+      "rps": 0.20832,
+      "accuracy": 0.49297,
+      "ece": 0.01104
     },
     "model_cal": {
       "n": 16145,
-      "log_loss": 1.01701,
-      "brier": 0.60904,
-      "rps": 0.20866,
-      "accuracy": 0.49303,
-      "ece": 0.0114
+      "log_loss": 1.01695,
+      "brier": 0.60896,
+      "rps": 0.2086,
+      "accuracy": 0.49297,
+      "ece": 0.01313
     },
     "market_prop": {
       "n": 16145,
@@ -217,155 +217,155 @@
     },
     "blend_cal": {
       "n": 16145,
-      "log_loss": 0.9967,
-      "brier": 0.59537,
-      "rps": 0.20248,
-      "accuracy": 0.50728,
-      "ece": 0.0095
+      "log_loss": 0.99669,
+      "brier": 0.59536,
+      "rps": 0.20247,
+      "accuracy": 0.5074,
+      "ece": 0.00926
     },
     "betting_shrunk_edge5": {
-      "n_bets": 9556,
-      "wins": 2514,
-      "win_rate_pct": 26.31,
-      "profit_units": -1159.94,
-      "yield_pct": -12.14
+      "n_bets": 9491,
+      "wins": 2484,
+      "win_rate_pct": 26.17,
+      "profit_units": -1134.55,
+      "yield_pct": -11.95
     },
     "betting_cal_edge5": {
-      "n_bets": 9698,
-      "wins": 2618,
-      "win_rate_pct": 27.0,
-      "profit_units": -1153.03,
-      "yield_pct": -11.89
+      "n_bets": 9564,
+      "wins": 2560,
+      "win_rate_pct": 26.77,
+      "profit_units": -1156.74,
+      "yield_pct": -12.09
     },
     "betting_blend_edge5": {
-      "n_bets": 937,
+      "n_bets": 935,
       "wins": 273,
-      "win_rate_pct": 29.14,
-      "profit_units": -45.85,
-      "yield_pct": -4.89
+      "win_rate_pct": 29.2,
+      "profit_units": -32.64,
+      "yield_pct": -3.49
     },
     "calibration_home_shrunk": [
       {
         "bin": "0.0-0.1",
-        "count": 87,
-        "mean_pred": 0.0786,
-        "observed_freq": 0.1379
+        "count": 89,
+        "mean_pred": 0.0767,
+        "observed_freq": 0.1124
       },
       {
         "bin": "0.1-0.2",
-        "count": 762,
-        "mean_pred": 0.1588,
-        "observed_freq": 0.1667
+        "count": 767,
+        "mean_pred": 0.1584,
+        "observed_freq": 0.176
       },
       {
         "bin": "0.2-0.3",
-        "count": 1930,
-        "mean_pred": 0.2551,
-        "observed_freq": 0.2508
+        "count": 1904,
+        "mean_pred": 0.2552,
+        "observed_freq": 0.2495
       },
       {
         "bin": "0.3-0.4",
-        "count": 3890,
-        "mean_pred": 0.3538,
-        "observed_freq": 0.364
+        "count": 3888,
+        "mean_pred": 0.354,
+        "observed_freq": 0.3637
       },
       {
         "bin": "0.4-0.5",
-        "count": 4469,
-        "mean_pred": 0.4483,
-        "observed_freq": 0.4437
+        "count": 4507,
+        "mean_pred": 0.4482,
+        "observed_freq": 0.4418
       },
       {
         "bin": "0.5-0.6",
-        "count": 2879,
-        "mean_pred": 0.5452,
-        "observed_freq": 0.5571
+        "count": 2859,
+        "mean_pred": 0.5448,
+        "observed_freq": 0.56
       },
       {
         "bin": "0.6-0.7",
-        "count": 1330,
-        "mean_pred": 0.6427,
-        "observed_freq": 0.6662
+        "count": 1334,
+        "mean_pred": 0.6425,
+        "observed_freq": 0.6619
       },
       {
         "bin": "0.7-0.8",
-        "count": 607,
-        "mean_pred": 0.7405,
-        "observed_freq": 0.7463
+        "count": 605,
+        "mean_pred": 0.74,
+        "observed_freq": 0.7521
       },
       {
         "bin": "0.8-0.9",
         "count": 177,
-        "mean_pred": 0.8385,
+        "mean_pred": 0.8373,
         "observed_freq": 0.8644
       },
       {
         "bin": "0.9-1.0",
-        "count": 14,
-        "mean_pred": 0.9169,
-        "observed_freq": 0.7143
+        "count": 15,
+        "mean_pred": 0.9183,
+        "observed_freq": 0.7333
       }
     ],
     "calibration_home_cal": [
       {
         "bin": "0.0-0.1",
-        "count": 134,
-        "mean_pred": 0.0756,
-        "observed_freq": 0.097
+        "count": 133,
+        "mean_pred": 0.0747,
+        "observed_freq": 0.0902
       },
       {
         "bin": "0.1-0.2",
-        "count": 758,
-        "mean_pred": 0.1574,
-        "observed_freq": 0.1715
+        "count": 767,
+        "mean_pred": 0.157,
+        "observed_freq": 0.1786
       },
       {
         "bin": "0.2-0.3",
-        "count": 1832,
-        "mean_pred": 0.2566,
-        "observed_freq": 0.2505
+        "count": 1817,
+        "mean_pred": 0.2573,
+        "observed_freq": 0.2532
       },
       {
         "bin": "0.3-0.4",
-        "count": 4186,
-        "mean_pred": 0.3539,
-        "observed_freq": 0.3677
+        "count": 4217,
+        "mean_pred": 0.3546,
+        "observed_freq": 0.3659
       },
       {
         "bin": "0.4-0.5",
-        "count": 4582,
+        "count": 4576,
         "mean_pred": 0.4469,
-        "observed_freq": 0.459
+        "observed_freq": 0.4587
       },
       {
         "bin": "0.5-0.6",
-        "count": 2547,
-        "mean_pred": 0.5454,
-        "observed_freq": 0.5587
+        "count": 2539,
+        "mean_pred": 0.5449,
+        "observed_freq": 0.5624
       },
       {
         "bin": "0.6-0.7",
-        "count": 1250,
-        "mean_pred": 0.6437,
-        "observed_freq": 0.6408
+        "count": 1243,
+        "mean_pred": 0.6436,
+        "observed_freq": 0.6283
       },
       {
         "bin": "0.7-0.8",
-        "count": 569,
-        "mean_pred": 0.7457,
-        "observed_freq": 0.7452
+        "count": 567,
+        "mean_pred": 0.7454,
+        "observed_freq": 0.7654
       },
       {
         "bin": "0.8-0.9",
         "count": 244,
-        "mean_pred": 0.8395,
-        "observed_freq": 0.8197
+        "mean_pred": 0.8394,
+        "observed_freq": 0.8115
       },
       {
         "bin": "0.9-1.0",
-        "count": 43,
-        "mean_pred": 0.9202,
-        "observed_freq": 0.8372
+        "count": 42,
+        "mean_pred": 0.9195,
+        "observed_freq": 0.8571
       }
     ],
     "calibration_home_market_power": [
@@ -433,62 +433,62 @@
     "calibration_home_blend": [
       {
         "bin": "0.0-0.1",
-        "count": 157,
-        "mean_pred": 0.0779,
-        "observed_freq": 0.0892
+        "count": 158,
+        "mean_pred": 0.078,
+        "observed_freq": 0.0949
       },
       {
         "bin": "0.1-0.2",
-        "count": 832,
-        "mean_pred": 0.1573,
-        "observed_freq": 0.119
+        "count": 829,
+        "mean_pred": 0.1572,
+        "observed_freq": 0.1158
       },
       {
         "bin": "0.2-0.3",
-        "count": 1965,
-        "mean_pred": 0.2569,
-        "observed_freq": 0.2473
+        "count": 1964,
+        "mean_pred": 0.2565,
+        "observed_freq": 0.249
       },
       {
         "bin": "0.3-0.4",
-        "count": 3546,
+        "count": 3565,
         "mean_pred": 0.3529,
-        "observed_freq": 0.346
+        "observed_freq": 0.3456
       },
       {
         "bin": "0.4-0.5",
-        "count": 4051,
-        "mean_pred": 0.4477,
-        "observed_freq": 0.4429
+        "count": 4047,
+        "mean_pred": 0.4478,
+        "observed_freq": 0.4438
       },
       {
         "bin": "0.5-0.6",
-        "count": 3005,
+        "count": 2993,
         "mean_pred": 0.5459,
-        "observed_freq": 0.5474
+        "observed_freq": 0.5459
       },
       {
         "bin": "0.6-0.7",
-        "count": 1516,
-        "mean_pred": 0.6458,
-        "observed_freq": 0.6596
+        "count": 1511,
+        "mean_pred": 0.6456,
+        "observed_freq": 0.6618
       },
       {
         "bin": "0.7-0.8",
-        "count": 721,
-        "mean_pred": 0.7446,
-        "observed_freq": 0.7656
+        "count": 725,
+        "mean_pred": 0.7443,
+        "observed_freq": 0.7628
       },
       {
         "bin": "0.8-0.9",
-        "count": 319,
-        "mean_pred": 0.8428,
-        "observed_freq": 0.8871
+        "count": 320,
+        "mean_pred": 0.8426,
+        "observed_freq": 0.8906
       },
       {
         "bin": "0.9-1.0",
         "count": 33,
-        "mean_pred": 0.9188,
+        "mean_pred": 0.9183,
         "observed_freq": 0.8485
       }
     ]
@@ -500,27 +500,27 @@
       "retrains": 77,
       "converged": 77,
       "last_params": {
-        "mu": -0.1051,
-        "home_adv": 0.2123,
-        "rho": -0.0852,
-        "temperature": 1.3695,
-        "blend_weight_model": 0.1798
+        "mu": -0.1045,
+        "home_adv": 0.2116,
+        "rho": -0.0838,
+        "temperature": 1.402,
+        "blend_weight_model": 0.2074
       },
       "model_shrunk": {
         "n": 1040,
-        "log_loss": 1.06628,
-        "brier": 0.64228,
-        "rps": 0.21437,
-        "accuracy": 0.42885,
-        "ece": 0.05623
+        "log_loss": 1.06652,
+        "brier": 0.64218,
+        "rps": 0.2143,
+        "accuracy": 0.42596,
+        "ece": 0.05508
       },
       "model_cal": {
         "n": 1040,
-        "log_loss": 1.06427,
-        "brier": 0.64203,
-        "rps": 0.21416,
-        "accuracy": 0.42885,
-        "ece": 0.02977
+        "log_loss": 1.06379,
+        "brier": 0.64167,
+        "rps": 0.21396,
+        "accuracy": 0.42596,
+        "ece": 0.03314
       },
       "market_prop": {
         "n": 1040,
@@ -540,32 +540,32 @@
       },
       "blend_cal": {
         "n": 1040,
-        "log_loss": 1.05169,
-        "brier": 0.63382,
-        "rps": 0.21078,
-        "accuracy": 0.43077,
-        "ece": 0.03519
+        "log_loss": 1.05168,
+        "brier": 0.63381,
+        "rps": 0.21072,
+        "accuracy": 0.43462,
+        "ece": 0.03895
       },
       "betting_shrunk_edge5": {
-        "n_bets": 617,
-        "wins": 192,
-        "win_rate_pct": 31.12,
-        "profit_units": -13.52,
-        "yield_pct": -2.19
+        "n_bets": 619,
+        "wins": 195,
+        "win_rate_pct": 31.5,
+        "profit_units": -19.78,
+        "yield_pct": -3.2
       },
       "betting_cal_edge5": {
-        "n_bets": 600,
-        "wins": 146,
-        "win_rate_pct": 24.33,
-        "profit_units": -37.21,
-        "yield_pct": -6.2
+        "n_bets": 601,
+        "wins": 147,
+        "win_rate_pct": 24.46,
+        "profit_units": -31.07,
+        "yield_pct": -5.17
       },
       "betting_blend_edge5": {
-        "n_bets": 111,
-        "wins": 27,
-        "win_rate_pct": 24.32,
-        "profit_units": 12.71,
-        "yield_pct": 11.45
+        "n_bets": 152,
+        "wins": 38,
+        "win_rate_pct": 25.0,
+        "profit_units": 14.82,
+        "yield_pct": 9.75
       }
     },
     "AUT": {
@@ -574,27 +574,27 @@
       "retrains": 60,
       "converged": 60,
       "last_params": {
-        "mu": 0.2617,
-        "home_adv": 0.1905,
-        "rho": -0.1082,
-        "temperature": 1.1956,
+        "mu": 0.2636,
+        "home_adv": 0.1893,
+        "rho": -0.1086,
+        "temperature": 1.2246,
         "blend_weight_model": 0.0
       },
       "model_shrunk": {
         "n": 369,
-        "log_loss": 1.04961,
-        "brier": 0.63121,
-        "rps": 0.22289,
-        "accuracy": 0.46612,
-        "ece": 0.0587
+        "log_loss": 1.05093,
+        "brier": 0.63211,
+        "rps": 0.22326,
+        "accuracy": 0.4607,
+        "ece": 0.0461
       },
       "model_cal": {
         "n": 369,
-        "log_loss": 1.0524,
-        "brier": 0.63302,
-        "rps": 0.2235,
-        "accuracy": 0.46612,
-        "ece": 0.05757
+        "log_loss": 1.0526,
+        "brier": 0.63326,
+        "rps": 0.22354,
+        "accuracy": 0.4607,
+        "ece": 0.0649
       },
       "market_prop": {
         "n": 369,
@@ -614,32 +614,32 @@
       },
       "blend_cal": {
         "n": 369,
-        "log_loss": 1.01788,
-        "brier": 0.61072,
-        "rps": 0.21431,
+        "log_loss": 1.01719,
+        "brier": 0.61031,
+        "rps": 0.21413,
         "accuracy": 0.49864,
-        "ece": 0.08018
+        "ece": 0.08144
       },
       "betting_shrunk_edge5": {
-        "n_bets": 257,
-        "wins": 78,
-        "win_rate_pct": 30.35,
-        "profit_units": -25.77,
-        "yield_pct": -10.03
+        "n_bets": 263,
+        "wins": 81,
+        "win_rate_pct": 30.8,
+        "profit_units": -26.4,
+        "yield_pct": -10.04
       },
       "betting_cal_edge5": {
-        "n_bets": 249,
+        "n_bets": 247,
         "wins": 69,
-        "win_rate_pct": 27.71,
-        "profit_units": -32.92,
-        "yield_pct": -13.22
+        "win_rate_pct": 27.94,
+        "profit_units": -31.64,
+        "yield_pct": -12.81
       },
       "betting_blend_edge5": {
-        "n_bets": 9,
+        "n_bets": 8,
         "wins": 3,
-        "win_rate_pct": 33.33,
-        "profit_units": 1.6,
-        "yield_pct": 17.78
+        "win_rate_pct": 37.5,
+        "profit_units": 2.6,
+        "yield_pct": 32.5
       }
     },
     "B1": {
@@ -648,27 +648,27 @@
       "retrains": 75,
       "converged": 75,
       "last_params": {
-        "mu": 0.1655,
-        "home_adv": 0.1957,
-        "rho": -0.0941,
-        "temperature": 1.0699,
+        "mu": 0.168,
+        "home_adv": 0.1986,
+        "rho": -0.0986,
+        "temperature": 1.0612,
         "blend_weight_model": 0.0
       },
       "model_shrunk": {
         "n": 608,
-        "log_loss": 1.01673,
-        "brier": 0.60891,
-        "rps": 0.20635,
-        "accuracy": 0.4852,
-        "ece": 0.05153
+        "log_loss": 1.01684,
+        "brier": 0.60887,
+        "rps": 0.20634,
+        "accuracy": 0.49178,
+        "ece": 0.05547
       },
       "model_cal": {
         "n": 608,
-        "log_loss": 1.01846,
-        "brier": 0.61001,
-        "rps": 0.20683,
-        "accuracy": 0.4852,
-        "ece": 0.04758
+        "log_loss": 1.01867,
+        "brier": 0.61004,
+        "rps": 0.20686,
+        "accuracy": 0.49178,
+        "ece": 0.05543
       },
       "market_prop": {
         "n": 608,
@@ -689,31 +689,31 @@
       "blend_cal": {
         "n": 608,
         "log_loss": 1.00277,
-        "brier": 0.59862,
-        "rps": 0.20147,
+        "brier": 0.59861,
+        "rps": 0.20146,
         "accuracy": 0.50493,
-        "ece": 0.04726
+        "ece": 0.04561
       },
       "betting_shrunk_edge5": {
-        "n_bets": 273,
-        "wins": 69,
-        "win_rate_pct": 25.27,
-        "profit_units": -75.26,
-        "yield_pct": -27.57
+        "n_bets": 268,
+        "wins": 73,
+        "win_rate_pct": 27.24,
+        "profit_units": -61.14,
+        "yield_pct": -22.81
       },
       "betting_cal_edge5": {
-        "n_bets": 274,
-        "wins": 65,
-        "win_rate_pct": 23.72,
-        "profit_units": -76.24,
-        "yield_pct": -27.82
+        "n_bets": 271,
+        "wins": 68,
+        "win_rate_pct": 25.09,
+        "profit_units": -65.94,
+        "yield_pct": -24.33
       },
       "betting_blend_edge5": {
-        "n_bets": 0,
+        "n_bets": 1,
         "wins": 0,
         "win_rate_pct": 0.0,
-        "profit_units": 0.0,
-        "yield_pct": 0.0
+        "profit_units": -1.0,
+        "yield_pct": -100.0
       }
     },
     "BRA": {
@@ -722,27 +722,27 @@
       "retrains": 66,
       "converged": 66,
       "last_params": {
-        "mu": 0.0709,
-        "home_adv": 0.3483,
-        "rho": -0.0506,
-        "temperature": 1.0201,
-        "blend_weight_model": 0.0279
+        "mu": 0.0703,
+        "home_adv": 0.3494,
+        "rho": -0.0514,
+        "temperature": 1.0443,
+        "blend_weight_model": 0.0095
       },
       "model_shrunk": {
         "n": 741,
-        "log_loss": 1.00894,
-        "brier": 0.60466,
-        "rps": 0.20565,
-        "accuracy": 0.51822,
-        "ece": 0.0371
+        "log_loss": 1.01043,
+        "brier": 0.60532,
+        "rps": 0.20591,
+        "accuracy": 0.51687,
+        "ece": 0.03389
       },
       "model_cal": {
         "n": 741,
-        "log_loss": 1.01087,
-        "brier": 0.60579,
-        "rps": 0.20619,
-        "accuracy": 0.51822,
-        "ece": 0.04652
+        "log_loss": 1.01222,
+        "brier": 0.60635,
+        "rps": 0.20644,
+        "accuracy": 0.51687,
+        "ece": 0.04601
       },
       "market_prop": {
         "n": 741,
@@ -762,32 +762,32 @@
       },
       "blend_cal": {
         "n": 741,
-        "log_loss": 0.98037,
-        "brier": 0.58511,
-        "rps": 0.19685,
+        "log_loss": 0.98038,
+        "brier": 0.58501,
+        "rps": 0.1968,
         "accuracy": 0.52901,
-        "ece": 0.02903
+        "ece": 0.03018
       },
       "betting_shrunk_edge5": {
-        "n_bets": 504,
-        "wins": 137,
-        "win_rate_pct": 27.18,
-        "profit_units": -91.49,
-        "yield_pct": -18.15
+        "n_bets": 505,
+        "wins": 136,
+        "win_rate_pct": 26.93,
+        "profit_units": -103.41,
+        "yield_pct": -20.48
       },
       "betting_cal_edge5": {
-        "n_bets": 515,
-        "wins": 133,
-        "win_rate_pct": 25.83,
-        "profit_units": -103.62,
-        "yield_pct": -20.12
+        "n_bets": 508,
+        "wins": 128,
+        "win_rate_pct": 25.2,
+        "profit_units": -109.85,
+        "yield_pct": -21.62
       },
       "betting_blend_edge5": {
-        "n_bets": 42,
-        "wins": 13,
-        "win_rate_pct": 30.95,
-        "profit_units": -3.09,
-        "yield_pct": -7.36
+        "n_bets": 45,
+        "wins": 15,
+        "win_rate_pct": 33.33,
+        "profit_units": -1.79,
+        "yield_pct": -3.98
       }
     },
     "D1": {
@@ -796,27 +796,27 @@
       "retrains": 65,
       "converged": 65,
       "last_params": {
-        "mu": 0.3553,
-        "home_adv": 0.1566,
-        "rho": -0.0542,
-        "temperature": 1.0246,
+        "mu": 0.3556,
+        "home_adv": 0.1579,
+        "rho": -0.0517,
+        "temperature": 1.0093,
         "blend_weight_model": 0.0
       },
       "model_shrunk": {
         "n": 597,
-        "log_loss": 1.00039,
-        "brier": 0.59574,
-        "rps": 0.20371,
-        "accuracy": 0.51424,
-        "ece": 0.03221
+        "log_loss": 1.00057,
+        "brier": 0.59601,
+        "rps": 0.20383,
+        "accuracy": 0.50921,
+        "ece": 0.0419
       },
       "model_cal": {
         "n": 597,
-        "log_loss": 1.00277,
-        "brier": 0.59745,
-        "rps": 0.20445,
-        "accuracy": 0.51424,
-        "ece": 0.04967
+        "log_loss": 1.00293,
+        "brier": 0.59766,
+        "rps": 0.20455,
+        "accuracy": 0.50921,
+        "ece": 0.04465
       },
       "market_prop": {
         "n": 597,
@@ -836,25 +836,25 @@
       },
       "blend_cal": {
         "n": 597,
-        "log_loss": 0.97233,
-        "brier": 0.57773,
+        "log_loss": 0.97231,
+        "brier": 0.57772,
         "rps": 0.1964,
         "accuracy": 0.52931,
-        "ece": 0.06211
+        "ece": 0.06215
       },
       "betting_shrunk_edge5": {
-        "n_bets": 366,
-        "wins": 84,
-        "win_rate_pct": 22.95,
-        "profit_units": -79.41,
-        "yield_pct": -21.7
+        "n_bets": 376,
+        "wins": 77,
+        "win_rate_pct": 20.48,
+        "profit_units": -98.05,
+        "yield_pct": -26.08
       },
       "betting_cal_edge5": {
-        "n_bets": 392,
-        "wins": 86,
-        "win_rate_pct": 21.94,
-        "profit_units": -73.98,
-        "yield_pct": -18.87
+        "n_bets": 389,
+        "wins": 75,
+        "win_rate_pct": 19.28,
+        "profit_units": -102.91,
+        "yield_pct": -26.46
       },
       "betting_blend_edge5": {
         "n_bets": 0,
@@ -870,27 +870,27 @@
       "retrains": 67,
       "converged": 67,
       "last_params": {
-        "mu": 0.2599,
-        "home_adv": 0.2206,
-        "rho": -0.0852,
-        "temperature": 1.2219,
-        "blend_weight_model": 0.0214
+        "mu": 0.2691,
+        "home_adv": 0.2215,
+        "rho": -0.0874,
+        "temperature": 1.2067,
+        "blend_weight_model": 0.0219
       },
       "model_shrunk": {
         "n": 597,
-        "log_loss": 1.05887,
-        "brier": 0.63789,
-        "rps": 0.2238,
-        "accuracy": 0.43719,
-        "ece": 0.04991
+        "log_loss": 1.05795,
+        "brier": 0.63724,
+        "rps": 0.22341,
+        "accuracy": 0.44221,
+        "ece": 0.04684
       },
       "model_cal": {
         "n": 597,
-        "log_loss": 1.06094,
-        "brier": 0.63996,
-        "rps": 0.2244,
-        "accuracy": 0.43719,
-        "ece": 0.03338
+        "log_loss": 1.0603,
+        "brier": 0.63946,
+        "rps": 0.22411,
+        "accuracy": 0.44221,
+        "ece": 0.04471
       },
       "market_prop": {
         "n": 597,
@@ -910,32 +910,32 @@
       },
       "blend_cal": {
         "n": 597,
-        "log_loss": 1.04604,
-        "brier": 0.62982,
-        "rps": 0.21917,
-        "accuracy": 0.46566,
-        "ece": 0.02849
+        "log_loss": 1.04606,
+        "brier": 0.62981,
+        "rps": 0.21915,
+        "accuracy": 0.46734,
+        "ece": 0.03047
       },
       "betting_shrunk_edge5": {
-        "n_bets": 332,
-        "wins": 93,
-        "win_rate_pct": 28.01,
-        "profit_units": -50.12,
-        "yield_pct": -15.1
+        "n_bets": 317,
+        "wins": 89,
+        "win_rate_pct": 28.08,
+        "profit_units": -39.62,
+        "yield_pct": -12.5
       },
       "betting_cal_edge5": {
-        "n_bets": 344,
+        "n_bets": 337,
         "wins": 91,
-        "win_rate_pct": 26.45,
-        "profit_units": -13.8,
-        "yield_pct": -4.01
+        "win_rate_pct": 27.0,
+        "profit_units": -9.08,
+        "yield_pct": -2.69
       },
       "betting_blend_edge5": {
-        "n_bets": 59,
-        "wins": 14,
-        "win_rate_pct": 23.73,
-        "profit_units": -5.67,
-        "yield_pct": -9.61
+        "n_bets": 58,
+        "wins": 15,
+        "win_rate_pct": 25.86,
+        "profit_units": 1.18,
+        "yield_pct": 2.03
       }
     },
     "E0": {
@@ -944,27 +944,27 @@
       "retrains": 66,
       "converged": 66,
       "last_params": {
-        "mu": 0.2258,
-        "home_adv": 0.1464,
+        "mu": 0.2268,
+        "home_adv": 0.1498,
         "rho": -0.0985,
-        "temperature": 0.9747,
-        "blend_weight_model": 0.4429
+        "temperature": 0.9768,
+        "blend_weight_model": 0.4361
       },
       "model_shrunk": {
         "n": 741,
-        "log_loss": 1.00284,
-        "brier": 0.60043,
-        "rps": 0.20427,
-        "accuracy": 0.49798,
-        "ece": 0.0363
+        "log_loss": 1.00309,
+        "brier": 0.60057,
+        "rps": 0.20429,
+        "accuracy": 0.50067,
+        "ece": 0.0482
       },
       "model_cal": {
         "n": 741,
-        "log_loss": 1.00434,
-        "brier": 0.60129,
-        "rps": 0.2046,
-        "accuracy": 0.49798,
-        "ece": 0.04058
+        "log_loss": 1.00466,
+        "brier": 0.60149,
+        "rps": 0.20466,
+        "accuracy": 0.50067,
+        "ece": 0.05144
       },
       "market_prop": {
         "n": 741,
@@ -984,32 +984,32 @@
       },
       "blend_cal": {
         "n": 741,
-        "log_loss": 1.00113,
-        "brier": 0.59967,
-        "rps": 0.20329,
-        "accuracy": 0.50202,
-        "ece": 0.03355
+        "log_loss": 1.00167,
+        "brier": 0.60003,
+        "rps": 0.20345,
+        "accuracy": 0.49933,
+        "ece": 0.03185
       },
       "betting_shrunk_edge5": {
+        "n_bets": 477,
+        "wins": 132,
+        "win_rate_pct": 27.67,
+        "profit_units": 24.35,
+        "yield_pct": 5.1
+      },
+      "betting_cal_edge5": {
         "n_bets": 481,
         "wins": 134,
         "win_rate_pct": 27.86,
-        "profit_units": 21.11,
-        "yield_pct": 4.39
-      },
-      "betting_cal_edge5": {
-        "n_bets": 489,
-        "wins": 136,
-        "win_rate_pct": 27.81,
-        "profit_units": 27.73,
-        "yield_pct": 5.67
+        "profit_units": 33.58,
+        "yield_pct": 6.98
       },
       "betting_blend_edge5": {
-        "n_bets": 205,
-        "wins": 51,
-        "win_rate_pct": 24.88,
-        "profit_units": 1.04,
-        "yield_pct": 0.51
+        "n_bets": 206,
+        "wins": 52,
+        "win_rate_pct": 25.24,
+        "profit_units": 3.77,
+        "yield_pct": 1.83
       }
     },
     "E1": {
@@ -1018,27 +1018,27 @@
       "retrains": 66,
       "converged": 66,
       "last_params": {
-        "mu": 0.1029,
-        "home_adv": 0.2226,
-        "rho": -0.0514,
-        "temperature": 1.0817,
-        "blend_weight_model": 0.233
+        "mu": 0.1118,
+        "home_adv": 0.223,
+        "rho": -0.0529,
+        "temperature": 1.0792,
+        "blend_weight_model": 0.2147
       },
       "model_shrunk": {
         "n": 1077,
-        "log_loss": 1.04683,
-        "brier": 0.63141,
-        "rps": 0.21612,
-        "accuracy": 0.45218,
-        "ece": 0.02745
+        "log_loss": 1.04676,
+        "brier": 0.63136,
+        "rps": 0.21603,
+        "accuracy": 0.45125,
+        "ece": 0.0304
       },
       "model_cal": {
         "n": 1077,
-        "log_loss": 1.04758,
-        "brier": 0.63188,
-        "rps": 0.21633,
-        "accuracy": 0.45218,
-        "ece": 0.01609
+        "log_loss": 1.04751,
+        "brier": 0.63183,
+        "rps": 0.21626,
+        "accuracy": 0.45125,
+        "ece": 0.0166
       },
       "market_prop": {
         "n": 1077,
@@ -1058,32 +1058,32 @@
       },
       "blend_cal": {
         "n": 1077,
-        "log_loss": 1.03854,
-        "brier": 0.62594,
-        "rps": 0.21341,
+        "log_loss": 1.03864,
+        "brier": 0.62601,
+        "rps": 0.21343,
         "accuracy": 0.46147,
-        "ece": 0.02231
+        "ece": 0.02849
       },
       "betting_shrunk_edge5": {
-        "n_bets": 619,
-        "wins": 176,
-        "win_rate_pct": 28.43,
-        "profit_units": -61.21,
-        "yield_pct": -9.89
+        "n_bets": 604,
+        "wins": 172,
+        "win_rate_pct": 28.48,
+        "profit_units": -57.46,
+        "yield_pct": -9.51
       },
       "betting_cal_edge5": {
-        "n_bets": 638,
-        "wins": 186,
-        "win_rate_pct": 29.15,
-        "profit_units": -41.93,
-        "yield_pct": -6.57
+        "n_bets": 616,
+        "wins": 176,
+        "win_rate_pct": 28.57,
+        "profit_units": -47.9,
+        "yield_pct": -7.78
       },
       "betting_blend_edge5": {
-        "n_bets": 225,
-        "wins": 70,
-        "win_rate_pct": 31.11,
-        "profit_units": -4.98,
-        "yield_pct": -2.21
+        "n_bets": 201,
+        "wins": 60,
+        "win_rate_pct": 29.85,
+        "profit_units": -12.59,
+        "yield_pct": -6.26
       }
     },
     "E2": {
@@ -1092,27 +1092,27 @@
       "retrains": 70,
       "converged": 70,
       "last_params": {
-        "mu": 0.1023,
-        "home_adv": 0.2312,
-        "rho": 0.0328,
-        "temperature": 0.9577,
+        "mu": 0.1078,
+        "home_adv": 0.229,
+        "rho": 0.0302,
+        "temperature": 0.9611,
         "blend_weight_model": 0.0
       },
       "model_shrunk": {
         "n": 1077,
-        "log_loss": 1.03204,
-        "brier": 0.61896,
-        "rps": 0.21634,
-        "accuracy": 0.48561,
-        "ece": 0.02629
+        "log_loss": 1.03256,
+        "brier": 0.61909,
+        "rps": 0.21637,
+        "accuracy": 0.48468,
+        "ece": 0.02684
       },
       "model_cal": {
         "n": 1077,
-        "log_loss": 1.03272,
-        "brier": 0.61938,
-        "rps": 0.21643,
-        "accuracy": 0.48561,
-        "ece": 0.02133
+        "log_loss": 1.0333,
+        "brier": 0.61955,
+        "rps": 0.21649,
+        "accuracy": 0.48468,
+        "ece": 0.02425
       },
       "market_prop": {
         "n": 1077,
@@ -1132,32 +1132,32 @@
       },
       "blend_cal": {
         "n": 1077,
-        "log_loss": 1.01389,
+        "log_loss": 1.01387,
         "brier": 0.60673,
-        "rps": 0.21117,
+        "rps": 0.21116,
         "accuracy": 0.49954,
-        "ece": 0.01927
+        "ece": 0.01825
       },
       "betting_shrunk_edge5": {
-        "n_bets": 591,
-        "wins": 164,
-        "win_rate_pct": 27.75,
-        "profit_units": -86.08,
-        "yield_pct": -14.57
+        "n_bets": 585,
+        "wins": 162,
+        "win_rate_pct": 27.69,
+        "profit_units": -80.45,
+        "yield_pct": -13.75
       },
       "betting_cal_edge5": {
-        "n_bets": 600,
-        "wins": 168,
-        "win_rate_pct": 28.0,
-        "profit_units": -86.95,
-        "yield_pct": -14.49
+        "n_bets": 586,
+        "wins": 161,
+        "win_rate_pct": 27.47,
+        "profit_units": -86.66,
+        "yield_pct": -14.79
       },
       "betting_blend_edge5": {
-        "n_bets": 3,
+        "n_bets": 4,
         "wins": 1,
-        "win_rate_pct": 33.33,
-        "profit_units": -1.3,
-        "yield_pct": -43.33
+        "win_rate_pct": 25.0,
+        "profit_units": -2.3,
+        "yield_pct": -57.5
       }
     },
     "F1": {
@@ -1166,27 +1166,27 @@
       "retrains": 66,
       "converged": 66,
       "last_params": {
-        "mu": 0.2215,
-        "home_adv": 0.2156,
-        "rho": -0.022,
-        "temperature": 0.8989,
+        "mu": 0.236,
+        "home_adv": 0.2122,
+        "rho": -0.0327,
+        "temperature": 0.8863,
         "blend_weight_model": 0.0
       },
       "model_shrunk": {
         "n": 597,
-        "log_loss": 0.99222,
-        "brier": 0.59148,
-        "rps": 0.20859,
-        "accuracy": 0.52261,
-        "ece": 0.04952
+        "log_loss": 0.99195,
+        "brier": 0.5911,
+        "rps": 0.20842,
+        "accuracy": 0.51926,
+        "ece": 0.04813
       },
       "model_cal": {
         "n": 597,
-        "log_loss": 0.99322,
-        "brier": 0.59239,
-        "rps": 0.20899,
-        "accuracy": 0.52261,
-        "ece": 0.04056
+        "log_loss": 0.9928,
+        "brier": 0.59192,
+        "rps": 0.20874,
+        "accuracy": 0.51926,
+        "ece": 0.03952
       },
       "market_prop": {
         "n": 597,
@@ -1207,24 +1207,24 @@
       "blend_cal": {
         "n": 597,
         "log_loss": 0.96896,
-        "brier": 0.57567,
-        "rps": 0.20202,
+        "brier": 0.57568,
+        "rps": 0.20203,
         "accuracy": 0.53936,
-        "ece": 0.02729
+        "ece": 0.02741
       },
       "betting_shrunk_edge5": {
-        "n_bets": 420,
+        "n_bets": 422,
         "wins": 100,
-        "win_rate_pct": 23.81,
-        "profit_units": -37.05,
-        "yield_pct": -8.82
+        "win_rate_pct": 23.7,
+        "profit_units": -33.85,
+        "yield_pct": -8.02
       },
       "betting_cal_edge5": {
         "n_bets": 411,
-        "wins": 109,
-        "win_rate_pct": 26.52,
-        "profit_units": -44.33,
-        "yield_pct": -10.79
+        "wins": 108,
+        "win_rate_pct": 26.28,
+        "profit_units": -39.85,
+        "yield_pct": -9.7
       },
       "betting_blend_edge5": {
         "n_bets": 2,
@@ -1240,27 +1240,27 @@
       "retrains": 67,
       "converged": 67,
       "last_params": {
-        "mu": 0.162,
-        "home_adv": 0.1699,
-        "rho": -0.0148,
-        "temperature": 1.2571,
+        "mu": 0.1585,
+        "home_adv": 0.1733,
+        "rho": -0.0216,
+        "temperature": 1.2723,
         "blend_weight_model": 0.0
       },
       "model_shrunk": {
         "n": 644,
-        "log_loss": 1.06449,
-        "brier": 0.64083,
-        "rps": 0.22178,
-        "accuracy": 0.46118,
-        "ece": 0.03969
+        "log_loss": 1.06519,
+        "brier": 0.64092,
+        "rps": 0.22184,
+        "accuracy": 0.46584,
+        "ece": 0.02437
       },
       "model_cal": {
         "n": 644,
-        "log_loss": 1.06534,
-        "brier": 0.64129,
-        "rps": 0.22219,
-        "accuracy": 0.46118,
-        "ece": 0.04284
+        "log_loss": 1.06612,
+        "brier": 0.64179,
+        "rps": 0.22248,
+        "accuracy": 0.46584,
+        "ece": 0.04436
       },
       "market_prop": {
         "n": 644,
@@ -1280,31 +1280,31 @@
       },
       "blend_cal": {
         "n": 644,
-        "log_loss": 1.03991,
-        "brier": 0.62442,
-        "rps": 0.21522,
-        "accuracy": 0.4736,
-        "ece": 0.02929
+        "log_loss": 1.04008,
+        "brier": 0.62451,
+        "rps": 0.21527,
+        "accuracy": 0.47205,
+        "ece": 0.0292
       },
       "betting_shrunk_edge5": {
-        "n_bets": 386,
-        "wins": 105,
-        "win_rate_pct": 27.2,
-        "profit_units": -58.56,
-        "yield_pct": -15.17
+        "n_bets": 383,
+        "wins": 107,
+        "win_rate_pct": 27.94,
+        "profit_units": -48.11,
+        "yield_pct": -12.56
       },
       "betting_cal_edge5": {
-        "n_bets": 385,
-        "wins": 99,
-        "win_rate_pct": 25.71,
-        "profit_units": -53.59,
-        "yield_pct": -13.92
+        "n_bets": 380,
+        "wins": 98,
+        "win_rate_pct": 25.79,
+        "profit_units": -41.6,
+        "yield_pct": -10.95
       },
       "betting_blend_edge5": {
-        "n_bets": 1,
+        "n_bets": 2,
         "wins": 0,
         "win_rate_pct": 0.0,
-        "profit_units": -1.0,
+        "profit_units": -2.0,
         "yield_pct": -100.0
       }
     },
@@ -1314,27 +1314,27 @@
       "retrains": 64,
       "converged": 64,
       "last_params": {
-        "mu": 0.0559,
-        "home_adv": 0.1564,
-        "rho": -0.1506,
-        "temperature": 0.8733,
-        "blend_weight_model": 0.4324
+        "mu": 0.0628,
+        "home_adv": 0.155,
+        "rho": -0.1571,
+        "temperature": 0.8754,
+        "blend_weight_model": 0.4499
       },
       "model_shrunk": {
         "n": 461,
-        "log_loss": 0.97003,
-        "brier": 0.57609,
-        "rps": 0.19557,
+        "log_loss": 0.96909,
+        "brier": 0.57559,
+        "rps": 0.19536,
         "accuracy": 0.53145,
-        "ece": 0.06039
+        "ece": 0.05397
       },
       "model_cal": {
         "n": 461,
-        "log_loss": 0.97162,
-        "brier": 0.57772,
-        "rps": 0.19611,
+        "log_loss": 0.97078,
+        "brier": 0.5773,
+        "rps": 0.19593,
         "accuracy": 0.53145,
-        "ece": 0.05549
+        "ece": 0.04624
       },
       "market_prop": {
         "n": 461,
@@ -1354,32 +1354,32 @@
       },
       "blend_cal": {
         "n": 461,
-        "log_loss": 0.96612,
-        "brier": 0.57512,
-        "rps": 0.19491,
+        "log_loss": 0.96567,
+        "brier": 0.57486,
+        "rps": 0.1948,
         "accuracy": 0.51844,
-        "ece": 0.04851
+        "ece": 0.0456
       },
       "betting_shrunk_edge5": {
-        "n_bets": 330,
-        "wins": 76,
-        "win_rate_pct": 23.03,
-        "profit_units": 11.52,
-        "yield_pct": 3.49
+        "n_bets": 328,
+        "wins": 71,
+        "win_rate_pct": 21.65,
+        "profit_units": -0.14,
+        "yield_pct": -0.04
       },
       "betting_cal_edge5": {
-        "n_bets": 308,
-        "wins": 75,
-        "win_rate_pct": 24.35,
-        "profit_units": 13.98,
-        "yield_pct": 4.54
+        "n_bets": 298,
+        "wins": 72,
+        "win_rate_pct": 24.16,
+        "profit_units": 14.38,
+        "yield_pct": 4.83
       },
       "betting_blend_edge5": {
-        "n_bets": 94,
-        "wins": 19,
-        "win_rate_pct": 20.21,
-        "profit_units": -22.65,
-        "yield_pct": -24.1
+        "n_bets": 81,
+        "wins": 18,
+        "win_rate_pct": 22.22,
+        "profit_units": -13.95,
+        "yield_pct": -17.22
       }
     },
     "I1": {
@@ -1388,27 +1388,27 @@
       "retrains": 71,
       "converged": 71,
       "last_params": {
-        "mu": 0.1349,
+        "mu": 0.1497,
         "home_adv": 0.1071,
-        "rho": -0.0339,
-        "temperature": 0.7828,
+        "rho": -0.0368,
+        "temperature": 0.7716,
         "blend_weight_model": 0.0
       },
       "model_shrunk": {
         "n": 741,
-        "log_loss": 0.9815,
-        "brier": 0.58599,
-        "rps": 0.19577,
-        "accuracy": 0.52901,
-        "ece": 0.036
+        "log_loss": 0.98158,
+        "brier": 0.58604,
+        "rps": 0.19573,
+        "accuracy": 0.53441,
+        "ece": 0.04761
       },
       "model_cal": {
         "n": 741,
-        "log_loss": 0.97821,
-        "brier": 0.58439,
-        "rps": 0.19476,
-        "accuracy": 0.52901,
-        "ece": 0.03767
+        "log_loss": 0.97778,
+        "brier": 0.58417,
+        "rps": 0.19455,
+        "accuracy": 0.53441,
+        "ece": 0.04022
       },
       "market_prop": {
         "n": 741,
@@ -1428,25 +1428,25 @@
       },
       "blend_cal": {
         "n": 741,
-        "log_loss": 0.96386,
+        "log_loss": 0.96385,
         "brier": 0.57327,
-        "rps": 0.18968,
+        "rps": 0.18967,
         "accuracy": 0.53981,
-        "ece": 0.04226
+        "ece": 0.04763
       },
       "betting_shrunk_edge5": {
-        "n_bets": 481,
+        "n_bets": 485,
         "wins": 107,
-        "win_rate_pct": 22.25,
-        "profit_units": -37.18,
-        "yield_pct": -7.73
+        "win_rate_pct": 22.06,
+        "profit_units": -39.18,
+        "yield_pct": -8.08
       },
       "betting_cal_edge5": {
         "n_bets": 449,
-        "wins": 160,
-        "win_rate_pct": 35.63,
-        "profit_units": -8.64,
-        "yield_pct": -1.92
+        "wins": 156,
+        "win_rate_pct": 34.74,
+        "profit_units": -14.41,
+        "yield_pct": -3.21
       },
       "betting_blend_edge5": {
         "n_bets": 11,
@@ -1462,27 +1462,27 @@
       "retrains": 63,
       "converged": 63,
       "last_params": {
-        "mu": 0.0494,
-        "home_adv": 0.2757,
-        "rho": -0.1295,
-        "temperature": 0.984,
+        "mu": 0.0499,
+        "home_adv": 0.2774,
+        "rho": -0.1301,
+        "temperature": 0.9639,
         "blend_weight_model": 0.0
       },
       "model_shrunk": {
         "n": 741,
-        "log_loss": 1.05921,
-        "brier": 0.6392,
-        "rps": 0.20927,
-        "accuracy": 0.42645,
-        "ece": 0.04501
+        "log_loss": 1.05836,
+        "brier": 0.63842,
+        "rps": 0.20896,
+        "accuracy": 0.43185,
+        "ece": 0.04004
       },
       "model_cal": {
         "n": 741,
-        "log_loss": 1.06178,
-        "brier": 0.64097,
-        "rps": 0.2103,
-        "accuracy": 0.42645,
-        "ece": 0.0465
+        "log_loss": 1.06086,
+        "brier": 0.64023,
+        "rps": 0.20997,
+        "accuracy": 0.43185,
+        "ece": 0.04834
       },
       "market_prop": {
         "n": 741,
@@ -1502,25 +1502,25 @@
       },
       "blend_cal": {
         "n": 741,
-        "log_loss": 1.03158,
-        "brier": 0.61995,
+        "log_loss": 1.03155,
+        "brier": 0.61992,
         "rps": 0.20074,
-        "accuracy": 0.45479,
-        "ece": 0.0394
+        "accuracy": 0.45614,
+        "ece": 0.04211
       },
       "betting_shrunk_edge5": {
-        "n_bets": 390,
-        "wins": 88,
-        "win_rate_pct": 22.56,
-        "profit_units": -99.58,
-        "yield_pct": -25.53
+        "n_bets": 376,
+        "wins": 82,
+        "win_rate_pct": 21.81,
+        "profit_units": -97.22,
+        "yield_pct": -25.86
       },
       "betting_cal_edge5": {
-        "n_bets": 419,
+        "n_bets": 422,
         "wins": 82,
-        "win_rate_pct": 19.57,
-        "profit_units": -113.11,
-        "yield_pct": -27.0
+        "win_rate_pct": 19.43,
+        "profit_units": -115.56,
+        "yield_pct": -27.38
       },
       "betting_blend_edge5": {
         "n_bets": 2,
@@ -1536,27 +1536,27 @@
       "retrains": 74,
       "converged": 74,
       "last_params": {
-        "mu": 0.2098,
-        "home_adv": 0.23,
-        "rho": -0.0511,
-        "temperature": 1.1162,
+        "mu": 0.2115,
+        "home_adv": 0.2249,
+        "rho": -0.0499,
+        "temperature": 1.1226,
         "blend_weight_model": 0.0
       },
       "model_shrunk": {
         "n": 660,
-        "log_loss": 1.00888,
-        "brier": 0.60262,
-        "rps": 0.20877,
-        "accuracy": 0.50455,
-        "ece": 0.03078
+        "log_loss": 1.00903,
+        "brier": 0.6027,
+        "rps": 0.20879,
+        "accuracy": 0.5,
+        "ece": 0.03985
       },
       "model_cal": {
         "n": 660,
-        "log_loss": 1.0095,
-        "brier": 0.6029,
-        "rps": 0.20882,
-        "accuracy": 0.50455,
-        "ece": 0.03803
+        "log_loss": 1.00954,
+        "brier": 0.60289,
+        "rps": 0.2088,
+        "accuracy": 0.5,
+        "ece": 0.0456
       },
       "market_prop": {
         "n": 660,
@@ -1576,32 +1576,32 @@
       },
       "blend_cal": {
         "n": 660,
-        "log_loss": 0.988,
-        "brier": 0.58939,
-        "rps": 0.20227,
-        "accuracy": 0.52273,
-        "ece": 0.03312
+        "log_loss": 0.98803,
+        "brier": 0.58941,
+        "rps": 0.20228,
+        "accuracy": 0.52576,
+        "ece": 0.02687
       },
       "betting_shrunk_edge5": {
-        "n_bets": 342,
-        "wins": 111,
-        "win_rate_pct": 32.46,
-        "profit_units": -45.45,
-        "yield_pct": -13.29
+        "n_bets": 343,
+        "wins": 110,
+        "win_rate_pct": 32.07,
+        "profit_units": -53.87,
+        "yield_pct": -15.71
       },
       "betting_cal_edge5": {
-        "n_bets": 371,
-        "wins": 136,
-        "win_rate_pct": 36.66,
-        "profit_units": -50.49,
-        "yield_pct": -13.61
+        "n_bets": 373,
+        "wins": 132,
+        "win_rate_pct": 35.39,
+        "profit_units": -62.63,
+        "yield_pct": -16.79
       },
       "betting_blend_edge5": {
-        "n_bets": 69,
-        "wins": 28,
-        "win_rate_pct": 40.58,
-        "profit_units": -6.78,
-        "yield_pct": -9.83
+        "n_bets": 63,
+        "wins": 26,
+        "win_rate_pct": 41.27,
+        "profit_units": -5.92,
+        "yield_pct": -9.4
       }
     },
     "MOR": {
@@ -1610,27 +1610,27 @@
       "retrains": 56,
       "converged": 56,
       "last_params": {
-        "mu": 0.2656,
-        "home_adv": 0.2805,
-        "rho": -0.0126,
-        "temperature": 0.9283,
+        "mu": 0.2446,
+        "home_adv": 0.2768,
+        "rho": -0.0118,
+        "temperature": 0.9567,
         "blend_weight_model": 0.0
       },
       "model_shrunk": {
         "n": 465,
-        "log_loss": 0.9517,
-        "brier": 0.56285,
-        "rps": 0.20275,
-        "accuracy": 0.56559,
-        "ece": 0.05361
+        "log_loss": 0.95375,
+        "brier": 0.56432,
+        "rps": 0.20331,
+        "accuracy": 0.56344,
+        "ece": 0.04211
       },
       "model_cal": {
         "n": 465,
-        "log_loss": 0.95376,
-        "brier": 0.56426,
-        "rps": 0.20358,
-        "accuracy": 0.56559,
-        "ece": 0.04713
+        "log_loss": 0.95671,
+        "brier": 0.56615,
+        "rps": 0.2043,
+        "accuracy": 0.56344,
+        "ece": 0.0476
       },
       "market_prop": {
         "n": 465,
@@ -1650,25 +1650,25 @@
       },
       "blend_cal": {
         "n": 465,
-        "log_loss": 0.91606,
-        "brier": 0.53787,
-        "rps": 0.19195,
+        "log_loss": 0.91615,
+        "brier": 0.53795,
+        "rps": 0.19197,
         "accuracy": 0.56989,
-        "ece": 0.05158
+        "ece": 0.05404
       },
       "betting_shrunk_edge5": {
-        "n_bets": 277,
-        "wins": 79,
-        "win_rate_pct": 28.52,
-        "profit_units": -25.34,
-        "yield_pct": -9.15
+        "n_bets": 263,
+        "wins": 78,
+        "win_rate_pct": 29.66,
+        "profit_units": -15.72,
+        "yield_pct": -5.98
       },
       "betting_cal_edge5": {
-        "n_bets": 273,
-        "wins": 80,
-        "win_rate_pct": 29.3,
-        "profit_units": -36.45,
-        "yield_pct": -13.35
+        "n_bets": 262,
+        "wins": 76,
+        "win_rate_pct": 29.01,
+        "profit_units": -28.82,
+        "yield_pct": -11.0
       },
       "betting_blend_edge5": {
         "n_bets": 3,
@@ -1684,27 +1684,27 @@
       "retrains": 68,
       "converged": 68,
       "last_params": {
-        "mu": 0.244,
-        "home_adv": 0.2757,
-        "rho": -0.1043,
-        "temperature": 1.1192,
+        "mu": 0.2527,
+        "home_adv": 0.2789,
+        "rho": -0.1134,
+        "temperature": 1.1055,
         "blend_weight_model": 0.0
       },
       "model_shrunk": {
         "n": 597,
-        "log_loss": 0.98453,
-        "brier": 0.58587,
-        "rps": 0.19788,
-        "accuracy": 0.51926,
-        "ece": 0.0413
+        "log_loss": 0.98332,
+        "brier": 0.58497,
+        "rps": 0.19745,
+        "accuracy": 0.52094,
+        "ece": 0.05838
       },
       "model_cal": {
         "n": 597,
-        "log_loss": 0.98495,
-        "brier": 0.58596,
-        "rps": 0.19829,
-        "accuracy": 0.51926,
-        "ece": 0.03638
+        "log_loss": 0.98402,
+        "brier": 0.58525,
+        "rps": 0.19791,
+        "accuracy": 0.52094,
+        "ece": 0.05413
       },
       "market_prop": {
         "n": 597,
@@ -1724,25 +1724,25 @@
       },
       "blend_cal": {
         "n": 597,
-        "log_loss": 0.96749,
+        "log_loss": 0.9675,
         "brier": 0.57456,
-        "rps": 0.19276,
-        "accuracy": 0.53266,
-        "ece": 0.03706
+        "rps": 0.19275,
+        "accuracy": 0.53099,
+        "ece": 0.03784
       },
       "betting_shrunk_edge5": {
-        "n_bets": 329,
-        "wins": 89,
-        "win_rate_pct": 27.05,
-        "profit_units": -26.74,
-        "yield_pct": -8.13
+        "n_bets": 318,
+        "wins": 85,
+        "win_rate_pct": 26.73,
+        "profit_units": -21.04,
+        "yield_pct": -6.62
       },
       "betting_cal_edge5": {
-        "n_bets": 355,
-        "wins": 87,
-        "win_rate_pct": 24.51,
-        "profit_units": -22.8,
-        "yield_pct": -6.42
+        "n_bets": 345,
+        "wins": 82,
+        "win_rate_pct": 23.77,
+        "profit_units": -27.09,
+        "yield_pct": -7.85
       },
       "betting_blend_edge5": {
         "n_bets": 7,
@@ -1758,27 +1758,27 @@
       "retrains": 69,
       "converged": 69,
       "last_params": {
-        "mu": 0.1152,
-        "home_adv": 0.211,
-        "rho": 0.0333,
-        "temperature": 0.8517,
-        "blend_weight_model": 0.1885
+        "mu": 0.1188,
+        "home_adv": 0.2132,
+        "rho": 0.0373,
+        "temperature": 0.8462,
+        "blend_weight_model": 0.1619
       },
       "model_shrunk": {
         "n": 597,
-        "log_loss": 0.93366,
-        "brier": 0.55202,
-        "rps": 0.18002,
-        "accuracy": 0.55109,
-        "ece": 0.04668
+        "log_loss": 0.93435,
+        "brier": 0.55245,
+        "rps": 0.18023,
+        "accuracy": 0.54606,
+        "ece": 0.04479
       },
       "model_cal": {
         "n": 597,
-        "log_loss": 0.93946,
-        "brier": 0.55546,
-        "rps": 0.18096,
-        "accuracy": 0.55109,
-        "ece": 0.04237
+        "log_loss": 0.93925,
+        "brier": 0.55551,
+        "rps": 0.18101,
+        "accuracy": 0.54606,
+        "ece": 0.04585
       },
       "market_prop": {
         "n": 597,
@@ -1798,32 +1798,32 @@
       },
       "blend_cal": {
         "n": 597,
-        "log_loss": 0.92766,
-        "brier": 0.54915,
-        "rps": 0.17896,
+        "log_loss": 0.92702,
+        "brier": 0.54878,
+        "rps": 0.17884,
         "accuracy": 0.55611,
-        "ece": 0.05422
+        "ece": 0.06189
       },
       "betting_shrunk_edge5": {
-        "n_bets": 336,
-        "wins": 79,
-        "win_rate_pct": 23.51,
-        "profit_units": -37.01,
-        "yield_pct": -11.01
+        "n_bets": 340,
+        "wins": 80,
+        "win_rate_pct": 23.53,
+        "profit_units": -21.06,
+        "yield_pct": -6.19
       },
       "betting_cal_edge5": {
-        "n_bets": 321,
-        "wins": 96,
-        "win_rate_pct": 29.91,
-        "profit_units": -58.8,
-        "yield_pct": -18.32
+        "n_bets": 311,
+        "wins": 89,
+        "win_rate_pct": 28.62,
+        "profit_units": -65.41,
+        "yield_pct": -21.03
       },
       "betting_blend_edge5": {
-        "n_bets": 42,
-        "wins": 18,
-        "win_rate_pct": 42.86,
-        "profit_units": -0.81,
-        "yield_pct": -1.93
+        "n_bets": 31,
+        "wins": 16,
+        "win_rate_pct": 51.61,
+        "profit_units": 5.21,
+        "yield_pct": 16.81
       }
     },
     "SC0": {
@@ -1832,27 +1832,27 @@
       "retrains": 66,
       "converged": 66,
       "last_params": {
-        "mu": 0.1413,
-        "home_adv": 0.304,
-        "rho": -0.0326,
-        "temperature": 1.0541,
+        "mu": 0.1474,
+        "home_adv": 0.301,
+        "rho": -0.0293,
+        "temperature": 1.0441,
         "blend_weight_model": 0.0
       },
       "model_shrunk": {
         "n": 445,
-        "log_loss": 0.98086,
-        "brier": 0.58276,
-        "rps": 0.2021,
-        "accuracy": 0.54157,
-        "ece": 0.04388
+        "log_loss": 0.9796,
+        "brier": 0.58185,
+        "rps": 0.20168,
+        "accuracy": 0.55056,
+        "ece": 0.03813
       },
       "model_cal": {
         "n": 445,
-        "log_loss": 0.98285,
-        "brier": 0.58411,
-        "rps": 0.20285,
-        "accuracy": 0.54157,
-        "ece": 0.05091
+        "log_loss": 0.98178,
+        "brier": 0.58332,
+        "rps": 0.20247,
+        "accuracy": 0.55056,
+        "ece": 0.04816
       },
       "market_prop": {
         "n": 445,
@@ -1872,25 +1872,25 @@
       },
       "blend_cal": {
         "n": 445,
-        "log_loss": 0.96545,
-        "brier": 0.57178,
-        "rps": 0.19713,
+        "log_loss": 0.96555,
+        "brier": 0.57184,
+        "rps": 0.19716,
         "accuracy": 0.53708,
-        "ece": 0.04573
+        "ece": 0.04799
       },
       "betting_shrunk_edge5": {
-        "n_bets": 240,
-        "wins": 58,
-        "win_rate_pct": 24.17,
-        "profit_units": -29.68,
-        "yield_pct": -12.37
+        "n_bets": 237,
+        "wins": 60,
+        "win_rate_pct": 25.32,
+        "profit_units": -17.28,
+        "yield_pct": -7.29
       },
       "betting_cal_edge5": {
-        "n_bets": 244,
-        "wins": 56,
-        "win_rate_pct": 22.95,
-        "profit_units": -24.6,
-        "yield_pct": -10.08
+        "n_bets": 241,
+        "wins": 55,
+        "win_rate_pct": 22.82,
+        "profit_units": -31.18,
+        "yield_pct": -12.94
       },
       "betting_blend_edge5": {
         "n_bets": 0,
@@ -1906,27 +1906,27 @@
       "retrains": 70,
       "converged": 70,
       "last_params": {
-        "mu": 0.1537,
-        "home_adv": 0.2895,
-        "rho": 0.0159,
-        "temperature": 0.8723,
+        "mu": 0.1634,
+        "home_adv": 0.2928,
+        "rho": 0.0178,
+        "temperature": 0.8553,
         "blend_weight_model": 0.0
       },
       "model_shrunk": {
         "n": 741,
-        "log_loss": 0.9764,
-        "brier": 0.57937,
-        "rps": 0.19908,
-        "accuracy": 0.52901,
-        "ece": 0.04214
+        "log_loss": 0.97577,
+        "brier": 0.57888,
+        "rps": 0.19885,
+        "accuracy": 0.52497,
+        "ece": 0.04658
       },
       "model_cal": {
         "n": 741,
-        "log_loss": 0.97793,
-        "brier": 0.57998,
-        "rps": 0.19937,
-        "accuracy": 0.52901,
-        "ece": 0.04321
+        "log_loss": 0.97675,
+        "brier": 0.5791,
+        "rps": 0.19896,
+        "accuracy": 0.52497,
+        "ece": 0.04144
       },
       "market_prop": {
         "n": 741,
@@ -1947,24 +1947,24 @@
       "blend_cal": {
         "n": 741,
         "log_loss": 0.95419,
-        "brier": 0.56444,
+        "brier": 0.56445,
         "rps": 0.19247,
-        "accuracy": 0.54791,
-        "ece": 0.05114
+        "accuracy": 0.54656,
+        "ece": 0.05067
       },
       "betting_shrunk_edge5": {
-        "n_bets": 469,
-        "wins": 109,
-        "win_rate_pct": 23.24,
-        "profit_units": -77.55,
-        "yield_pct": -16.54
+        "n_bets": 479,
+        "wins": 103,
+        "win_rate_pct": 21.5,
+        "profit_units": -98.42,
+        "yield_pct": -20.55
       },
       "betting_cal_edge5": {
-        "n_bets": 454,
-        "wins": 131,
-        "win_rate_pct": 28.85,
-        "profit_units": -84.52,
-        "yield_pct": -18.62
+        "n_bets": 459,
+        "wins": 132,
+        "win_rate_pct": 28.76,
+        "profit_units": -91.8,
+        "yield_pct": -20.0
       },
       "betting_blend_edge5": {
         "n_bets": 3,
@@ -1980,27 +1980,27 @@
       "retrains": 79,
       "converged": 79,
       "last_params": {
-        "mu": 0.0566,
-        "home_adv": 0.2498,
-        "rho": -0.0044,
-        "temperature": 0.9967,
+        "mu": 0.0479,
+        "home_adv": 0.2482,
+        "rho": -0.0052,
+        "temperature": 0.9915,
         "blend_weight_model": 0.0
       },
       "model_shrunk": {
         "n": 901,
-        "log_loss": 1.04628,
-        "brier": 0.62883,
-        "rps": 0.21751,
-        "accuracy": 0.47947,
-        "ece": 0.01671
+        "log_loss": 1.04624,
+        "brier": 0.62879,
+        "rps": 0.21744,
+        "accuracy": 0.48058,
+        "ece": 0.02137
       },
       "model_cal": {
         "n": 901,
-        "log_loss": 1.04874,
-        "brier": 0.63063,
-        "rps": 0.21844,
-        "accuracy": 0.47947,
-        "ece": 0.02809
+        "log_loss": 1.04896,
+        "brier": 0.63077,
+        "rps": 0.21847,
+        "accuracy": 0.48058,
+        "ece": 0.03386
       },
       "market_prop": {
         "n": 901,
@@ -2020,25 +2020,25 @@
       },
       "blend_cal": {
         "n": 901,
-        "log_loss": 1.01828,
-        "brier": 0.61037,
-        "rps": 0.20895,
-        "accuracy": 0.49834,
-        "ece": 0.01807
+        "log_loss": 1.0184,
+        "brier": 0.61045,
+        "rps": 0.20898,
+        "accuracy": 0.49723,
+        "ece": 0.01801
       },
       "betting_shrunk_edge5": {
-        "n_bets": 527,
-        "wins": 123,
-        "win_rate_pct": 23.34,
-        "profit_units": -95.37,
-        "yield_pct": -18.1
+        "n_bets": 513,
+        "wins": 122,
+        "win_rate_pct": 23.78,
+        "profit_units": -84.44,
+        "yield_pct": -16.46
       },
       "betting_cal_edge5": {
-        "n_bets": 550,
-        "wins": 120,
-        "win_rate_pct": 21.82,
-        "profit_units": -116.55,
-        "yield_pct": -21.19
+        "n_bets": 526,
+        "wins": 116,
+        "win_rate_pct": 22.05,
+        "profit_units": -102.82,
+        "yield_pct": -19.55
       },
       "betting_blend_edge5": {
         "n_bets": 4,
@@ -2054,27 +2054,27 @@
       "retrains": 74,
       "converged": 74,
       "last_params": {
-        "mu": 0.1517,
-        "home_adv": 0.2328,
-        "rho": -0.1774,
-        "temperature": 0.7671,
-        "blend_weight_model": 0.0832
+        "mu": 0.1412,
+        "home_adv": 0.2364,
+        "rho": -0.1761,
+        "temperature": 0.7568,
+        "blend_weight_model": 0.0944
       },
       "model_shrunk": {
         "n": 669,
-        "log_loss": 0.9692,
-        "brier": 0.57736,
-        "rps": 0.19321,
-        "accuracy": 0.52167,
-        "ece": 0.0648
+        "log_loss": 0.96884,
+        "brier": 0.57714,
+        "rps": 0.19311,
+        "accuracy": 0.5157,
+        "ece": 0.06564
       },
       "model_cal": {
         "n": 669,
-        "log_loss": 0.96623,
-        "brier": 0.57528,
-        "rps": 0.19209,
-        "accuracy": 0.52167,
-        "ece": 0.06796
+        "log_loss": 0.96522,
+        "brier": 0.57477,
+        "rps": 0.19181,
+        "accuracy": 0.5157,
+        "ece": 0.05732
       },
       "market_prop": {
         "n": 669,
@@ -2094,32 +2094,32 @@
       },
       "blend_cal": {
         "n": 669,
-        "log_loss": 0.94295,
-        "brier": 0.55833,
-        "rps": 0.18356,
+        "log_loss": 0.94286,
+        "brier": 0.5583,
+        "rps": 0.18355,
         "accuracy": 0.56801,
-        "ece": 0.03399
+        "ece": 0.0324
       },
       "betting_shrunk_edge5": {
-        "n_bets": 376,
+        "n_bets": 379,
         "wins": 85,
-        "win_rate_pct": 22.61,
-        "profit_units": -47.9,
-        "yield_pct": -12.74
+        "win_rate_pct": 22.43,
+        "profit_units": -45.88,
+        "yield_pct": -12.11
       },
       "betting_cal_edge5": {
-        "n_bets": 398,
-        "wins": 148,
-        "win_rate_pct": 37.19,
-        "profit_units": -12.09,
-        "yield_pct": -3.04
+        "n_bets": 399,
+        "wins": 147,
+        "win_rate_pct": 36.84,
+        "profit_units": -28.77,
+        "yield_pct": -7.21
       },
       "betting_blend_edge5": {
-        "n_bets": 34,
+        "n_bets": 38,
         "wins": 18,
-        "win_rate_pct": 52.94,
-        "profit_units": 0.27,
-        "yield_pct": 0.79
+        "win_rate_pct": 47.37,
+        "profit_units": -3.48,
+        "yield_pct": -9.16
       }
     },
     "USA": {
@@ -2128,10 +2128,10 @@
       "retrains": 68,
       "converged": 68,
       "last_params": {
-        "mu": 0.2946,
-        "home_adv": 0.2479,
-        "rho": 0.0007,
-        "temperature": 1.246,
+        "mu": 0.2925,
+        "home_adv": 0.2475,
+        "rho": 0.0029,
+        "temperature": 1.2508,
         "blend_weight_model": 0.0
       },
       "model_shrunk": {
@@ -2140,15 +2140,15 @@
         "brier": 0.62961,
         "rps": 0.22202,
         "accuracy": 0.48604,
-        "ece": 0.03004
+        "ece": 0.03472
       },
       "model_cal": {
         "n": 1039,
-        "log_loss": 1.04795,
-        "brier": 0.62996,
+        "log_loss": 1.04799,
+        "brier": 0.63,
         "rps": 0.22207,
         "accuracy": 0.48604,
-        "ece": 0.05104
+        "ece": 0.05093
       },
       "market_prop": {
         "n": 1039,
@@ -2168,32 +2168,32 @@
       },
       "blend_cal": {
         "n": 1039,
-        "log_loss": 1.02244,
-        "brier": 0.61215,
-        "rps": 0.2136,
+        "log_loss": 1.02245,
+        "brier": 0.61216,
+        "rps": 0.21359,
         "accuracy": 0.50144,
-        "ece": 0.02282
+        "ece": 0.02261
       },
       "betting_shrunk_edge5": {
-        "n_bets": 613,
-        "wins": 178,
-        "win_rate_pct": 29.04,
-        "profit_units": -92.3,
-        "yield_pct": -15.06
+        "n_bets": 611,
+        "wins": 177,
+        "win_rate_pct": 28.97,
+        "profit_units": -96.38,
+        "yield_pct": -15.77
       },
       "betting_cal_edge5": {
-        "n_bets": 659,
-        "wins": 159,
-        "win_rate_pct": 24.13,
-        "profit_units": -102.12,
-        "yield_pct": -15.5
+        "n_bets": 652,
+        "wins": 166,
+        "win_rate_pct": 25.46,
+        "profit_units": -69.71,
+        "yield_pct": -10.69
       },
       "betting_blend_edge5": {
-        "n_bets": 11,
+        "n_bets": 13,
         "wins": 3,
-        "win_rate_pct": 27.27,
-        "profit_units": -1.06,
-        "yield_pct": -9.64
+        "win_rate_pct": 23.08,
+        "profit_units": -3.06,
+        "yield_pct": -23.54
       }
     }
   }
