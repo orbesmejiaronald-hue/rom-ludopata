@@ -3,6 +3,7 @@ import os
 import tempfile
 import unittest
 
+os.environ["DEVICE_AUTH_ENABLED"] = "true"
 os.environ["DEVICE_AUTH_LOCAL"] = "true"
 os.environ["ADMIN_KEY"] = "test-admin-secret"
 _tmp_db = tempfile.NamedTemporaryFile(suffix=".db", delete=False)

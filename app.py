@@ -32,6 +32,10 @@ def enforce_device_access():
     if path in ("/health", "/admin", "/service-worker.js", "/manifest.json") or path.startswith("/static/") or path.startswith("/api/admin/"):
         return None
 
+    # Acceso abierto para cualquier dispositivo salvo que DEVICE_AUTH_ENABLED=true esté activo
+    if os.environ.get("DEVICE_AUTH_ENABLED", "false").lower() != "true":
+        return None
+
     # En pruebas locales sin cabecera X-Device-Id ni entorno Render, no bloquear test_client()
     is_local_test = (
         not os.environ.get("RENDER")
