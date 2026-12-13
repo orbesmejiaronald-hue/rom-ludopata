@@ -61,7 +61,7 @@ class GeminiClient:
         import time
         import random
 
-        candidate_models = ["gemini-3.5-flash-lite", "gemini-3.5-flash", "gemini-3.8-flash"]
+        candidate_models = ["gemini-3.1-flash-lite", "gemini-3.5-flash-lite", "gemini-3.5-flash", "gemini-3.8-flash"]
         max_retries = 3
         
         for attempt in range(max_retries):
@@ -121,7 +121,7 @@ class GeminiClient:
 
         import time
         import random
-        candidate_models = ["gemini-3.5-flash-lite", "gemini-3.5-flash", "gemini-3.8-flash"]
+        candidate_models = ["gemini-3.1-flash-lite", "gemini-3.5-flash-lite", "gemini-3.5-flash", "gemini-3.8-flash"]
         max_retries = 3
         
         for attempt in range(max_retries):
