@@ -11,7 +11,7 @@ class DataCollector:
             "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/115.0.0.0 Safari/537.36"
         }
 
-    def search_duckduckgo(self, query: str, max_results: int = 4):
+    def search_duckduckgo(self, query: str, max_results: int = 4, timelimit: str = None):
         """
         Busca en DuckDuckGo usando la librería moderna DDGS. Cero bloqueos y respuesta ultra rápida.
         """
@@ -23,7 +23,10 @@ class DataCollector:
                 from duckduckgo_search import DDGS
 
             with DDGS() as ddgs:
-                raw_results = list(ddgs.text(query, max_results=max_results))
+                kwargs = {"max_results": max_results}
+                if timelimit:
+                    kwargs["timelimit"] = timelimit
+                raw_results = list(ddgs.text(query, **kwargs))
                 if raw_results:
                     formatted_results = []
                     for item in raw_results:
@@ -78,12 +81,12 @@ class DataCollector:
             live_match = {}
         
         queries = {
-            "flashscore_data": (f"{match_query} futbol flashscore alineaciones", 4),
-            "match_info": (f"{match_query} ultimos partidos resultados estadisticas", 4),
-            "lineups": (f"{match_query} alineaciones titulares bajas", 4),
-            "referee": (f"{match_query} arbitro designado", 3),
-            "stadium_weather": (f"{match_query} estadio clima pronostico", 3),
-            "player_rumors": (f"{match_query} lesionados noticias bajas", 3)
+            "flashscore_data": (f"{match_query} futbol flashscore alineaciones", 4, "w"),
+            "match_info": (f"{match_query} ultimos partidos resultados estadisticas", 4, None),
+            "lineups": (f"{match_query} alineaciones titulares bajas", 4, "w"),
+            "referee": (f"{match_query} arbitro designado", 3, "w"),
+            "stadium_weather": (f"{match_query} estadio clima pronostico", 3, "m"),
+            "player_rumors": (f"{match_query} lesionados noticias bajas", 3, "w")
         }
         
         search_results = {}
@@ -91,7 +94,7 @@ class DataCollector:
         print("[DataCollector] Lanzando búsquedas en vivo de alta precisión en Flashscore, SofaScore y UEFA...")
         with concurrent.futures.ThreadPoolExecutor(max_workers=3) as executor:
             futures = {
-                executor.submit(self.search_duckduckgo, q[0], q[1]): key 
+                executor.submit(self.search_duckduckgo, q[0], q[1], q[2]): key 
                 for key, q in queries.items()
             }
             for future in concurrent.futures.as_completed(futures):

@@ -578,6 +578,71 @@ class DixonColesModel:
         }
 
 
+class SecondaryPoissonModel:
+    """Modelo Poisson L2 por fuerza de generación y concesión para Córners y Tarjetas."""
+
+    def __init__(self, phi: float = 0.0019, l2_reg: float = 5.0):
+        self.phi = float(phi)
+        self.l2_reg = float(l2_reg)
+        self.mu: float = 1.5
+        self.home_adv: float = 0.1
+        self.att: dict[str, float] = {}
+        self.con: dict[str, float] = {}
+
+    def fit(self, rows: list[tuple[str, str, float, float, float]]) -> None:
+        if len(rows) < 20:
+            return
+        teams = sorted({r[0] for r in rows} | {r[1] for r in rows})
+        nt = len(teams)
+        t2i = {t: i for i, t in enumerate(teams)}
+        hi = np.array([t2i[r[0]] for r in rows], dtype=np.int64)
+        ai = np.array([t2i[r[1]] for r in rows], dtype=np.int64)
+        yh = np.array([r[2] for r in rows], dtype=np.float64)
+        ya = np.array([r[3] for r in rows], dtype=np.float64)
+        w = np.array([math.exp(-self.phi * max(0.0, r[4])) for r in rows], dtype=np.float64)
+
+        x0 = np.zeros(2 * nt + 2, dtype=np.float64)
+        mh = max(float(np.average(yh, weights=w)), 0.5)
+        ma = max(float(np.average(ya, weights=w)), 0.5)
+        x0[2 * nt] = math.log(ma)
+        x0[2 * nt + 1] = math.log(mh / ma)
+        l2 = self.l2_reg
+
+        def nll_grad(p: np.ndarray) -> tuple[float, np.ndarray]:
+            att, con = p[:nt], p[nt : 2 * nt]
+            mu, hadv = p[2 * nt], p[2 * nt + 1]
+            eh = np.clip(mu + hadv + att[hi] + con[ai], -5.0, 5.0)
+            ea = np.clip(mu + att[ai] + con[hi], -5.0, 5.0)
+            lh, la = np.exp(eh), np.exp(ea)
+            ll = w * (yh * eh - lh + ya * ea - la)
+            deh, dea = w * (yh - lh), w * (ya - la)
+            ma_m, mc_m = np.mean(att), np.mean(con)
+            pen = 1e3 * (ma_m ** 2 + mc_m ** 2) + 0.5 * l2 * (np.sum(att ** 2) + np.sum(con ** 2))
+            g = np.zeros_like(p)
+            g[:nt] = -np.bincount(hi, weights=deh, minlength=nt) - np.bincount(ai, weights=dea, minlength=nt) + (2e3 / nt) * ma_m + l2 * att
+            g[nt : 2 * nt] = -np.bincount(ai, weights=deh, minlength=nt) - np.bincount(hi, weights=dea, minlength=nt) + (2e3 / nt) * mc_m + l2 * con
+            g[2 * nt] = -float(np.sum(deh) + np.sum(dea))
+            g[2 * nt + 1] = -float(np.sum(deh))
+            return -float(np.sum(ll)) + float(pen), g
+
+        bnds = [(-2.0, 2.0)] * (2 * nt) + [(-1.0, 3.0), (-1.0, 1.5)]
+        res = minimize(nll_grad, x0, method="L-BFGS-B", jac=True, bounds=bnds, options={"maxiter": 150})
+        p = res.x
+        att, con = p[:nt], p[nt : 2 * nt]
+        am, cm = float(np.mean(att)), float(np.mean(con))
+        att -= am
+        con -= cm
+        self.mu = float(p[2 * nt]) + am + cm
+        self.home_adv = float(p[2 * nt + 1])
+        self.att = {t: float(att[i]) for i, t in enumerate(teams)}
+        self.con = {t: float(con[i]) for i, t in enumerate(teams)}
+
+    def predict(self, home_norm: str, away_norm: str) -> tuple[float, float]:
+        lh = math.exp(max(-3.0, min(4.0, self.mu + self.home_adv + self.att.get(home_norm, 0.0) + self.con.get(away_norm, 0.0))))
+        la = math.exp(max(-3.0, min(4.0, self.mu + self.att.get(away_norm, 0.0) + self.con.get(home_norm, 0.0))))
+        return lh, la
+
+
 class LeagueModelManager:
     """Gestiona modelos Dixon-Coles MLE aislados por liga y estadísticas secundarias históricas."""
 
@@ -590,6 +655,7 @@ class LeagueModelManager:
         self._team_div_last_date: dict[str, dict[str, str]] = {}
         self._team_div_count: dict[tuple[str, str], int] = {}
         self._models: dict[str, DixonColesModel] = {}
+        self._sec_models: dict[str, tuple[Optional[SecondaryPoissonModel], Optional[SecondaryPoissonModel]]] = {}
         self._normalizer = DixonColesModel()
 
     def _ensure_loaded(self) -> None:
@@ -606,6 +672,7 @@ class LeagueModelManager:
         self._team_div_last_date.clear()
         self._team_div_count.clear()
         self._models.clear()
+        self._sec_models.clear()
 
         for m in raw_matches:
             div = m.get("div")
@@ -654,8 +721,44 @@ class LeagueModelManager:
         self._models[div] = model
         return model
 
+    def _get_secondary_models(self, div: str) -> tuple[Optional[SecondaryPoissonModel], Optional[SecondaryPoissonModel]]:
+        if div in self._sec_models:
+            return self._sec_models[div]
+        div_matches = self._matches_by_div.get(div, [])
+        ref_dt = datetime.now()
+        c_rows, k_rows = [], []
+        for m in div_matches:
+            h_n = self._normalizer.normalize_team(m.get("home", ""))
+            a_n = self._normalizer.normalize_team(m.get("away", ""))
+            if not h_n or not a_n:
+                continue
+            da = 0.0
+            if m.get("date"):
+                try:
+                    da = max(0.0, float((ref_dt - datetime.strptime(m["date"], "%Y-%m-%d")).days))
+                except ValueError:
+                    pass
+            if da > 730.0:
+                continue
+            hc, ac = m.get("home_corners"), m.get("away_corners")
+            if hc is not None and ac is not None:
+                c_rows.append((h_n, a_n, float(hc), float(ac), da))
+            if m.get("home_yellows") is not None and m.get("away_yellows") is not None:
+                hk = float((m.get("home_yellows") or 0) + (m.get("home_reds") or 0))
+                ak = float((m.get("away_yellows") or 0) + (m.get("away_reds") or 0))
+                k_rows.append((h_n, a_n, hk, ak, da))
+
+        c_mod = SecondaryPoissonModel(phi=self.phi, l2_reg=5.0) if len(c_rows) >= 30 else None
+        if c_mod:
+            c_mod.fit(c_rows)
+        k_mod = SecondaryPoissonModel(phi=self.phi, l2_reg=25.0) if len(k_rows) >= 30 else None
+        if k_mod:
+            k_mod.fit(k_rows)
+        self._sec_models[div] = (c_mod, k_mod)
+        return c_mod, k_mod
+
     def get_team_secondary_stats(self, div: str, local_team: str, visitor_team: str) -> Optional[dict]:
-        """Retorna medias históricas de corners y tarjetas si la liga tiene datos reales (varianza > 0)."""
+        """Retorna proyección ataque/defensa de córners y tarjetas si la liga tiene datos reales."""
         self._ensure_loaded()
         div_matches = self._matches_by_div.get(div, [])
         if not div_matches:
@@ -668,6 +771,19 @@ class LeagueModelManager:
 
         loc_norm = self._normalizer.normalize_team(local_team)
         vis_norm = self._normalizer.normalize_team(visitor_team)
+        c_mod, k_mod = self._get_secondary_models(div)
+        if c_mod and k_mod and loc_norm in c_mod.att and vis_norm in c_mod.att:
+            lc, vc = c_mod.predict(loc_norm, vis_norm)
+            lk, ak = k_mod.predict(loc_norm, vis_norm)
+            return {
+                "local_corners_mean": round(lc, 2),
+                "visitor_corners_mean": round(vc, 2),
+                "cards_mean": round(lk + ak, 2),
+                "sample_corners_local": self._team_div_count.get((loc_norm, div), 0),
+                "sample_corners_visitor": self._team_div_count.get((vis_norm, div), 0),
+                "model": "secondary_poisson_att_def",
+            }
+
         ordered = sorted(div_matches, key=lambda m: m.get("date", ""))
 
         loc_corners, vis_corners, loc_cards, vis_cards = [], [], [], []

@@ -146,7 +146,18 @@ Extrae los siguientes detalles precisos y devuélvelos únicamente en un formato
                 if key not in env_data or not env_data[key]:
                     env_data[key] = fallback_env[key]
                     
-            all_search_text = scraped_content + " " + referee_text + " " + stadium_text
+            # Priorizar árbitro oficial de ESPN si llegó en raw_data["referee"][0]
+            espn_ref = None
+            for line in raw_data.get("referee", []):
+                if isinstance(line, str) and line.startswith("Árbitro Oficial:"):
+                    cand = line.split(":", 1)[1].strip()
+                    if cand and cand.lower() not in ("no especificado", "desconocido", "n/a"):
+                        espn_ref = cand
+                        break
+            if espn_ref:
+                env_data["arbitro_nombre"] = espn_ref
+
+            all_search_text = referee_text + " " + stadium_text
             import re
             
             # Patrón universal multilingüe para Árbitro
@@ -156,7 +167,7 @@ Extrae los siguientes detalles precisos y devuélvelos únicamente en un formato
             stad_pattern = r"\b(?:Stadion|Estadio|Estádio|Stadium|Arena|Stadio|Stade|Park|Ground|Field|Complejo|Sportpark)\s+[A-ZÁÉÍÓÚÑ0-9\-\']+(?:\s+[A-ZÁÉÍÓÚÑa-záéíóúñ0-9\-\']+){0,3}\b|\b[A-ZÁÉÍÓÚÑ0-9\-\']+(?:\s+[A-ZÁÉÍÓÚÑa-záéíóúñ0-9\-\']+){0,3}\s+(?:Stadion|Estadio|Estádio|Stadium|Arena|Stadio|Stade|Park|Ground|Field)\b"
 
             if env_data.get("arbitro_nombre") in ["Desconocido", "Por Confirmar / Desconocido", "N/A"] or any(w in env_data.get("arbitro_nombre", "").lower() for w in ["prognóstico", "pronóstico", "estadio", "vs", "st."]):
-                ref_matches = re.findall(ref_pattern, all_search_text)
+                ref_matches = re.findall(ref_pattern, referee_text)
                 if ref_matches:
                     forbidden = ["estadio", "partido", "europa", "league", "uefa", "stadium", "match", "club", "copa", "champions", "prognóstico", "pronóstico", "predicción", "horario", "apuestas", "transmisión", "cuotas", "st.", "vs", "utc", "time", "live"]
                     clean_ref = [r for r in ref_matches if not any(w in r.lower() for w in forbidden)]
@@ -164,11 +175,27 @@ Extrae los siguientes detalles precisos y devuélvelos únicamente en un formato
                         env_data["arbitro_nombre"] = clean_ref[0]
                         env_data["arbitro_estilo"] = f"Árbitro oficial designado: {clean_ref[0]}."
                     else:
-                        env_data["arbitro_nombre"] = "Por Confirmar / Oficial UEFA"
+                        env_data["arbitro_nombre"] = "Por Confirmar"
                         env_data["arbitro_estilo"] = "Árbitro en proceso de confirmación oficial."
                 else:
-                    env_data["arbitro_nombre"] = "Por Confirmar / Oficial UEFA"
+                    env_data["arbitro_nombre"] = "Por Confirmar"
                     env_data["arbitro_estilo"] = "Árbitro en proceso de confirmación oficial."
+
+            # Si tenemos nombre real del árbitro pero falta su trayectoria/promedio, consultar estadísticas reales de tarjetas
+            arb_name = env_data.get("arbitro_nombre", "")
+            if arb_name and arb_name not in ("Desconocido", "Por Confirmar", "N/A") and env_data.get("arbitro_promedio_tarjetas") in ("N/A", "Desconocido", ""):
+                try:
+                    ref_stats = self.collector.search_duckduckgo(f'"{arb_name}" referee yellow cards per match average', max_results=3)
+                    if ref_stats:
+                        snippets = "\n".join(s.get("snippet", "") for s in ref_stats)
+                        ref_prompt = f'Con base únicamente en estos datos de {arb_name}:\n{snippets}\nResponde SOLO JSON: {{"arbitro_promedio_tarjetas": "ej. 4.3 amarillas/partido o N/A", "arbitro_tarjetero": "Sí o No", "arbitro_estilo": "resumen breve en español de su rigor disciplinario"}}'
+                        r_txt = self.gemini_client.generate_content(ref_prompt).strip().replace("```json", "").replace("```", "").strip()
+                        r_json = json.loads(r_txt)
+                        for rk in ("arbitro_promedio_tarjetas", "arbitro_tarjetero", "arbitro_estilo"):
+                            if r_json.get(rk):
+                                env_data[rk] = r_json[rk]
+                except Exception:
+                    pass
 
             if env_data.get("estadio_nombre") in ["Desconocido", "Por Confirmar / Desconocido", "N/A", "Estadio Azteca"]:
                 stad_matches = re.findall(stad_pattern, all_search_text)
@@ -308,6 +335,11 @@ Extrae los siguientes detalles precisos y devuélvelos únicamente en un formato
             if pred.get("known_home") and pred.get("known_away"):
                 stats_params["local_expected_goals"] = pred["home_lambda"]
                 stats_params["visitor_expected_goals"] = pred["away_lambda"]
+                sec_stats = cal_res.get("secondary_stats") or {}
+                if sec_stats:
+                    stats_params["local_expected_corners"] = sec_stats.get("local_corners_mean", stats_params["local_expected_corners"])
+                    stats_params["visitor_expected_corners"] = sec_stats.get("visitor_corners_mean", stats_params["visitor_expected_corners"])
+                    stats_params["expected_cards"] = sec_stats.get("cards_mean", stats_params["expected_cards"])
                 yield {"step": 3, "status": "simulando", "message": f"Dixon-Coles MLE ({cal_res['division']}): Lambda {local_team}={stats_params['local_expected_goals']:.2f} | Lambda {visitor_team}={stats_params['visitor_expected_goals']:.2f}"}
             else:
                 dyn_l, dyn_v = self.sim_engine._estimate_dynamic_xg(local_team, visitor_team, str(raw_data))

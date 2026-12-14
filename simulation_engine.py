@@ -446,6 +446,11 @@ Devuelve tu respuesta únicamente en un formato JSON estructurado como este (sin
             if pred.get("known_home") and pred.get("known_away"):
                 stats_params["local_expected_goals"] = pred["home_lambda"]
                 stats_params["visitor_expected_goals"] = pred["away_lambda"]
+                sec_stats = cal_res.get("secondary_stats") or {}
+                if sec_stats:
+                    stats_params["local_expected_corners"] = sec_stats.get("local_corners_mean", stats_params["local_expected_corners"])
+                    stats_params["visitor_expected_corners"] = sec_stats.get("visitor_corners_mean", stats_params["visitor_expected_corners"])
+                    stats_params["expected_cards"] = sec_stats.get("cards_mean", stats_params["expected_cards"])
                 print(
                     f"[SimulationEngine] Dixon-Coles MLE ({cal_res['division']}): "
                     f"{local_team}={stats_params['local_expected_goals']:.3f} | "
