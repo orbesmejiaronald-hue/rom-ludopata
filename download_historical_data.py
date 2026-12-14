@@ -44,7 +44,7 @@ def main():
     output_path = os.path.join(base_dir, "historical_results.json")
     
     # 1. Ligas Europeas por temporadas (1era y 2da división)
-    seasons = ["2526", "2425", "2324"]
+    seasons = ["2627", "2526", "2425", "2324"]
     european_leagues = [
         {"div": "SP1", "filename": "SP1.csv", "nombre": "LaLiga (España)"},
         {"div": "SP2", "filename": "SP2.csv", "nombre": "Segunda División (España)"},
