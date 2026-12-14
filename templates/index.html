@@ -1195,53 +1195,104 @@
         }
         .batch-chip-remove:hover { color: var(--danger); }
         .batch-results-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
-            gap: 12px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
             margin-block-start: 10px;
+            align-items: flex-start;
         }
-        .batch-result-card {
+        .batch-capsule {
             background: var(--surface-alt);
             border: 1px solid var(--border);
-            border-radius: 12px;
-            padding: 12px;
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
+            border-radius: 999px;
+            padding: 7px 12px;
+            cursor: pointer;
+            transition: all .18s ease;
+            max-width: 100%;
         }
-        .batch-res-top {
+        .batch-capsule:hover {
+            border-color: var(--accent);
+        }
+        .batch-capsule.expanded {
+            flex: 1 1 100%;
+            width: 100%;
+            border-radius: 14px;
+            padding: 14px;
+            border-color: var(--accent);
+            background: var(--surface);
+            box-shadow: var(--shadow-sm);
+            cursor: default;
+        }
+        .batch-cap-summary {
             display: flex;
+            align-items: center;
             justify-content: space-between;
-            align-items: flex-start;
             gap: 8px;
+            flex-wrap: wrap;
+        }
+        .batch-cap-left {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
         }
         .batch-res-teams {
-            font-size: 13px;
-            font-weight: 800;
-            line-height: 1.3;
-        }
-        .batch-res-pick {
             font-size: 12px;
-            font-weight: 700;
-            color: var(--accent);
-            background: color-mix(in srgb, var(--accent) 12%, transparent);
-            border-radius: 8px;
-            padding: 6px 8px;
+            font-weight: 800;
+            line-height: 1.2;
         }
-        .batch-res-metrics {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 6px;
+        .batch-cap-mini {
             font-size: 11px;
+            font-weight: 600;
             color: var(--text-muted);
         }
-        .batch-res-metrics strong { color: var(--text-main); }
+        .batch-cap-body {
+            display: none;
+            margin-block-start: 12px;
+            padding-block-start: 12px;
+            border-top: 1px solid var(--border);
+        }
+        .batch-capsule.expanded .batch-cap-body {
+            display: block;
+        }
+        .batch-subcaps {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+        }
+        .batch-subcap {
+            background: var(--surface-alt);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            font-size: 11.5px;
+        }
+        .batch-subcap-title {
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: .03em;
+            color: var(--text-muted);
+        }
+        .batch-subcap-pick {
+            font-size: 12.5px;
+            font-weight: 800;
+            color: var(--accent);
+        }
+        .batch-subcap-detail {
+            color: var(--text-muted);
+            line-height: 1.35;
+        }
+        .batch-subcap-detail strong { color: var(--text-main); }
         .batch-res-footer {
             display: flex;
             justify-content: space-between;
             align-items: center;
             gap: 8px;
-            margin-block-start: 2px;
+            margin-block-start: 10px;
         }
 
         @media (min-width: 900px) {
@@ -1870,70 +1921,137 @@
             savedCount.textContent = String(savedBatchResults.length);
             savedGrid.innerHTML = '';
 
+            let expandedKey = null;
+
             savedBatchResults.forEach((res, idx) => {
-                const card = document.createElement('div');
-                card.className = 'batch-result-card';
+                const capEl = document.createElement('div');
+                capEl.className = 'batch-capsule';
                 if (res.status !== 'success') {
-                    card.innerHTML = `
-                        <div class="batch-res-top">
-                            <div class="batch-res-teams">${escapeHtml(res.local || '?')} vs ${escapeHtml(res.visitor || '?')}</div>
+                    capEl.innerHTML = `
+                        <div class="batch-cap-summary">
+                            <div class="batch-cap-left">
+                                <span class="batch-res-teams">${escapeHtml(res.local || '?')} vs ${escapeHtml(res.visitor || '?')}</span>
+                                <span class="batch-cap-mini">${escapeHtml(res.message || 'Sin datos históricos')}</span>
+                            </div>
                             <button type="button" class="batch-chip-remove" title="Eliminar">✕</button>
                         </div>
-                        <div style="font-size:12px; color:var(--text-muted);">${escapeHtml(res.message || 'Sin datos históricos suficientes.')}</div>
                     `;
-                    card.querySelector('.batch-chip-remove').addEventListener('click', () => {
+                    capEl.querySelector('.batch-chip-remove').addEventListener('click', (ev) => {
+                        ev.stopPropagation();
                         savedBatchResults.splice(idx, 1);
                         saveBatchStorage();
                         renderBatchPanel();
                     });
-                    savedGrid.appendChild(card);
+                    savedGrid.appendChild(capEl);
                     return;
                 }
 
                 const est = res.market_analysis?.estadisticas_simuladas || {};
                 const cap = res.capsulas_pronostico || {};
-                const p1 = Number(est.probabilidad_local_porcentaje || 0).toFixed(0);
-                const px = Number(est.probabilidad_empate_porcentaje || 0).toFixed(0);
-                const p2 = Number(est.probabilidad_visitante_porcentaje || 0).toFixed(0);
-                const po25 = Number(est.probabilidad_over_2_5_porcentaje || 0).toFixed(0);
-                const cTot = (Number(est.promedio_tiros_esquina_local || 0) + Number(est.promedio_tiros_esquina_visitante || 0)).toFixed(1);
+                const p1 = Number(est.probabilidad_local_porcentaje || 0).toFixed(1);
+                const px = Number(est.probabilidad_empate_porcentaje || 0).toFixed(1);
+                const p2 = Number(est.probabilidad_visitante_porcentaje || 0).toFixed(1);
+                const po15 = Number(est.probabilidad_over_1_5_porcentaje || 0).toFixed(1);
+                const po25 = Number(est.probabilidad_over_2_5_porcentaje || 0).toFixed(1);
+                const pbtts = Number(est.probabilidad_btts || 0).toFixed(1);
+                const xgL = Number(est.promedio_goles_local || 0).toFixed(2);
+                const xgV = Number(est.promedio_goles_visitante || 0).toFixed(2);
+                const cL = Number(est.promedio_tiros_esquina_local || 0).toFixed(1);
+                const cV = Number(est.promedio_tiros_esquina_visitante || 0).toFixed(1);
+                const cTot = (Number(cL) + Number(cV)).toFixed(1);
+                const co85 = Number(est.probabilidad_over_8_5_corners_porcentaje || 0).toFixed(1);
+                const co95 = Number(est.probabilidad_over_9_5_corners_porcentaje || 0).toFixed(1);
+                const co105 = Number(est.probabilidad_over_10_5_corners_porcentaje || 0).toFixed(1);
                 const kTot = Number(est.promedio_tarjetas_amarillas || 0).toFixed(1);
-                const cProb = Number(est.probabilidad_over_8_5_corners_porcentaje || 0).toFixed(0);
-                const kProb = Number(est.probabilidad_over_3_5_tarjetas_porcentaje || 0).toFixed(0);
-                const topPick = cap.ganador_1x2?.pick || '-';
-                const goalPick = cap.goles?.pick || '-';
+                const ko35 = Number(est.probabilidad_over_3_5_tarjetas_porcentaje || 0).toFixed(1);
+                const ko45 = Number(est.probabilidad_over_4_5_tarjetas_porcentaje || 0).toFixed(1);
+                const ko55 = Number(est.probabilidad_over_5_5_tarjetas_porcentaje || 0).toFixed(1);
+                const secSrc = res.secondary_source === 'lgbm_hybrid' ? 'LGBM Híbrido' : 'Poisson';
 
-                card.innerHTML = `
-                    <div class="batch-res-top">
-                        <div class="batch-res-teams">${escapeHtml(res.local)} vs ${escapeHtml(res.visitor)}</div>
-                        <span class="league-chip">${escapeHtml(res.division || 'MLE')}</span>
-                    </div>
-                    <div class="batch-res-pick">🎯 ${escapeHtml(topPick)} · ${escapeHtml(goalPick)}</div>
-                    <div class="batch-res-metrics">
-                        <div>1X2: <strong class="num">${p1}% / ${px}% / ${p2}%</strong></div>
-                        <div>O2.5 Goles: <strong class="num">${po25}%</strong></div>
-                        <div>Córners: <strong class="num">${cTot} (O8.5: ${cProb}%)</strong></div>
-                        <div>Tarjetas: <strong class="num">${kTot} (O3.5: ${kProb}%)</strong></div>
-                    </div>
-                    <div class="batch-res-footer">
-                        <button type="button" class="btn-quick btn-view-detail" style="padding:5px 10px; font-size:11px;">🔍 Ver Completo</button>
+                capEl.innerHTML = `
+                    <div class="batch-cap-summary">
+                        <div class="batch-cap-left">
+                            <span class="league-chip">${escapeHtml(res.division || 'MLE')}</span>
+                            <span class="batch-res-teams">${escapeHtml(res.local)} vs ${escapeHtml(res.visitor)}</span>
+                            <span class="batch-cap-mini">· ${escapeHtml(cap.ganador_1x2?.pick || '')} ▾</span>
+                        </div>
                         <button type="button" class="batch-chip-remove" title="Quitar de la lista">✕</button>
                     </div>
+                    <div class="batch-cap-body">
+                        <div class="batch-subcaps">
+                            <div class="batch-subcap">
+                                <div class="batch-subcap-title">🏆 Ganador / Empate (1X2)</div>
+                                <div class="batch-subcap-pick">${escapeHtml(cap.ganador_1x2?.pick || '-')}</div>
+                                <div class="batch-subcap-detail">
+                                    Local: <strong class="num">${p1}%</strong> · Empate: <strong class="num">${px}%</strong> · Visita: <strong class="num">${p2}%</strong><br>
+                                    ${escapeHtml(cap.ganador_1x2?.justificacion || '')}
+                                </div>
+                            </div>
+                            <div class="batch-subcap">
+                                <div class="batch-subcap-title">⚽ Goles</div>
+                                <div class="batch-subcap-pick">${escapeHtml(cap.goles?.pick || '-')} (${escapeHtml(String(cap.goles?.probabilidad || '-'))}%)</div>
+                                <div class="batch-subcap-detail">
+                                    xG: <strong class="num">${xgL}</strong> vs <strong class="num">${xgV}</strong><br>
+                                    O1.5: <strong class="num">${po15}%</strong> · O2.5: <strong class="num">${po25}%</strong> · BTTS: <strong class="num">${pbtts}%</strong>
+                                </div>
+                            </div>
+                            <div class="batch-subcap">
+                                <div class="batch-subcap-title">🚩 Córners (${secSrc})</div>
+                                <div class="batch-subcap-pick">${escapeHtml(cap.corners?.pick || '-')} (${escapeHtml(String(cap.corners?.probabilidad || '-'))}%)</div>
+                                <div class="batch-subcap-detail">
+                                    Esperados: <strong class="num">${cTot}</strong> (${cL} + ${cV})<br>
+                                    O8.5: <strong class="num">${co85}%</strong> · O9.5: <strong class="num">${co95}%</strong> · O10.5: <strong class="num">${co105}%</strong>
+                                </div>
+                            </div>
+                            <div class="batch-subcap">
+                                <div class="batch-subcap-title">🟨 Tarjetas (${secSrc})</div>
+                                <div class="batch-subcap-pick">${escapeHtml(cap.disciplina_arbitro?.pick || '-')} (${escapeHtml(String(cap.disciplina_arbitro?.probabilidad || '-'))}%)</div>
+                                <div class="batch-subcap-detail">
+                                    Esperadas: <strong class="num">${kTot}</strong><br>
+                                    O3.5: <strong class="num">${ko35}%</strong> · O4.5: <strong class="num">${ko45}%</strong> · O5.5: <strong class="num">${ko55}%</strong>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="batch-res-footer">
+                            <button type="button" class="btn-quick btn-view-detail" style="padding:6px 12px; font-size:11px;">🔍 Abrir en Terminal Completa</button>
+                            <span style="font-size:11px; color:var(--text-muted);">Toca fuera para encoger</span>
+                        </div>
+                    </div>
                 `;
-                card.querySelector('.btn-view-detail').addEventListener('click', () => {
+
+                capEl.addEventListener('click', (ev) => {
+                    ev.stopPropagation();
+                    const wasExpanded = capEl.classList.contains('expanded');
+                    document.querySelectorAll('.batch-capsule.expanded').forEach(el => el.classList.remove('expanded'));
+                    if (!wasExpanded || ev.target.closest('.batch-cap-summary')) {
+                        if (!wasExpanded) capEl.classList.add('expanded');
+                    } else {
+                        capEl.classList.add('expanded');
+                    }
+                });
+
+                capEl.querySelector('.btn-view-detail').addEventListener('click', (ev) => {
+                    ev.stopPropagation();
                     document.getElementById('input-local').value = res.local;
                     document.getElementById('input-visitor').value = res.visitor;
                     renderResults(res, res.local, res.visitor, true);
                     document.getElementById('results-area').scrollIntoView({ behavior: 'smooth', block: 'start' });
                 });
-                card.querySelector('.batch-chip-remove').addEventListener('click', () => {
+                capEl.querySelector('.batch-chip-remove').addEventListener('click', (ev) => {
+                    ev.stopPropagation();
                     savedBatchResults.splice(idx, 1);
                     saveBatchStorage();
                     renderBatchPanel();
                 });
-                savedGrid.appendChild(card);
+                savedGrid.appendChild(capEl);
             });
         }
+
+        document.addEventListener('click', (ev) => {
+            if (!ev.target.closest('.batch-capsule.expanded')) {
+                document.querySelectorAll('.batch-capsule.expanded').forEach(el => el.classList.remove('expanded'));
+            }
+        });
 
         document.getElementById('btn-add-to-batch').addEventListener('click', () => {
             const loc = document.getElementById('input-local').value.trim();
