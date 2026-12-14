@@ -33,6 +33,8 @@ jdk17/
 historical_simulations.json
 player_profiles.json
 backtest_summary.json
+ml_pipeline_v2/data/
+device_access.db
 
 # IDE
 .idea/

@@ -14,6 +14,11 @@ from dixon_coles import (
     power_devig,
 )
 
+try:
+    from ml_pipeline_v2.secondary_predictor import predict_secondary_markets as _lgbm_secondary_predict
+except Exception:
+    _lgbm_secondary_predict = None
+
 
 def extract_live_decimal_odds(data_context: dict):
     """Extrae cuotas decimales 1X2 reales desde draftkings_odds si existen las tres vías."""
@@ -451,6 +456,28 @@ Devuelve tu respuesta únicamente en un formato JSON estructurado como este (sin
                     stats_params["local_expected_corners"] = sec_stats.get("local_corners_mean", stats_params["local_expected_corners"])
                     stats_params["visitor_expected_corners"] = sec_stats.get("visitor_corners_mean", stats_params["visitor_expected_corners"])
                     stats_params["expected_cards"] = sec_stats.get("cards_mean", stats_params["expected_cards"])
+                    if _lgbm_secondary_predict is not None:
+                        try:
+                            ref_txt = "\n".join(data_context.get("referee", [])) if isinstance(data_context, dict) else ""
+                            lgbm_sec = _lgbm_secondary_predict(
+                                division=cal_res.get("division", ""),
+                                home_team=local_team,
+                                away_team=visitor_team,
+                                sec_stats=sec_stats,
+                                live_odds=extract_live_decimal_odds(data_context),
+                                referee_text=ref_txt,
+                            )
+                            if lgbm_sec:
+                                stats_params["local_expected_corners"] = lgbm_sec["local_corners_mean"]
+                                stats_params["visitor_expected_corners"] = lgbm_sec["visitor_corners_mean"]
+                                stats_params["expected_cards"] = lgbm_sec["cards_mean"]
+                                print(
+                                    f"[SimulationEngine] Secondary LightGBM ({cal_res['division']}): "
+                                    f"Córners={lgbm_sec['local_corners_mean']:.2f}+{lgbm_sec['visitor_corners_mean']:.2f} | "
+                                    f"Tarjetas={lgbm_sec['cards_mean']:.2f} (ref_n={lgbm_sec['ref_matched_n']})"
+                                )
+                        except Exception as e:
+                            print(f"[SimulationEngine] Fallback a SecondaryPoisson (LightGBM aviso: {e})")
                 print(
                     f"[SimulationEngine] Dixon-Coles MLE ({cal_res['division']}): "
                     f"{local_team}={stats_params['local_expected_goals']:.3f} | "

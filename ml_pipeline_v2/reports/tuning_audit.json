@@ -1,0 +1,129 @@
+{
+  "corners_tuning": {
+    "target": "total_corners",
+    "winner": "baseline_l2_leaves23",
+    "winner_mode": "direct",
+    "winner_objective": "regression",
+    "winner_alpha": 0.7,
+    "val_rmse": 3.33113,
+    "test_poisson_rmse": 3.4365,
+    "test_tuned_rmse": 3.3836,
+    "test_tuned_mae": 2.6926,
+    "test_tuned_bias": -0.1513,
+    "test_delta_vs_poisson": -0.0529,
+    "all_trials": [
+      {
+        "name": "baseline_l2_leaves23",
+        "mode": "direct",
+        "objective": "regression",
+        "best_iter": 60,
+        "val_rmse": 3.33113,
+        "alpha": 0.7
+      },
+      {
+        "name": "l2_compact_leaves15",
+        "mode": "direct",
+        "objective": "regression",
+        "best_iter": 117,
+        "val_rmse": 3.33148,
+        "alpha": 0.75
+      },
+      {
+        "name": "l2_deeper_leaves31",
+        "mode": "direct",
+        "objective": "regression",
+        "best_iter": 107,
+        "val_rmse": 3.33193,
+        "alpha": 0.75
+      },
+      {
+        "name": "poisson_leaves15",
+        "mode": "direct",
+        "objective": "poisson",
+        "best_iter": 200,
+        "val_rmse": 3.33157,
+        "alpha": 0.75
+      },
+      {
+        "name": "poisson_leaves23",
+        "mode": "direct",
+        "objective": "poisson",
+        "best_iter": 204,
+        "val_rmse": 3.33136,
+        "alpha": 0.75
+      },
+      {
+        "name": "residual_over_poisson_l2",
+        "mode": "residual",
+        "objective": "regression",
+        "best_iter": 111,
+        "val_rmse": 3.33254,
+        "alpha": 1.0
+      }
+    ]
+  },
+  "cards_tuning": {
+    "target": "total_cards",
+    "winner": "l2_deeper_leaves31",
+    "winner_mode": "direct",
+    "winner_objective": "regression",
+    "winner_alpha": 1.0,
+    "val_rmse": 2.15597,
+    "test_poisson_rmse": 2.1582,
+    "test_tuned_rmse": 2.1312,
+    "test_tuned_mae": 1.6886,
+    "test_tuned_bias": 0.0525,
+    "test_delta_vs_poisson": -0.0271,
+    "all_trials": [
+      {
+        "name": "baseline_l2_leaves23",
+        "mode": "direct",
+        "objective": "regression",
+        "best_iter": 182,
+        "val_rmse": 2.15782,
+        "alpha": 1.0
+      },
+      {
+        "name": "l2_compact_leaves15",
+        "mode": "direct",
+        "objective": "regression",
+        "best_iter": 250,
+        "val_rmse": 2.15735,
+        "alpha": 1.0
+      },
+      {
+        "name": "l2_deeper_leaves31",
+        "mode": "direct",
+        "objective": "regression",
+        "best_iter": 185,
+        "val_rmse": 2.15597,
+        "alpha": 1.0
+      },
+      {
+        "name": "poisson_leaves15",
+        "mode": "direct",
+        "objective": "poisson",
+        "best_iter": 420,
+        "val_rmse": 2.15683,
+        "alpha": 1.0
+      },
+      {
+        "name": "poisson_leaves23",
+        "mode": "direct",
+        "objective": "poisson",
+        "best_iter": 421,
+        "val_rmse": 2.15675,
+        "alpha": 1.0
+      },
+      {
+        "name": "residual_over_poisson_l2",
+        "mode": "residual",
+        "objective": "regression",
+        "best_iter": 360,
+        "val_rmse": 2.15872,
+        "alpha": 1.0
+      }
+    ]
+  },
+  "elapsed_sec": 79.88
+}

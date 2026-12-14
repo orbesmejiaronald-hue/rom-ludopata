@@ -1,0 +1,115 @@
+{
+  "blocks": {
+    "1": {
+      "block_id": 1,
+      "label": "Temporada 2026-27 (Completa hasta hoy, 8 ligas)",
+      "new_candidates": 456,
+      "saved": 456,
+      "skipped_invalid": 0,
+      "total_events_now": 1134,
+      "rate_limited": false,
+      "errors_count": 0,
+      "elapsed_sec": 189.42
+    },
+    "2": {
+      "block_id": 2,
+      "label": "Temporada 2025-26 H2 (Ene-Jun 2026, Top 4 ligas)",
+      "new_candidates": 788,
+      "saved": 788,
+      "skipped_invalid": 0,
+      "total_events_now": 1922,
+      "rate_limited": false,
+      "errors_count": 0,
+      "elapsed_sec": 295.4
+    },
+    "3": {
+      "block_id": 3,
+      "label": "Temporada 2025-26 H2 (Ene-Jun 2026, Fra/Por/Ned/Mex)",
+      "new_candidates": 649,
+      "saved": 649,
+      "skipped_invalid": 0,
+      "total_events_now": 2571,
+      "rate_limited": false,
+      "errors_count": 0,
+      "elapsed_sec": 244.0
+    },
+    "4": {
+      "block_id": 4,
+      "label": "Temporada 2025-26 H1 (Jul-Dic 2025, Top 4 ligas)",
+      "new_candidates": 658,
+      "saved": 658,
+      "skipped_invalid": 0,
+      "total_events_now": 3229,
+      "rate_limited": false,
+      "errors_count": 0,
+      "elapsed_sec": 246.82
+    },
+    "5": {
+      "block_id": 5,
+      "label": "Temporada 2025-26 H1 (Jul-Dic 2025, Fra/Por/Ned/Mex)",
+      "new_candidates": 608,
+      "saved": 608,
+      "skipped_invalid": 0,
+      "total_events_now": 3837,
+      "rate_limited": false,
+      "errors_count": 0,
+      "elapsed_sec": 228.43
+    },
+    "6": {
+      "block_id": 6,
+      "label": "Temporada 2024-25 H2 (Ene-Jun 2025, Top 4 ligas)",
+      "new_candidates": 764,
+      "saved": 764,
+      "skipped_invalid": 0,
+      "total_events_now": 4601,
+      "rate_limited": false,
+      "errors_count": 0,
+      "elapsed_sec": 286.7
+    },
+    "7": {
+      "block_id": 7,
+      "label": "Temporada 2024-25 H2 (Ene-Jun 2025, Fra/Por/Ned/Mex)",
+      "new_candidates": 659,
+      "saved": 659,
+      "skipped_invalid": 0,
+      "total_events_now": 5260,
+      "rate_limited": false,
+      "errors_count": 0,
+      "elapsed_sec": 248.19
+    },
+    "8": {
+      "block_id": 8,
+      "label": "Temporada 2024-25 H1 (Jul-Dic 2024, Top 4 ligas)",
+      "new_candidates": 682,
+      "saved": 682,
+      "skipped_invalid": 0,
+      "total_events_now": 5942,
+      "rate_limited": false,
+      "errors_count": 0,
+      "elapsed_sec": 255.43
+    },
+    "9": {
+      "block_id": 9,
+      "label": "Temporada 2024-25 H1 (Jul-Dic 2024, Fra/Por/Ned/Mex)",
+      "new_candidates": 602,
+      "saved": 602,
+      "skipped_invalid": 0,
+      "total_events_now": 6544,
+      "rate_limited": false,
+      "errors_count": 0,
+      "elapsed_sec": 226.39
+    },
+    "10": {
+      "block_id": 10,
+      "label": "Temporada 2023-24 H2 (Ene-Jun 2024, Top 4 ligas)",
+      "new_candidates": 747,
+      "saved": 747,
+      "skipped_invalid": 0,
+      "total_events_now": 7291,
+      "rate_limited": false,
+      "errors_count": 0,
+      "elapsed_sec": 280.72
+    }
+  },
+  "total_unique_events": 7291
+}
