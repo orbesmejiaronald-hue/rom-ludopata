@@ -22,7 +22,16 @@ LEAGUES = {
     "bra.1": {"name": "Brasileirão (Brasil)", "country": "Brazil", "flag": "🇧🇷"},
     "arg.1": {"name": "Liga Profesional (Argentina)", "country": "Argentina", "flag": "🇦🇷"},
     "uefa.europa": {"name": "UEFA Europa League", "country": "Europe", "flag": "🇪🇺"},
-    "conmebol.libertadores": {"name": "Copa Libertadores", "country": "South America", "flag": "🌎"}
+    "uefa.europa.conf": {"name": "UEFA Conference League", "country": "Europe", "flag": "🌐"},
+    "conmebol.libertadores": {"name": "Copa Libertadores", "country": "South America", "flag": "🌎"},
+    "conmebol.sudamericana": {"name": "Copa Sudamericana", "country": "South America", "flag": "🏆"},
+    "tur.1": {"name": "Süper Lig (Turquía)", "country": "Turkey", "flag": "🇹🇷"},
+    "bel.1": {"name": "Jupiler Pro League (Bélgica)", "country": "Belgium", "flag": "🇧🇪"},
+    "sco.1": {"name": "Premiership (Escocia)", "country": "Scotland", "flag": "🏴󠁧󠁢󠁳󠁣󠁴󠁿"},
+    "esp.2": {"name": "LaLiga Hypermotion (España 2da)", "country": "Spain", "flag": "🇪🇸"},
+    "ita.2": {"name": "Serie B (Italia 2da)", "country": "Italy", "flag": "🇮🇹"},
+    "ger.2": {"name": "2. Bundesliga (Alemania 2da)", "country": "Germany", "flag": "🇩🇪"},
+    "fra.2": {"name": "Ligue 2 (Francia 2da)", "country": "France", "flag": "🇫🇷"}
 }
 
 class LiveDataProvider:
