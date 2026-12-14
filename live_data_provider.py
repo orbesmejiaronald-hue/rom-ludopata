@@ -284,6 +284,37 @@ class LiveDataProvider:
         self._cache[f"featured:{limit}"] = (time.time(), featured)
         return featured
 
+    def search_matches(self, query: str, limit: int = 12) -> list:
+        """Busca partidos en vivo o programados hoy por equipo o liga en paralelo."""
+        q_norm = self.normalize_name(query or "")
+        if len(q_norm) < 2:
+            return []
+
+        results = []
+        seen_ids = set()
+        with ThreadPoolExecutor(max_workers=6) as pool:
+            futures = {pool.submit(self.get_today_matches, lc): lc for lc in LEAGUES.keys()}
+            for fut in as_completed(futures):
+                try:
+                    matches = fut.result() or []
+                except Exception:
+                    matches = []
+                for m in matches:
+                    mid = m.get("id")
+                    if mid in seen_ids:
+                        continue
+                    h_norm = self.normalize_name(m.get("home_team", ""))
+                    a_norm = self.normalize_name(m.get("away_team", ""))
+                    lg_norm = self.normalize_name(m.get("league_name", ""))
+                    if q_norm in h_norm or q_norm in a_norm or q_norm in lg_norm:
+                        seen_ids.add(mid)
+                        results.append(m)
+                        if len(results) >= limit:
+                            break
+                if len(results) >= limit:
+                    break
+        return results[:limit]
+
 if __name__ == "__main__":
     provider = LiveDataProvider()
     matches = provider.get_today_matches("ita.1")

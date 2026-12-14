@@ -1295,6 +1295,61 @@
             margin-block-start: 10px;
         }
 
+        .live-search-wrap {
+            max-width: 1100px;
+            margin: 10px auto 6px;
+            padding-inline: 16px;
+            position: relative;
+        }
+        .live-search-box {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 8px 12px;
+            box-shadow: var(--shadow-sm);
+        }
+        .live-search-box:focus-within { border-color: var(--accent); }
+        .live-search-input {
+            flex: 1;
+            border: none;
+            background: transparent;
+            color: var(--text-main);
+            font-size: 13px;
+            font-weight: 600;
+            outline: none;
+        }
+        .live-search-results {
+            margin-block-start: 6px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 8px;
+            box-shadow: var(--shadow-md);
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            max-height: 320px;
+            overflow-y: auto;
+        }
+        .live-search-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 7px 10px;
+            border-radius: 8px;
+            background: var(--surface-alt);
+            font-size: 12px;
+        }
+        .live-search-item-info {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
         @media (min-width: 900px) {
             body { padding-block-end: 32px; }
             .desktop-nav { display: flex; }
@@ -1367,6 +1422,15 @@
                 <div class="featured-card skeleton-box"><div class="skeleton-line short"></div><div class="skeleton-line med"></div><div class="skeleton-line"></div></div>
             </div>
         </section>
+
+        <div class="live-search-wrap">
+            <div class="live-search-box">
+                <span aria-hidden="true" style="font-size:15px;">🔍</span>
+                <input type="search" id="global-match-search" class="live-search-input" placeholder="Buscar partido o equipo en todas las ligas (ej. Liverpool, Real Madrid, Champions)..." autocomplete="off">
+                <button type="button" id="btn-clear-search" class="batch-chip-remove" title="Limpiar búsqueda" hidden>✕</button>
+            </div>
+            <div id="global-search-results" class="live-search-results" hidden></div>
+        </div>
 
         <div class="leagues-bar" id="leagues-bar" aria-label="Filtros de liga">
             <button type="button" class="league-btn active" data-league="ita.1">🇮🇹 Serie A</button>
@@ -1947,7 +2011,11 @@
                 }
 
                 const est = res.market_analysis?.estadisticas_simuladas || {};
+                const dm = res.market_analysis?.datos_mercado || {};
                 const cap = res.capsulas_pronostico || {};
+                const evBadge = (dm.fuente_cuotas && dm.fuente_cuotas !== 'cuota_justa_mle' && Number(cap.ganador_1x2?.ev_percent || 0) > 0)
+                    ? ` · +${Number(cap.ganador_1x2.ev_percent).toFixed(1)}% EV`
+                    : '';
                 const p1 = Number(est.probabilidad_local_porcentaje || 0).toFixed(1);
                 const px = Number(est.probabilidad_empate_porcentaje || 0).toFixed(1);
                 const p2 = Number(est.probabilidad_visitante_porcentaje || 0).toFixed(1);
@@ -1973,7 +2041,7 @@
                         <div class="batch-cap-left">
                             <span class="league-chip">${escapeHtml(res.division || 'MLE')}</span>
                             <span class="batch-res-teams">${escapeHtml(res.local)} vs ${escapeHtml(res.visitor)}</span>
-                            <span class="batch-cap-mini">· ${escapeHtml(cap.ganador_1x2?.pick || '')} ▾</span>
+                            <span class="batch-cap-mini">· ${escapeHtml(cap.ganador_1x2?.pick || '')}${escapeHtml(evBadge)} ▾</span>
                         </div>
                         <button type="button" class="batch-chip-remove" title="Quitar de la lista">✕</button>
                     </div>
@@ -2126,6 +2194,106 @@
         });
 
         renderBatchPanel();
+
+        // ── LUPA GLOBAL: BUSCADOR DE PARTIDOS Y EQUIPOS ──
+        (function initGlobalSearch() {
+            const inp = document.getElementById('global-match-search');
+            const clr = document.getElementById('btn-clear-search');
+            const box = document.getElementById('global-search-results');
+            let timer = null;
+
+            function closeSearch() {
+                box.hidden = true;
+                box.innerHTML = '';
+            }
+
+            async function runSearch(q) {
+                if (q.length < 2) { closeSearch(); return; }
+                box.hidden = false;
+                box.innerHTML = '<div style="font-size:12px;color:var(--text-muted);padding:4px;">Buscando en todas las ligas...</div>';
+                try {
+                    const res = await fetch(`/api/search-matches?q=${encodeURIComponent(q)}`);
+                    const data = await res.json();
+                    box.innerHTML = '';
+                    const live = data.live_matches || [];
+                    const hist = data.historical_teams || [];
+                    if (!live.length && !hist.length) {
+                        box.innerHTML = '<div style="font-size:12px;color:var(--text-muted);padding:4px;">Sin coincidencias hoy ni en el histórico.</div>';
+                        return;
+                    }
+                    live.forEach(m => {
+                        const row = document.createElement('div');
+                        row.className = 'live-search-item';
+                        const added = isInBatchQueue(m.home_team, m.away_team);
+                        row.innerHTML = `
+                            <div class="live-search-item-info">
+                                <strong>${escapeHtml(m.home_team)} vs ${escapeHtml(m.away_team)}</strong>
+                                <span style="font-size:11px;color:var(--text-muted);">${escapeHtml(m.league_name || '')} · ${escapeHtml(formatKickoff(m.utc_date, m.status_detail))}</span>
+                            </div>
+                            <div style="display:flex;gap:6px;flex-shrink:0;">
+                                <button type="button" class="btn-cart-toggle ${added ? 'in-cart' : ''}">${added ? '✓ En Carrito' : '➕ Carrito'}</button>
+                                <button type="button" class="btn-quick btn-load-search" style="padding:4px 10px;font-size:11px;">⚡ Cargar</button>
+                            </div>
+                        `;
+                        row.querySelector('.btn-cart-toggle').addEventListener('click', (ev) => {
+                            ev.stopPropagation();
+                            toggleBatchMatch(m.home_team, m.away_team);
+                            syncFeaturedCartButtons();
+                            const nowIn = isInBatchQueue(m.home_team, m.away_team);
+                            ev.target.classList.toggle('in-cart', nowIn);
+                            ev.target.textContent = nowIn ? '✓ En Carrito' : '➕ Carrito';
+                        });
+                        row.querySelector('.btn-load-search').addEventListener('click', () => {
+                            document.getElementById('input-local').value = m.home_team;
+                            document.getElementById('input-visitor').value = m.away_team;
+                            closeSearch();
+                            document.querySelector('.search-card').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                        });
+                        box.appendChild(row);
+                    });
+                    if (hist.length) {
+                        const hdr = document.createElement('div');
+                        hdr.style.cssText = 'font-size:11px;font-weight:700;color:var(--text-muted);padding:4px 4px 0;';
+                        hdr.textContent = 'Equipos en histórico (toca para rellenar Local o Visita):';
+                        box.appendChild(hdr);
+                        const wrap = document.createElement('div');
+                        wrap.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px;padding:2px 4px 4px;';
+                        hist.forEach(tname => {
+                            const btn = document.createElement('button');
+                            btn.type = 'button';
+                            btn.className = 'btn-cart-toggle';
+                            btn.textContent = tname;
+                            btn.addEventListener('click', () => {
+                                const loc = document.getElementById('input-local');
+                                const vis = document.getElementById('input-visitor');
+                                if (!loc.value.trim()) loc.value = tname;
+                                else vis.value = tname;
+                                closeSearch();
+                            });
+                            wrap.appendChild(btn);
+                        });
+                        box.appendChild(wrap);
+                    }
+                } catch {
+                    box.innerHTML = '<div style="font-size:12px;color:var(--text-muted);padding:4px;">Error buscando partidos.</div>';
+                }
+            }
+
+            inp.addEventListener('input', () => {
+                const q = inp.value.trim();
+                clr.hidden = q.length === 0;
+                clearTimeout(timer);
+                timer = setTimeout(() => runSearch(q), 280);
+            });
+            clr.addEventListener('click', () => {
+                inp.value = '';
+                clr.hidden = true;
+                closeSearch();
+            });
+            document.addEventListener('click', (ev) => {
+                if (!ev.target.closest('.live-search-wrap')) closeSearch();
+            });
+        })();
 
         // ── VISTA RÁPIDA MLE (<1s) ──
         document.getElementById('btn-quick-predict').addEventListener('click', async () => {

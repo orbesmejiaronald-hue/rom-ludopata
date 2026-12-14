@@ -386,6 +386,43 @@ def matches_featured():
     except Exception as e:
         return Response(json.dumps({"status": "error", "message": str(e)}), status=500, mimetype="application/json")
 
+
+@app.route("/api/search-matches")
+def search_matches_route():
+    q = request.args.get("q", "").strip()
+    if len(q) < 2:
+        return Response(json.dumps({"status": "success", "live_matches": [], "historical_teams": []}, ensure_ascii=False), mimetype="application/json")
+    try:
+        live_matches = _live_provider.search_matches(q, limit=12)
+        from dixon_coles import get_league_manager
+        mgr = get_league_manager()
+        mgr._ensure_loaded()
+        q_low = q.lower()
+        teams_found = set()
+        for div_rows in mgr._matches_by_div.values():
+            for row in div_rows:
+                for key in ("home", "away"):
+                    name = str(row.get(key) or "")
+                    if q_low in name.lower():
+                        teams_found.add(name)
+                if len(teams_found) >= 25:
+                    break
+            if len(teams_found) >= 25:
+                break
+        return Response(
+            json.dumps(
+                {
+                    "status": "success",
+                    "live_matches": live_matches,
+                    "historical_teams": sorted(teams_found)[:12],
+                },
+                ensure_ascii=False,
+            ),
+            mimetype="application/json",
+        )
+    except Exception as e:
+        return Response(json.dumps({"status": "error", "message": str(e)}), status=500, mimetype="application/json")
+
 @app.route("/api/history")
 def history():
     try:
@@ -423,7 +460,24 @@ def evaluation_metrics():
 
 
 def _run_quick_predict_core(local: str, visitor: str, neutral: bool = False, market_odds=None) -> dict:
-    from dixon_coles import get_league_manager, power_devig
+    from dixon_coles import american_to_decimal, get_league_manager, power_devig
+
+    ref_text = ""
+    odds_source = "mercado_usuario" if market_odds else "cuota_justa_mle"
+    if market_odds is None:
+        try:
+            live_m = _live_provider.find_match_by_teams(local, visitor)
+            if live_m:
+                ref_text = str(live_m.get("referee") or "")
+                lo = live_m.get("odds") or {}
+                oh = lo.get("home_decimal") or american_to_decimal(lo.get("home_moneyline"))
+                od = lo.get("draw_decimal") or american_to_decimal(lo.get("draw_moneyline"))
+                oa = lo.get("away_decimal") or american_to_decimal(lo.get("away_moneyline"))
+                if oh and od and oa and float(oh) > 1.01 and float(od) > 1.01 and float(oa) > 1.01:
+                    market_odds = (float(oh), float(od), float(oa))
+                    odds_source = "mercado_vivo_espn"
+        except Exception:
+            pass
 
     mgr = get_league_manager()
     res = mgr.predict_match(
@@ -457,7 +511,7 @@ def _run_quick_predict_core(local: str, visitor: str, neutral: bool = False, mar
             away_team=visitor,
             sec_stats=sec,
             live_odds=market_odds,
-            referee_text="",
+            referee_text=ref_text,
         )
         if lgbm_sec:
             lc = lgbm_sec["local_corners_mean"]
@@ -639,7 +693,7 @@ def _run_quick_predict_core(local: str, visitor: str, neutral: bool = False, mar
                 "cuota_local_estimada": mkt_loc,
                 "cuota_empate_estimada": mkt_emp,
                 "cuota_visitante_estimada": mkt_vis,
-                "fuente_cuotas": "mercado_usuario" if market_odds else "cuota_justa_mle",
+                "fuente_cuotas": odds_source,
                 "probabilidades_mercado_sin_margen": {
                     "local": round(p_pwr[0] * 100.0, 2),
                     "empate": round(p_pwr[1] * 100.0, 2),
