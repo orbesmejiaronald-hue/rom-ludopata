@@ -1111,6 +1111,139 @@
             padding-block-end: env(safe-area-inset-bottom);
         }
 
+        /* ── CARRITO / LISTA MULTI-PARTIDO ── */
+        .btn-cart-toggle {
+            background: var(--surface-alt);
+            color: var(--text-main);
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            padding: 3px 10px;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all .15s ease;
+        }
+        .btn-cart-toggle.in-cart {
+            background: var(--accent);
+            color: #fff;
+            border-color: var(--accent);
+        }
+        [data-theme="dark"] .btn-cart-toggle.in-cart { color: #051B11; }
+
+        .batch-panel {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 16px;
+            margin-block-end: 18px;
+            box-shadow: var(--shadow-sm);
+        }
+        .batch-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-block-end: 12px;
+        }
+        .batch-title {
+            font-size: 14px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .batch-count-pill {
+            background: var(--accent);
+            color: #fff;
+            border-radius: 999px;
+            padding: 2px 8px;
+            font-size: 11px;
+            font-weight: 800;
+        }
+        [data-theme="dark"] .batch-count-pill { color: #051B11; }
+        .batch-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .batch-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-block-end: 12px;
+        }
+        .batch-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--surface-alt);
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            padding: 6px 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .batch-chip-remove {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 14px;
+            line-height: 1;
+            padding: 0 2px;
+        }
+        .batch-chip-remove:hover { color: var(--danger); }
+        .batch-results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+            gap: 12px;
+            margin-block-start: 10px;
+        }
+        .batch-result-card {
+            background: var(--surface-alt);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .batch-res-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 8px;
+        }
+        .batch-res-teams {
+            font-size: 13px;
+            font-weight: 800;
+            line-height: 1.3;
+        }
+        .batch-res-pick {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--accent);
+            background: color-mix(in srgb, var(--accent) 12%, transparent);
+            border-radius: 8px;
+            padding: 6px 8px;
+        }
+        .batch-res-metrics {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 6px;
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+        .batch-res-metrics strong { color: var(--text-main); }
+        .batch-res-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            margin-block-start: 2px;
+        }
+
         @media (min-width: 900px) {
             body { padding-block-end: 32px; }
             .desktop-nav { display: flex; }
@@ -1235,9 +1368,32 @@
                         <span>Cancha neutral (Mundial / Final)</span>
                     </label>
                     <div class="actions-group">
+                        <button type="button" class="btn-quick" id="btn-add-to-batch" title="Guardar en el carrito para analizar varios juntos">➕ Al Carrito</button>
                         <button type="button" class="btn-quick" id="btn-quick-predict">🎯 Vista Rápida MLE (&lt;1s)</button>
                         <button type="button" class="btn-analyze" id="btn-analyze">⚡ Análisis Completo IA</button>
                     </div>
+                </div>
+            </section>
+
+            <section class="batch-panel" id="batch-panel" aria-label="Carrito de análisis múltiple" hidden>
+                <div class="batch-header">
+                    <div class="batch-title">
+                        <span>🛒 Lista de Análisis Multi-Partido</span>
+                        <span class="batch-count-pill" id="batch-queue-count">0</span>
+                    </div>
+                    <div class="batch-actions">
+                        <button type="button" class="btn-analyze" id="btn-run-batch" style="padding: 8px 14px; font-size: 12px;">⚡ Analizar Lista</button>
+                        <button type="button" class="btn-quick" id="btn-clear-batch" style="padding: 8px 12px; font-size: 12px;">Vaciar Carrito</button>
+                        <button type="button" class="btn-quick" id="btn-clear-saved" style="padding: 8px 12px; font-size: 12px;">Limpiar Guardados</button>
+                    </div>
+                </div>
+                <div class="batch-chips" id="batch-chips"></div>
+                <div id="batch-status-msg" style="font-size: 12px; color: var(--text-muted); margin-block-end: 6px;" hidden></div>
+                <div id="batch-saved-wrapper" hidden>
+                    <div style="font-size: 12px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: .04em;">
+                        📋 Pronósticos Guardados (<span id="batch-saved-count">0</span>)
+                    </div>
+                    <div class="batch-results-grid" id="batch-results-grid"></div>
                 </div>
             </section>
 
@@ -1550,9 +1706,23 @@
                 </div>
                 <div class="card-footer">
                     <span>${m.has_lineups ? '✓ Alineación oficial' : '✓ Datos en vivo'}</span>
-                    <span>⚡ Cargar</span>
+                    <div style="display:flex; align-items:center; gap:6px;">
+                        <button type="button" class="btn-cart-toggle ${isInBatchQueue(m.home_team, m.away_team) ? 'in-cart' : ''}">${isInBatchQueue(m.home_team, m.away_team) ? '✓ En Carrito' : '➕ Carrito'}</button>
+                        <span>⚡ Cargar</span>
+                    </div>
                 </div>
             `;
+
+            const cartBtn = card.querySelector('.btn-cart-toggle');
+            if (cartBtn) {
+                cartBtn.addEventListener('click', (ev) => {
+                    ev.stopPropagation();
+                    toggleBatchMatch(m.home_team, m.away_team);
+                    const added = isInBatchQueue(m.home_team, m.away_team);
+                    cartBtn.classList.toggle('in-cart', added);
+                    cartBtn.textContent = added ? '✓ En Carrito' : '➕ Carrito';
+                });
+            }
 
             card.addEventListener('click', () => {
                 document.querySelectorAll('.featured-card').forEach(c => c.classList.remove('active-match'));
@@ -1597,6 +1767,247 @@
             const vis = document.getElementById('input-visitor');
             [loc.value, vis.value] = [vis.value, loc.value];
         });
+
+        // ── CARRITO MULTI-PARTIDO Y LISTA DE PRONÓSTICOS GUARDADOS ──
+        const BATCH_QUEUE_KEY = 'rom_batch_queue_v1';
+        const BATCH_SAVED_KEY = 'rom_batch_results_v1';
+        let batchQueue = [];
+        let savedBatchResults = [];
+        try {
+            batchQueue = JSON.parse(localStorage.getItem(BATCH_QUEUE_KEY) || '[]');
+            savedBatchResults = JSON.parse(localStorage.getItem(BATCH_SAVED_KEY) || '[]');
+        } catch {
+            batchQueue = [];
+            savedBatchResults = [];
+        }
+
+        function saveBatchStorage() {
+            try {
+                localStorage.setItem(BATCH_QUEUE_KEY, JSON.stringify(batchQueue));
+                localStorage.setItem(BATCH_SAVED_KEY, JSON.stringify(savedBatchResults));
+            } catch {}
+        }
+
+        function matchKey(loc, vis) {
+            return `${String(loc || '').trim().toLowerCase()}__${String(vis || '').trim().toLowerCase()}`;
+        }
+
+        function isInBatchQueue(loc, vis) {
+            const k = matchKey(loc, vis);
+            return batchQueue.some(x => matchKey(x.local, x.visitor) === k);
+        }
+
+        function toggleBatchMatch(loc, vis, odds = null) {
+            const k = matchKey(loc, vis);
+            const idx = batchQueue.findIndex(x => matchKey(x.local, x.visitor) === k);
+            if (idx >= 0) {
+                batchQueue.splice(idx, 1);
+            } else {
+                if (batchQueue.length >= 15) {
+                    const fb = document.getElementById('terminal-feedback');
+                    fb.textContent = 'Máximo 15 partidos por lote en el carrito.';
+                    fb.hidden = false;
+                    return;
+                }
+                batchQueue.push({
+                    local: loc,
+                    visitor: vis,
+                    neutral: document.getElementById('check-neutral')?.checked || false,
+                    odds_h: odds?.h || null,
+                    odds_d: odds?.d || null,
+                    odds_a: odds?.a || null,
+                });
+            }
+            saveBatchStorage();
+            renderBatchPanel();
+        }
+
+        function syncFeaturedCartButtons() {
+            document.querySelectorAll('.featured-card').forEach(card => {
+                const names = card.querySelectorAll('.team-name-txt');
+                const btn = card.querySelector('.btn-cart-toggle');
+                if (names.length === 2 && btn) {
+                    const added = isInBatchQueue(names[0].textContent, names[1].textContent);
+                    btn.classList.toggle('in-cart', added);
+                    btn.textContent = added ? '✓ En Carrito' : '➕ Carrito';
+                }
+            });
+        }
+
+        function renderBatchPanel() {
+            const panel = document.getElementById('batch-panel');
+            const chipsEl = document.getElementById('batch-chips');
+            const qCount = document.getElementById('batch-queue-count');
+            const runBtn = document.getElementById('btn-run-batch');
+            const clearQueueBtn = document.getElementById('btn-clear-batch');
+            const clearSavedBtn = document.getElementById('btn-clear-saved');
+            const savedWrap = document.getElementById('batch-saved-wrapper');
+            const savedCount = document.getElementById('batch-saved-count');
+            const savedGrid = document.getElementById('batch-results-grid');
+
+            panel.hidden = batchQueue.length === 0 && savedBatchResults.length === 0;
+            qCount.textContent = String(batchQueue.length);
+            runBtn.disabled = batchQueue.length === 0;
+            runBtn.textContent = `⚡ Analizar Lista (${batchQueue.length})`;
+            clearQueueBtn.hidden = batchQueue.length === 0;
+            clearSavedBtn.hidden = savedBatchResults.length === 0;
+
+            chipsEl.innerHTML = '';
+            batchQueue.forEach((item, idx) => {
+                const chip = document.createElement('span');
+                chip.className = 'batch-chip';
+                chip.innerHTML = `<span>${escapeHtml(item.local)} vs ${escapeHtml(item.visitor)}</span><button type="button" class="batch-chip-remove" title="Quitar">×</button>`;
+                chip.querySelector('.batch-chip-remove').addEventListener('click', () => {
+                    batchQueue.splice(idx, 1);
+                    saveBatchStorage();
+                    renderBatchPanel();
+                    syncFeaturedCartButtons();
+                });
+                chipsEl.appendChild(chip);
+            });
+
+            savedWrap.hidden = savedBatchResults.length === 0;
+            savedCount.textContent = String(savedBatchResults.length);
+            savedGrid.innerHTML = '';
+
+            savedBatchResults.forEach((res, idx) => {
+                const card = document.createElement('div');
+                card.className = 'batch-result-card';
+                if (res.status !== 'success') {
+                    card.innerHTML = `
+                        <div class="batch-res-top">
+                            <div class="batch-res-teams">${escapeHtml(res.local || '?')} vs ${escapeHtml(res.visitor || '?')}</div>
+                            <button type="button" class="batch-chip-remove" title="Eliminar">✕</button>
+                        </div>
+                        <div style="font-size:12px; color:var(--text-muted);">${escapeHtml(res.message || 'Sin datos históricos suficientes.')}</div>
+                    `;
+                    card.querySelector('.batch-chip-remove').addEventListener('click', () => {
+                        savedBatchResults.splice(idx, 1);
+                        saveBatchStorage();
+                        renderBatchPanel();
+                    });
+                    savedGrid.appendChild(card);
+                    return;
+                }
+
+                const est = res.market_analysis?.estadisticas_simuladas || {};
+                const cap = res.capsulas_pronostico || {};
+                const p1 = Number(est.probabilidad_local_porcentaje || 0).toFixed(0);
+                const px = Number(est.probabilidad_empate_porcentaje || 0).toFixed(0);
+                const p2 = Number(est.probabilidad_visitante_porcentaje || 0).toFixed(0);
+                const po25 = Number(est.probabilidad_over_2_5_porcentaje || 0).toFixed(0);
+                const cTot = (Number(est.promedio_tiros_esquina_local || 0) + Number(est.promedio_tiros_esquina_visitante || 0)).toFixed(1);
+                const kTot = Number(est.promedio_tarjetas_amarillas || 0).toFixed(1);
+                const cProb = Number(est.probabilidad_over_8_5_corners_porcentaje || 0).toFixed(0);
+                const kProb = Number(est.probabilidad_over_3_5_tarjetas_porcentaje || 0).toFixed(0);
+                const topPick = cap.ganador_1x2?.pick || '-';
+                const goalPick = cap.goles?.pick || '-';
+
+                card.innerHTML = `
+                    <div class="batch-res-top">
+                        <div class="batch-res-teams">${escapeHtml(res.local)} vs ${escapeHtml(res.visitor)}</div>
+                        <span class="league-chip">${escapeHtml(res.division || 'MLE')}</span>
+                    </div>
+                    <div class="batch-res-pick">🎯 ${escapeHtml(topPick)} · ${escapeHtml(goalPick)}</div>
+                    <div class="batch-res-metrics">
+                        <div>1X2: <strong class="num">${p1}% / ${px}% / ${p2}%</strong></div>
+                        <div>O2.5 Goles: <strong class="num">${po25}%</strong></div>
+                        <div>Córners: <strong class="num">${cTot} (O8.5: ${cProb}%)</strong></div>
+                        <div>Tarjetas: <strong class="num">${kTot} (O3.5: ${kProb}%)</strong></div>
+                    </div>
+                    <div class="batch-res-footer">
+                        <button type="button" class="btn-quick btn-view-detail" style="padding:5px 10px; font-size:11px;">🔍 Ver Completo</button>
+                        <button type="button" class="batch-chip-remove" title="Quitar de la lista">✕</button>
+                    </div>
+                `;
+                card.querySelector('.btn-view-detail').addEventListener('click', () => {
+                    document.getElementById('input-local').value = res.local;
+                    document.getElementById('input-visitor').value = res.visitor;
+                    renderResults(res, res.local, res.visitor, true);
+                    document.getElementById('results-area').scrollIntoView({ behavior: 'smooth', block: 'start' });
+                });
+                card.querySelector('.batch-chip-remove').addEventListener('click', () => {
+                    savedBatchResults.splice(idx, 1);
+                    saveBatchStorage();
+                    renderBatchPanel();
+                });
+                savedGrid.appendChild(card);
+            });
+        }
+
+        document.getElementById('btn-add-to-batch').addEventListener('click', () => {
+            const loc = document.getElementById('input-local').value.trim();
+            const vis = document.getElementById('input-visitor').value.trim();
+            const fb = document.getElementById('terminal-feedback');
+            fb.hidden = true;
+            if (!loc || !vis) {
+                fb.textContent = 'Ingresa Equipo Local y Visitante para añadir al carrito.';
+                fb.hidden = false;
+                return;
+            }
+            const oh = parseFloat(document.getElementById('input-odds-h').value);
+            const od = parseFloat(document.getElementById('input-odds-d').value);
+            const oa = parseFloat(document.getElementById('input-odds-a').value);
+            const odds = (oh > 1.01 && od > 1.01 && oa > 1.01) ? { h: oh, d: od, a: oa } : null;
+            if (!isInBatchQueue(loc, vis)) {
+                toggleBatchMatch(loc, vis, odds);
+                syncFeaturedCartButtons();
+            }
+        });
+
+        document.getElementById('btn-clear-batch').addEventListener('click', () => {
+            batchQueue = [];
+            saveBatchStorage();
+            renderBatchPanel();
+            syncFeaturedCartButtons();
+        });
+
+        document.getElementById('btn-clear-saved').addEventListener('click', () => {
+            savedBatchResults = [];
+            saveBatchStorage();
+            renderBatchPanel();
+        });
+
+        document.getElementById('btn-run-batch').addEventListener('click', async () => {
+            if (!batchQueue.length) return;
+            const btn = document.getElementById('btn-run-batch');
+            const statusMsg = document.getElementById('batch-status-msg');
+            btn.disabled = true;
+            btn.textContent = 'Analizando lote...';
+            statusMsg.textContent = `Procesando ${batchQueue.length} partidos en paralelo (Dixon-Coles + LightGBM)...`;
+            statusMsg.hidden = false;
+
+            try {
+                const res = await fetch('/api/batch-predict', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ matches: batchQueue }),
+                });
+                const data = await res.json();
+                if (data.status === 'success' && Array.isArray(data.results)) {
+                    // Guardar al inicio sin duplicar partidos ya guardados
+                    data.results.forEach(item => {
+                        const k = matchKey(item.local, item.visitor);
+                        savedBatchResults = savedBatchResults.filter(x => matchKey(x.local, x.visitor) !== k);
+                        savedBatchResults.unshift(item);
+                    });
+                    batchQueue = [];
+                    saveBatchStorage();
+                    renderBatchPanel();
+                    syncFeaturedCartButtons();
+                    statusMsg.textContent = `✓ ${data.results.length} partidos analizados y guardados en tu lista.`;
+                } else {
+                    statusMsg.textContent = data.message || 'No se pudo procesar el lote.';
+                }
+            } catch {
+                statusMsg.textContent = 'Error de conexión al analizar el lote.';
+            } finally {
+                btn.disabled = batchQueue.length === 0;
+                btn.textContent = `⚡ Analizar Lista (${batchQueue.length})`;
+            }
+        });
+
+        renderBatchPanel();
 
         // ── VISTA RÁPIDA MLE (<1s) ──
         document.getElementById('btn-quick-predict').addEventListener('click', async () => {
